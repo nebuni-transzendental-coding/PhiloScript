@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript Transpiler - Test Suite</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        .subtitle { text-align: center; color: #888; margin-bottom: 30px; }
+        .controls { display: flex; gap: 10px; margin-bottom: 30px; justify-content: center; flex-wrap: wrap; }
+        button {
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover { background: #00f0ff; transform: translateY(-2px); }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(700px, 1fr)); gap: 20px; }
+        .test-case {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .test-case.passed { border-color: #00ff88; }
+        .test-case.passed h3 { color: #00ff88; }
+        .test-case.failed { border-color: #ff4444; }
+        .test-case.failed h3 { color: #ff4444; }
+        .test-case h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-badge { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #ffaa00; }
+        .test-case.passed .status-badge { background: #00ff88; }
+        .test-case.failed .status-badge { background: #ff4444; }
+        .code-section {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .code-section h4 { color: #00d4ff; margin-bottom: 8px; }
+        .code-input, .code-output {
+            background: #000;
+            color: #00ff88;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 0.9em;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            max-height: 250px;
+            overflow-y: auto;
+            margin: 5px 0;
+        }
+        .summary {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .summary h2 { color: #00d4ff; margin-bottom: 15px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .stat {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 15px;
+            border-left: 3px solid #00d4ff;
+            border-radius: 4px;
+        }
+        .stat-value { font-size: 1.8em; color: #00ff88; font-weight: bold; }
+        .stat-label { color: #888; font-size: 0.9em; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ PhiloScript Transpiler Test Suite</h1>
+        <p class="subtitle">Testing JavaScript code generation</p>
+
+        <div class="controls">
+            <button onclick="runAllTests()">▶ Run All Tests</button>
+            <button onclick="clearResults()">🗑️ Clear Results</button>
+        </div>
+
+        <div class="test-grid" id="testGrid"></div>
+        <div class="summary" id="summary" style="display: none;">
+            <h2>📊 Test Summary</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <script src="../src/lexer.js"></script>
+    <script src="../src/parser.js"></script>
+    <script src="../src/transpiler.js"></script>
+
+    <script>
+        const originalLog = console.log;
+        let suppressConsole = true;
+        console.log = function(...args) {
+            if (!suppressConsole) originalLog.apply(console, args);
+        };
+
+        const testCases = [
+            {
+                name: "Simple Ubuntu Entity",
+                code: `ubuntu_entity MySys { wisdom: 0.7; }`,
+                shouldContain: ['UbuntuCollective', 'MySys', 'wisdom'],
+                shouldExecute: true,
+                description: "Test basic ubuntu_entity compilation"
+            },
+            {
+                name: "Ubuntu with Multiple Properties",
+                code: `ubuntu_entity System { wisdom: 0.7; consciousness: "emergent"; }`,
+                shouldContain: ['System', 'wisdom', 'consciousness', 'emergent'],
+                shouldExecute: true,
+                description: "Test multi-property entity"
+            },
+            {
+                name: "Will-to-Transform",
+                code: `will_to_transform(x) { overcome: f1(); remain: f2(); transcend: f3(); }`,
+                shouldContain: ['overcome', 'remain', 'transcend'],
+                shouldExecute: true,
+                description: "Test three-way decision logic"
+            },
+            {
+                name: "Depends On Expression",
+                code: `ubuntu_entity mind { exists: depends_on(community); }`,
+                shouldContain: ['mind', 'dependsOn'],
+                shouldExecute: true,
+                description: "Test philosophical dependency"
+            }
+        ];
+
+        function runAllTests() {
+            const testGrid = document.getElementById('testGrid');
+            testGrid.innerHTML = '';
+
+            let passed = 0, failed = 0;
+
+            testCases.forEach((testCase, index) => {
+                const result = runTest(testCase);
+                const testElement = createTestElement(testCase, result, index + 1);
+                testGrid.appendChild(testElement);
+                if (result.passed) passed++; else failed++;
+            });
+
+            showSummary(passed, failed, testCases.length);
+        }
+
+        function runTest(testCase) {
+            try {
+                suppressConsole = true;
+                const lexer = new PhiloScriptLexer();
+                const tokens = lexer.tokenize(testCase.code);
+
+                const parser = new PhiloScriptParser(tokens);
+                const ast = parser.parse();
+
+                const transpiler = new PhiloScriptTranspiler();
+                const output = transpiler.transpile(ast);
+                suppressConsole = false;
+
+                // Check if output contains required strings
+                let containsAll = testCase.shouldContain.every(str => output.includes(str));
+
+                // Try to execute if needed
+                let executionError = null;
+                if (testCase.shouldExecute) {
+                    try {
+                        new Function(output);
+                    } catch (e) {
+                        executionError = e.message;
+                        containsAll = false;
+                    }
+                }
+
+                return {
+                    passed: containsAll,
+                    output,
+                    error: executionError,
+                    tokenCount: tokens.length,
+                    astNodes: ast.body.length
+                };
+            } catch (error) {
+                suppressConsole = false;
+                return {
+                    passed: false,
+                    error: error.message,
+                    output: ''
+                };
+            }
+        }
+
+        function createTestElement(testCase, result, number) {
+            const div = document.createElement('div');
+            const status = result.passed ? 'passed' : 'failed';
+            const icon = result.passed ? '✅' : '❌';
+
+            div.className = `test-case ${status}`;
+
+            let content = `
+                <h3>
+                    <span class="status-badge"></span>
+                    Test ${number}: ${testCase.name} ${icon}
+                </h3>
+                <p style="color: #999; font-size: 0.9em; margin-bottom: 10px;">${testCase.description}</p>
+
+                <div class="code-section">
+                    <h4>📥 PhiloScript Input</h4>
+                    <textarea class="code-input" readonly>${testCase.code}</textarea>
+                </div>
+            `;
+
+            if (result.error) {
+                content += `
+                    <div style="background: rgba(255, 68, 68, 0.1); border-left: 3px solid #ff4444; padding: 10px; margin: 10px 0; border-radius: 4px;">
+                        <strong style="color: #ff4444;">❌ Error:</strong> ${result.error}
+                    </div>
+                `;
+            } else {
+                content += `
+                    <div class="code-section">
+                        <h4>📤 Generated JavaScript (${result.output.split('\n').length} lines)</h4>
+                        <textarea class="code-output" readonly>${result.output.substring(0, 500)}${result.output.length > 500 ? '\n... (truncated)' : ''}</textarea>
+                    </div>
+                    <div style="font-size: 0.9em; color: #888;">
+                        Tokens: ${result.tokenCount} | AST Nodes: ${result.astNodes}
+                    </div>
+                `;
+            }
+
+            div.innerHTML = content;
+            return div;
+        }
+
+        function showSummary(passed, failed, total) {
+            const summary = document.getElementById('summary');
+            const stats = document.getElementById('stats');
+            const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+            stats.innerHTML = `
+                <div class="stat">
+                    <div class="stat-value">${passed}</div>
+                    <div class="stat-label">Tests Passed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${failed}</div>
+                    <div class="stat-label">Tests Failed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${total}</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${passRate}%</div>
+                    <div class="stat-label">Pass Rate</div>
+                </div>
+            `;
+            summary.style.display = 'block';
+        }
+
+        function clearResults() {
+            document.getElementById('testGrid').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+        }
+
+        window.addEventListener('load', () => runAllTests());
+    </script>
+</body>
+</html>

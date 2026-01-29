@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript Lexer - Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #00f0ff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .test-case {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .test-case:hover {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: #00f0ff;
+        }
+
+        .test-case h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-case.passed {
+            border-color: #00ff88;
+        }
+
+        .test-case.passed h3 {
+            color: #00ff88;
+        }
+
+        .test-case.failed {
+            border-color: #ff4444;
+        }
+
+        .test-case.failed h3 {
+            color: #ff4444;
+        }
+
+        .test-case.pending h3 {
+            color: #ffaa00;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffaa00;
+        }
+
+        .test-case.passed .status-badge {
+            background: #00ff88;
+        }
+
+        .test-case.failed .status-badge {
+            background: #ff4444;
+        }
+
+        .code-input {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #00ff88;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            width: 100%;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .output {
+            background: #0a0a0a;
+            border-left: 3px solid #00d4ff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .output.error {
+            border-left-color: #ff4444;
+        }
+
+        .output.success {
+            border-left-color: #00ff88;
+        }
+
+        .token-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .token-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+
+        .token-type {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .token-value {
+            color: #00ff88;
+        }
+
+        .summary {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .summary h2 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 15px;
+            border-left: 3px solid #00d4ff;
+            border-radius: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .console-output {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 15px;
+            margin-top: 30px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .console-output h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .console-line {
+            color: #888;
+            margin: 3px 0;
+            font-size: 0.9em;
+        }
+
+        .console-line.info {
+            color: #00d4ff;
+        }
+
+        .console-line.success {
+            color: #00ff88;
+        }
+
+        .console-line.error {
+            color: #ff4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 PhiloScript Lexer Test Suite</h1>
+        <p class="subtitle">Testing tokenization of philosophical constructs</p>
+
+        <div class="controls">
+            <button onclick="runAllTests()">▶ Run All Tests</button>
+            <button onclick="clearResults()">🗑️ Clear Results</button>
+            <button onclick="toggleConsole()">📋 Toggle Console</button>
+        </div>
+
+        <div class="test-grid" id="testGrid"></div>
+
+        <div class="summary" id="summary" style="display: none;">
+            <h2>📊 Test Summary</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+
+        <div class="console-output" id="consoleOutput" style="display: none;">
+            <h3>Console Output</h3>
+            <div id="consoleLogs"></div>
+        </div>
+    </div>
+
+    <!-- PhiloScript Lexer -->
+    <script src="../src/lexer.js"></script>
+
+    <script>
+        // Capture console output
+        const consoleLogs = [];
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            consoleLogs.push(args.join(' '));
+        };
+
+        // Test Cases
+        const testCases = [
+            {
+                name: "Simple ubuntu_entity",
+                code: `ubuntu_entity MySys { wisdom: 0.7; }`,
+                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test basic ubuntu_entity declaration with identifier and number"
+            },
+            {
+                name: "Ubuntu Entity with String",
+                code: `ubuntu_entity MySystem {
+    wisdom: 0.7;
+    consciousness: "emergent";
+}`,
+                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'STRING', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test ubuntu_entity with properties and string values"
+            },
+            {
+                name: "Will-to-Transform",
+                code: `will_to_transform(dilemma) {
+    overcome: transcend_binary();
+    remain: embrace_paradox();
+    transcend: emerge_synthesis();
+}`,
+                expectedTokens: ['WILL_TO_TRANSFORM', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'LBRACE', 'OVERCOME', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'REMAIN', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'TRANSCEND', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test three-way decision construct"
+            },
+            {
+                name: "Cosmic Sync",
+                code: `cosmic_sync lunar_ai {
+    moon_phase: "waxing_gibbous";
+    solar_activity: 847.3;
+}`,
+                expectedTokens: ['COSMIC_SYNC', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'STRING', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test cosmic synchronization with moon phases"
+            },
+            {
+                name: "Depends On & Emerges From",
+                code: `ubuntu_entity mind {
+    exists: depends_on(community);
+    wisdom: emerges_from(interaction);
+}`,
+                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'DEPENDS_ON', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'EMERGES_FROM', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test philosophical relationship operators"
+            },
+            {
+                name: "Comments & Whitespace",
+                code: `// This is a comment
+ubuntu_entity /* inline */ system {
+    /* Block comment */
+    value: 42;
+}`,
+                expectedTokens: ['COMMENT', 'UBUNTU_ENTITY', 'COMMENT', 'IDENTIFIER', 'LBRACE', 'COMMENT', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test line comments, block comments, and whitespace handling"
+            },
+            {
+                name: "Keywords Test",
+                code: `when eternal_recurrence { symbiotic_consciousness: transient; }`,
+                expectedTokens: ['WHEN', 'ETERNAL_RECURRENCE', 'LBRACE', 'SYMBIOTIC_CONSCIOUSNESS', 'COLON', 'TRANSIENT', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test all philosophical keywords"
+            },
+            {
+                name: "Numbers & Booleans",
+                code: `ubuntu_entity vals { a: 42; b: 3.14; c: true; d: false; }`,
+                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'BOOLEAN', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'BOOLEAN', 'SEMICOLON', 'RBRACE', 'EOF'],
+                description: "Test number parsing (integers, floats) and booleans"
+            }
+        ];
+
+        function runAllTests() {
+            consoleLogs.length = 0;
+            const testGrid = document.getElementById('testGrid');
+            testGrid.innerHTML = '';
+
+            let passed = 0;
+            let failed = 0;
+            let total = testCases.length;
+
+            testCases.forEach((testCase, index) => {
+                const result = runTest(testCase);
+                const testElement = createTestElement(testCase, result, index + 1);
+                testGrid.appendChild(testElement);
+
+                if (result.passed) {
+                    passed++;
+                } else {
+                    failed++;
+                }
+            });
+
+            // Show summary
+            showSummary(passed, failed, total);
+            showConsole();
+        }
+
+        function runTest(testCase) {
+            try {
+                const lexer = new PhiloScriptLexer();
+                const tokens = lexer.tokenize(testCase.code);
+
+                // Get actual token types
+                const actualTypes = tokens.map(t => t.type);
+
+                // Compare
+                const passed = JSON.stringify(actualTypes) === JSON.stringify(testCase.expectedTokens);
+
+                return {
+                    passed,
+                    tokens,
+                    actualTypes,
+                    error: null
+                };
+            } catch (error) {
+                return {
+                    passed: false,
+                    tokens: [],
+                    actualTypes: [],
+                    error: error.message
+                };
+            }
+        }
+
+        function createTestElement(testCase, result, number) {
+            const div = document.createElement('div');
+            const status = result.passed ? 'passed' : 'failed';
+            const icon = result.passed ? '✅' : '❌';
+
+            div.className = `test-case ${status}`;
+
+            let content = `
+                <h3>
+                    <span class="status-badge"></span>
+                    Test ${number}: ${testCase.name} ${icon}
+                </h3>
+                <p style="color: #999; margin-bottom: 10px; font-size: 0.9em;">${testCase.description}</p>
+                <textarea class="code-input" readonly>${testCase.code}</textarea>
+            `;
+
+            if (result.error) {
+                content += `
+                    <div class="output error">
+                        <strong>Error:</strong> ${result.error}
+                    </div>
+                `;
+            } else {
+                const tokenCount = result.tokens.length;
+                const philosophicalCount = result.tokens.filter(t =>
+                    ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND', 'COSMIC_SYNC'].includes(t.type)
+                ).length;
+
+                content += `
+                    <div class="output ${result.passed ? 'success' : 'error'}">
+                        <strong>Tokens Generated: ${tokenCount}</strong><br>
+                        <strong>Philosophical Constructs: ${philosophicalCount}</strong><br>
+                `;
+
+                if (!result.passed) {
+                    content += `
+                        <strong style="color: #ff4444; display: block; margin-top: 10px;">Expected:</strong>
+                        ${testCase.expectedTokens.join(' → ')}<br>
+                        <strong style="color: #ffaa00; display: block; margin-top: 10px;">Got:</strong>
+                        ${result.actualTypes.join(' → ')}
+                    `;
+                }
+
+                content += `<ul class="token-list">`;
+                result.tokens.slice(0, 8).forEach(token => {
+                    content += `
+                        <li class="token-item">
+                            <span class="token-type">${token.type}</span>:
+                            <span class="token-value">"${token.value}"</span>
+                        </li>
+                    `;
+                });
+                if (result.tokens.length > 8) {
+                    content += `<li class="token-item" style="text-align: center; color: #888;">... and ${result.tokens.length - 8} more tokens</li>`;
+                }
+                content += `</ul></div>`;
+            }
+
+            div.innerHTML = content;
+            return div;
+        }
+
+        function showSummary(passed, failed, total) {
+            const summary = document.getElementById('summary');
+            const stats = document.getElementById('stats');
+
+            const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+            stats.innerHTML = `
+                <div class="stat">
+                    <div class="stat-value">${passed}</div>
+                    <div class="stat-label">Tests Passed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${failed}</div>
+                    <div class="stat-label">Tests Failed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${total}</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${passRate}%</div>
+                    <div class="stat-label">Pass Rate</div>
+                </div>
+            `;
+
+            summary.style.display = 'block';
+        }
+
+        function showConsole() {
+            const consoleOutput = document.getElementById('consoleOutput');
+            const consoleLogs = document.getElementById('consoleLogs');
+
+            consoleLogs.innerHTML = window.consoleLogs.map(log => {
+                let className = 'console-line';
+                if (log.includes('✅') || log.includes('🔮')) className += ' success';
+                else if (log.includes('Error') || log.includes('❌')) className += ' error';
+                else if (log.includes('🔍') || log.includes('📊')) className += ' info';
+
+                return `<div class="${className}">${escapeHtml(log)}</div>`;
+            }).join('');
+
+            consoleOutput.style.display = 'block';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        function toggleConsole() {
+            const consoleOutput = document.getElementById('consoleOutput');
+            consoleOutput.style.display = consoleOutput.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function clearResults() {
+            document.getElementById('testGrid').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            document.getElementById('consoleOutput').style.display = 'none';
+            window.consoleLogs = [];
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            runAllTests();
+        });
+    </script>
+</body>
+</html>

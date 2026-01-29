@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript Full Pipeline - Integration Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .stage {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid #00d4ff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 120px;
+        }
+        .stage.active { background: rgba(0, 212, 255, 0.3); border-color: #00ff88; color: #00ff88; }
+        .stage.complete { background: rgba(0, 255, 136, 0.2); border-color: #00ff88; color: #00ff88; }
+        .arrow { color: #00d4ff; font-size: 1.5em; }
+        .test-case {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .test-case.success { border-color: #00ff88; }
+        .test-case.error { border-color: #ff4444; }
+        h2 { color: #00d4ff; margin-bottom: 15px; font-size: 1.4em; }
+        .stage-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .result-item {
+            background: #0a0a0a;
+            padding: 10px;
+            border-left: 3px solid #00d4ff;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .result-item strong { color: #00ff88; }
+        .code-box {
+            background: #000;
+            border: 1px solid #333;
+            padding: 12px;
+            border-radius: 4px;
+            max-height: 250px;
+            overflow-y: auto;
+            margin: 10px 0;
+            color: #00ff88;
+            font-size: 0.85em;
+        }
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        button {
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button:hover { background: #00f0ff; transform: translateY(-2px); }
+        .summary {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        .error-msg { color: #ff4444; background: rgba(255,68,68,0.1); padding: 10px; border-left: 3px solid #ff4444; margin: 10px 0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PhiloScript Full Pipeline Integration Test</h1>
+
+        <div class="pipeline">
+            <div class="stage" id="stage-lexer">Lexer</div>
+            <div class="arrow">→</div>
+            <div class="stage" id="stage-parser">Parser</div>
+            <div class="arrow">→</div>
+            <div class="stage" id="stage-transpiler">Transpiler</div>
+            <div class="arrow">→</div>
+            <div class="stage" id="stage-execute">Execute</div>
+        </div>
+
+        <div class="control-buttons">
+            <button onclick="runAllTests()">▶ Run Integration Tests</button>
+            <button onclick="clearResults()">🗑️ Clear Results</button>
+        </div>
+
+        <div id="results"></div>
+        <div class="summary" id="summary" style="display: none;">
+            <h2>✨ Integration Test Complete</h2>
+            <p style="color: #00ff88; font-size: 1.1em;" id="summaryText"></p>
+        </div>
+    </div>
+
+    <script src="../src/lexer.js"></script>
+    <script src="../src/parser.js"></script>
+    <script src="../src/transpiler.js"></script>
+
+    <script>
+        const tests = [
+            {
+                name: "Minimal Working Example (MWE)",
+                code: `ubuntu_entity TestSystem { value: 42; }`,
+                description: "Simplest possible PhiloScript program"
+            },
+            {
+                name: "Complete Ubuntu Entity",
+                code: `ubuntu_entity CompleteSystem {
+    name: "PhiloScript";
+    version: 1.0;
+    active: true;
+}`,
+                description: "Multi-property entity with various types"
+            },
+            {
+                name: "Philosophical Operators",
+                code: `ubuntu_entity Mind {
+    thought: depends_on(consciousness);
+}`,
+                description: "Using philosophical dependency operator"
+            }
+        ];
+
+        let suppressConsole = true;
+        const originalLog = console.log;
+        console.log = function(...args) {
+            if (!suppressConsole) originalLog.apply(console, args);
+        };
+
+        function runAllTests() {
+            document.getElementById('results').innerHTML = '';
+            let totalTests = tests.length;
+            let passedTests = 0;
+
+            tests.forEach((test, index) => {
+                const result = runFullPipeline(test);
+                const passed = result.success;
+                if (passed) passedTests++;
+
+                displayResult(test, result, index + 1);
+            });
+
+            showSummary(passedTests, totalTests);
+        }
+
+        function runFullPipeline(test) {
+            const result = {
+                success: false,
+                stages: {},
+                error: null
+            };
+
+            try {
+                // Stage 1: Lexer
+                updateStage('stage-lexer', 'active');
+                suppressConsole = true;
+                const lexer = new PhiloScriptLexer();
+                const tokens = lexer.tokenize(test.code);
+                suppressConsole = false;
+
+                result.stages.lexer = {
+                    tokenCount: tokens.length,
+                    keywords: tokens.filter(t => t.type.includes('_')).length,
+                    success: tokens.length > 0
+                };
+                updateStage('stage-lexer', 'complete');
+
+                // Stage 2: Parser
+                updateStage('stage-parser', 'active');
+                suppressConsole = true;
+                const parser = new PhiloScriptParser(tokens);
+                const ast = parser.parse();
+                suppressConsole = false;
+
+                result.stages.parser = {
+                    nodeCount: ast.body.length,
+                    hasErrors: ast.metadata.parseErrors.length > 0,
+                    success: ast.body.length > 0
+                };
+                updateStage('stage-parser', 'complete');
+
+                // Stage 3: Transpiler
+                updateStage('stage-transpiler', 'active');
+                suppressConsole = true;
+                const transpiler = new PhiloScriptTranspiler();
+                const jsCode = transpiler.transpile(ast);
+                suppressConsole = false;
+
+                result.stages.transpiler = {
+                    lineCount: jsCode.split('\n').length,
+                    hasUbuntuClass: jsCode.includes('UbuntuCollective'),
+                    success: jsCode.length > 0
+                };
+                result.jsCode = jsCode;
+                updateStage('stage-transpiler', 'complete');
+
+                // Stage 4: Execute
+                updateStage('stage-execute', 'active');
+                try {
+                    new Function(jsCode)();
+                    result.stages.execute = { success: true, executable: true };
+                    result.success = true;
+                } catch (e) {
+                    result.stages.execute = { success: false, executable: false, error: e.message };
+                }
+                updateStage('stage-execute', 'complete');
+
+            } catch (error) {
+                result.error = error.message;
+                result.success = false;
+            }
+
+            return result;
+        }
+
+        function updateStage(stageId, status) {
+            const stage = document.getElementById(stageId);
+            stage.className = 'stage ' + status;
+        }
+
+        function displayResult(test, result, number) {
+            const container = document.getElementById('results');
+            const testDiv = document.createElement('div');
+            const statusClass = result.success ? 'success' : 'error';
+            const statusIcon = result.success ? '✅' : '❌';
+
+            testDiv.className = `test-case ${statusClass}`;
+
+            let html = `
+                <h2>${statusIcon} Test ${number}: ${test.name}</h2>
+                <p style="color: #999; margin-bottom: 15px;">${test.description}</p>
+
+                <div style="background: #0a0a0a; padding: 12px; border-left: 3px solid #00d4ff; border-radius: 4px; margin-bottom: 15px;">
+                    <strong>PhiloScript Source:</strong>
+                    <div class="code-box">${test.code}</div>
+                </div>
+            `;
+
+            if (result.error) {
+                html += `<div class="error-msg"><strong>Fatal Error:</strong> ${result.error}</div>`;
+            } else {
+                html += `
+                    <div class="stage-results">
+                        <div class="result-item">
+                            <strong>Lexer:</strong><br>
+                            Tokens: ${result.stages.lexer.tokenCount}<br>
+                            ${result.stages.lexer.success ? '✅ OK' : '❌ FAILED'}
+                        </div>
+                        <div class="result-item">
+                            <strong>Parser:</strong><br>
+                            Nodes: ${result.stages.parser.nodeCount}<br>
+                            ${result.stages.parser.success ? '✅ OK' : '❌ FAILED'}
+                        </div>
+                        <div class="result-item">
+                            <strong>Transpiler:</strong><br>
+                            JS Lines: ${result.stages.transpiler.lineCount}<br>
+                            ${result.stages.transpiler.success ? '✅ OK' : '❌ FAILED'}
+                        </div>
+                        <div class="result-item">
+                            <strong>Execute:</strong><br>
+                            Valid JS: ${result.stages.execute.executable ? 'Yes' : 'No'}<br>
+                            ${result.stages.execute.success ? '✅ OK' : '❌ FAILED'}
+                        </div>
+                    </div>
+                `;
+
+                if (result.jsCode) {
+                    html += `
+                        <div style="background: #0a0a0a; padding: 12px; border-left: 3px solid #00ff88; border-radius: 4px; margin-top: 15px;">
+                            <strong>Generated JavaScript (first 400 chars):</strong>
+                            <div class="code-box">${result.jsCode.substring(0, 400)}${result.jsCode.length > 400 ? '\n...' : ''}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            testDiv.innerHTML = html;
+            container.appendChild(testDiv);
+        }
+
+        function showSummary(passed, total) {
+            const summary = document.getElementById('summary');
+            const percentage = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+            document.getElementById('summaryText').innerHTML = `
+                ✨ Pipeline Integration: ${passed}/${total} tests passed (${percentage}%)<br>
+                <small style="color: #888;">${passed === total ? '🎉 All systems operational!' : 'Some tests failed - see details above'}</small>
+            `;
+
+            summary.style.display = 'block';
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            document.querySelectorAll('.stage').forEach(s => s.className = 'stage');
+        }
+
+        window.addEventListener('load', () => runAllTests());
+    </script>
+</body>
+</html>
