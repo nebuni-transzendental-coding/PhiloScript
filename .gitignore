@@ -20,3 +20,9 @@ build/
 
 # Claude Code
 .claude/
+
+# Private / personal files (keep offline, do not publish)
+ARCHIVE_2025_GENESIS/conversation_transcript.md
+ARCHIVE_2025_GENESIS/vision_notes.md
+ARCHIVE_2025_GENESIS/planning_v1.md
+ARCHIVE_2025_GENESIS/planning_v2.md
