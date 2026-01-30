@@ -81,7 +81,7 @@ ubuntu_entity TestSystem { value: 42; }
 |----------|---------|
 | **[TEST_REPORT.md](./TEST_REPORT.md)** | Complete test results, what works |
 | **[research/](./research/)** | Academic context (Licklider, compiler theory) |
-| **[ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/)** | Historical documents & conversation |
+| **[ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/)** | Historical concept notes & philosophy |
 
 ---
 
@@ -192,10 +192,11 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 
 ## Recent History
 
-**May 2025:** Initial concept in Claude Web App
-**January 2026 (Week 1):** Complete testing, 100% pass rate
-**January 2026 (Week 2):** Documentation, reorganization, archive creation
-**Next (Week 3-4):** Extended operators, nested constructs, better errors
+**~July 2025:** Initial concept and philosophical framework
+**July–December 2025:** Iterative design, research, language specification
+**January 2026 (Weeks 1-2):** Complete implementation, 100% test pass rate, documentation
+**January 2026 (Week 3-4):** Git setup, i18n, privacy cleanup
+**Next:** Extended operators, nested constructs, better errors
 
 ---
 
@@ -204,7 +205,7 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 - [research/licklider_1960_theory.md](./research/licklider_1960_theory.md) - Historical context
 - [research/compiler_crashkurs.md](./research/compiler_crashkurs.md) - Compiler fundamentals
 - [research/philoscript_autonomy_safeguards.md](./research/philoscript_autonomy_safeguards.md) - Safety principles
-- [ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/) - Complete development history
+- [ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/) - Historical concept notes and philosophy
 
 ---
 
@@ -227,4 +228,4 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 
 *A programming language that remembers philosophy is not decoration—it's the foundation.*
 
-Version 0.1-test | Last Updated: 2026-01-29 | Status: Prototype
+Version 0.1-test | Last Updated: 2026-01-30 | Status: Prototype
