@@ -18,7 +18,15 @@ class PhiloScriptLexer {
             TRANSIENT: 'TRANSIENT',
             DEPENDS_ON: 'DEPENDS_ON',
             EMERGES_FROM: 'EMERGES_FROM',
-            
+
+            // Flux / Nagarjuna Sub-Sprache (Level-3 innerhalb flux)
+            FLUX: 'FLUX',
+            ROOT: 'ROOT',
+            ARISES_FROM: 'ARISES_FROM',
+            GIVEN_FROM: 'GIVEN_FROM',
+            VIA: 'VIA',
+            WORLD: 'WORLD',
+
             // Standard Programmier-Tokens
             IDENTIFIER: 'IDENTIFIER',
             NUMBER: 'NUMBER',
@@ -61,6 +69,13 @@ class PhiloScriptLexer {
             'transient': this.tokenTypes.TRANSIENT,
             'depends_on': this.tokenTypes.DEPENDS_ON,
             'emerges_from': this.tokenTypes.EMERGES_FROM,
+            // Flux / Nagarjuna Sub-Sprache
+            'flux': this.tokenTypes.FLUX,
+            'root': this.tokenTypes.ROOT,
+            'arises_from': this.tokenTypes.ARISES_FROM,
+            'given_from': this.tokenTypes.GIVEN_FROM,
+            'via': this.tokenTypes.VIA,
+            'world': this.tokenTypes.WORLD,
             'true': this.tokenTypes.BOOLEAN,
             'false': this.tokenTypes.BOOLEAN
         };

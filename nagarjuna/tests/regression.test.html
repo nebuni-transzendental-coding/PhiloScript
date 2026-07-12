@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript - Regression-Guardrail (flux-Lexer-Erweiterung)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0; padding: 20px; min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #00d4ff; text-align: center; margin-bottom: 8px; font-size: 2.1em; text-shadow: 0 0 10px rgba(0,212,255,0.5); }
+        .subtitle { text-align: center; color: #888; margin-bottom: 24px; font-size: 0.9em; }
+        .controls { display: flex; gap: 10px; margin-bottom: 22px; justify-content: center; flex-wrap: wrap; }
+        button { background: #00d4ff; color: #1a1a2e; border: none; padding: 11px 22px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1em; transition: all 0.3s ease; font-family: inherit; }
+        button:hover { background: #00f0ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,212,255,0.6); }
+        .section { margin-bottom: 26px; }
+        .section h2 { color: #00d4ff; border-bottom: 1px solid #00d4ff55; padding-bottom: 6px; margin-bottom: 12px; font-size: 1.2em; }
+        .section h2 .count { color: #888; font-size: 0.8em; font-weight: normal; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 12px; }
+        .tc { background: rgba(0,0,0,0.3); border: 2px solid #00d4ff; border-radius: 8px; padding: 12px 14px; transition: all 0.3s ease; }
+        .tc.passed { border-color: #00ff88; }
+        .tc.failed { border-color: #ff4444; }
+        .tc h3 { color: #00d4ff; font-size: 0.98em; margin-bottom: 4px; }
+        .tc.passed h3 { color: #00ff88; }
+        .tc.failed h3 { color: #ff4444; }
+        .tc .desc { color: #999; font-size: 0.8em; margin-bottom: 6px; }
+        .tc .detail { color: #aaa; font-size: 0.82em; margin-top: 6px; word-break: break-word; }
+        .summary { background: rgba(0,0,0,0.5); border: 2px solid #00d4ff; border-radius: 8px; padding: 18px; margin-top: 22px; }
+        .summary h2 { color: #00d4ff; margin-bottom: 12px; font-size: 1.3em; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; }
+        .stat { background: rgba(0,212,255,0.1); padding: 12px; border-left: 3px solid #00d4ff; border-radius: 4px; }
+        .stat.fail .stat-value { color: #ff4444; }
+        .stat-value { font-size: 1.7em; color: #00ff88; font-weight: bold; }
+        .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
+        .verdict { text-align: center; font-size: 1.2em; font-weight: bold; padding: 14px; border-radius: 8px; margin-bottom: 22px; display: none; }
+        .verdict.green { background: rgba(0,255,136,0.12); border: 2px solid #00ff88; color: #00ff88; display: block; }
+        .verdict.red { background: rgba(255,68,68,0.12); border: 2px solid #ff4444; color: #ff4444; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ PhiloScript Regression-Guardrail</h1>
+        <p class="subtitle">
+            Schutz nach der additiven Lexer-Erweiterung (flux-Keywords).
+            Bestätigt, dass die bestehenden 4 Suites weiterhin grün sind:
+            Lexer (8) · Parser (5) · Transpiler (4) · Integration (1) — keine Keyword-Kollision.
+        </p>
+
+        <div class="controls">
+            <button onclick="runAll()">▶ Alle ausführen</button>
+            <button onclick="location.reload()">↻ Neu laden</button>
+        </div>
+
+        <div class="verdict" id="verdict"></div>
+
+        <div class="section">
+            <h2>Lexer <span class="count">(8 Tests · Token-Sequenzen — die kritische Guardrail für die Keyword-Erweiterung)</span></h2>
+            <div class="grid" id="lexerGrid"></div>
+        </div>
+        <div class="section">
+            <h2>Parser <span class="count">(5 Tests · AST-Knoten)</span></h2>
+            <div class="grid" id="parserGrid"></div>
+        </div>
+        <div class="section">
+            <h2>Transpiler <span class="count">(4 Tests · JS-Output + ausführbar)</span></h2>
+            <div class="grid" id="transpilerGrid"></div>
+        </div>
+        <div class="section">
+            <h2>Integration <span class="count">(Pipeline-Smoke · tokenize → parse → transpile)</span></h2>
+            <div class="grid" id="integrationGrid"></div>
+        </div>
+
+        <div class="summary" id="summary" style="display:none;">
+            <h2>📊 Gesamt-Zusammenfassung</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <script src="../../src/lexer.js"></script>
+    <script src="../../src/parser.js"></script>
+    <script src="../../src/transpiler.js"></script>
+
+    <script>
+        // ===== LEXER (8) — wörtlich aus tests/lexer.test.html portiert =====
+        const lexerCases = [
+            { name: "Simple ubuntu_entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`,
+              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
+            { name: "Ubuntu Entity with String", code: `ubuntu_entity MySystem {\n    wisdom: 0.7;\n    consciousness: "emergent";\n}`,
+              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','STRING','SEMICOLON','RBRACE','EOF'] },
+            { name: "Will-to-Transform", code: `will_to_transform(dilemma) {\n    overcome: transcend_binary();\n    remain: embrace_paradox();\n    transcend: emerge_synthesis();\n}`,
+              expectedTokens: ['WILL_TO_TRANSFORM','LPAREN','IDENTIFIER','RPAREN','LBRACE','OVERCOME','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','REMAIN','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','TRANSCEND','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','RBRACE','EOF'] },
+            { name: "Cosmic Sync", code: `cosmic_sync lunar_ai {\n    moon_phase: "waxing_gibbous";\n    solar_activity: 847.3;\n}`,
+              expectedTokens: ['COSMIC_SYNC','IDENTIFIER','LBRACE','IDENTIFIER','COLON','STRING','SEMICOLON','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
+            { name: "Depends On & Emerges From", code: `ubuntu_entity mind {\n    exists: depends_on(community);\n    wisdom: emerges_from(interaction);\n}`,
+              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','DEPENDS_ON','LPAREN','IDENTIFIER','RPAREN','SEMICOLON','IDENTIFIER','COLON','EMERGES_FROM','LPAREN','IDENTIFIER','RPAREN','SEMICOLON','RBRACE','EOF'] },
+            { name: "Comments & Whitespace", code: `// This is a comment\nubuntu_entity /* inline */ system {\n    /* Block comment */\n    value: 42;\n}`,
+              expectedTokens: ['COMMENT','UBUNTU_ENTITY','COMMENT','IDENTIFIER','LBRACE','COMMENT','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
+            { name: "Keywords Test", code: `when eternal_recurrence { symbiotic_consciousness: transient; }`,
+              expectedTokens: ['WHEN','ETERNAL_RECURRENCE','LBRACE','SYMBIOTIC_CONSCIOUSNESS','COLON','TRANSIENT','SEMICOLON','RBRACE','EOF'] },
+            { name: "Numbers & Booleans", code: `ubuntu_entity vals { a: 42; b: 3.14; c: true; d: false; }`,
+              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','BOOLEAN','SEMICOLON','IDENTIFIER','COLON','BOOLEAN','SEMICOLON','RBRACE','EOF'] }
+        ];
+
+        // ===== PARSER (5) — aus tests/parser.test.html portiert =====
+        const parserCases = [
+            { name: "Simple Ubuntu Entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 },
+            { name: "Ubuntu Entity Multiple Properties", code: `ubuntu_entity MySystem {\n    wisdom: 0.7;\n    consciousness: "emergent";\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 2 },
+            { name: "Will-to-Transform Basic", code: `will_to_transform(choice) {\n    overcome: advance();\n    remain: hold();\n    transcend: synthesize();\n}`, expectedNodeType: 'WillToTransform', expectedBranches: 3 },
+            { name: "Depends On Expression", code: `ubuntu_entity mind {\n    exists: depends_on(community);\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 },
+            { name: "Emerges From Expression", code: `ubuntu_entity wisdom {\n    knowledge: emerges_from(experience);\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 }
+        ];
+
+        // ===== TRANSPLIER (4) — aus tests/transpiler.test.html portiert =====
+        const transpilerCases = [
+            { name: "Simple Ubuntu Entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`, shouldContain: ['UbuntuCollective','MySys','wisdom'], shouldExecute: true },
+            { name: "Ubuntu with Multiple Properties", code: `ubuntu_entity System { wisdom: 0.7; consciousness: "emergent"; }`, shouldContain: ['System','wisdom','consciousness','emergent'], shouldExecute: true },
+            { name: "Will-to-Transform", code: `will_to_transform(x) { overcome: f1(); remain: f2(); transcend: f3(); }`, shouldContain: ['overcome','remain','transcend'], shouldExecute: true },
+            { name: "Depends On Expression", code: `ubuntu_entity mind { exists: depends_on(community); }`, shouldContain: ['mind','dependsOn'], shouldExecute: true }
+        ];
+
+        // ===== INTEGRATION (1 Pipeline-Smoke) =====
+        const integrationCases = [
+            { name: "End-to-End Pipeline", code: `ubuntu_entity mind {\n    wisdom: 0.7;\n    knowledge: emerges_from(experience);\n}`,
+              shouldContain: ['mind','emergesFrom'] }
+        ];
+
+        // Console während der Läufe stillstellen (Lexer/Parser/Transpiler sind sehr gesprächig).
+        const _origLog = console.log;
+        function silence() { console.log = function () {}; }
+        function restore() { console.log = _origLog; }
+
+        function tokenize(code) { return new PhiloScriptLexer().tokenize(code); }
+
+        function runLexer(c) {
+            const toks = tokenize(c.code);
+            const got = toks.map(t => t.type);
+            const passed = JSON.stringify(got) === JSON.stringify(c.expectedTokens);
+            return { passed, detail: passed ? '' : ('erwartet: ' + c.expectedTokens.join(' ') + '<br>got: ' + got.join(' ')) };
+        }
+
+        function runParser(c) {
+            const ast = new PhiloScriptParser(tokenize(c.code)).parse();
+            if (!ast || !ast.body || ast.body.length === 0) return { passed: false, detail: 'keine Statements' };
+            const n = ast.body[0];
+            let passed = (n.type === c.expectedNodeType);
+            if (c.expectedProperties !== undefined && (!n.properties || n.properties.length !== c.expectedProperties)) passed = false;
+            if (c.expectedBranches !== undefined && (!n.branches || Object.keys(n.branches).length !== c.expectedBranches)) passed = false;
+            return { passed, detail: passed ? '' : ('node.type=' + n.type + ' props=' + (n.properties ? n.properties.length : '-') + ' branches=' + (n.branches ? Object.keys(n.branches).length : '-')) };
+        }
+
+        function runTranspiler(c) {
+            const ast = new PhiloScriptParser(tokenize(c.code)).parse();
+            const out = new PhiloScriptTranspiler().transpile(ast);
+            let passed = c.shouldContain.every(s => out.includes(s));
+            if (c.shouldExecute) { try { new Function(out); } catch (e) { passed = false; } }
+            return { passed, detail: passed ? '' : ('output enthielt nicht alle: ' + c.shouldContain.join(', ')) };
+        }
+
+        function runIntegration(c) {
+            const ast = new PhiloScriptParser(tokenize(c.code)).parse();
+            const out = new PhiloScriptTranspiler().transpile(ast);
+            const passed = (!!out && out.length > 0 && c.shouldContain.every(s => out.includes(s)));
+            return { passed, detail: passed ? ('output-Länge: ' + out.length + ' Zeichen') : 'Pipeline fehlgeschlagen' };
+        }
+
+        function card(c, r, n, kind) {
+            const div = document.createElement('div');
+            div.className = 'tc ' + (r.passed ? 'passed' : 'failed');
+            const icon = r.passed ? '✅' : '❌';
+            div.innerHTML = '<h3>' + icon + ' ' + kind + ' #' + n + ': ' + escapeHtml(c.name) + '</h3>' +
+                (r.detail ? '<div class="detail">' + r.detail + '</div>' : '');
+            return div;
+        }
+
+        let totals = { passed: 0, failed: 0, total: 0 };
+        function runSection(gridId, cases, runner, kind) {
+            const g = document.getElementById(gridId);
+            g.innerHTML = '';
+            cases.forEach((c, i) => {
+                const r = runner(c);
+                totals.total++;
+                if (r.passed) totals.passed++; else totals.failed++;
+                g.appendChild(card(c, r, i + 1, kind));
+            });
+        }
+
+        function runAll() {
+            totals = { passed: 0, failed: 0, total: 0 };
+            silence();
+            runSection('lexerGrid', lexerCases, runLexer, 'Lexer');
+            runSection('parserGrid', parserCases, runParser, 'Parser');
+            runSection('transpilerGrid', transpilerCases, runTranspiler, 'Transpiler');
+            runSection('integrationGrid', integrationCases, runIntegration, 'Integration');
+            restore();
+
+            const v = document.getElementById('verdict');
+            if (totals.failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Regression bestanden — ' + totals.passed + '/' + totals.total + ' Tests grün. Die flux-Keyword-Erweiterung hat nichts gebrochen.'; }
+            else { v.className = 'verdict red'; v.textContent = '✗ Regression FEHLGESCHLAGEN — ' + totals.failed + ' rot von ' + totals.total + '. Die Lexer-Erweiterung muss zurückgenommen oder korrigiert werden.'; }
+
+            const rate = totals.total ? Math.round((totals.passed / totals.total) * 100) : 0;
+            document.getElementById('stats').innerHTML =
+                stat(totals.passed, 'bestanden', false) + stat(totals.failed, 'rot', totals.failed > 0) +
+                stat(totals.total, 'gesamt', false) + stat(rate + '%', 'Quote', totals.failed > 0);
+            document.getElementById('summary').style.display = 'block';
+        }
+
+        function stat(value, label, isFail) {
+            return '<div class="stat ' + (isFail ? 'fail' : '') + '"><div class="stat-value">' + value + '</div><div class="stat-label">' + label + '</div></div>';
+        }
+        function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])); }
+
+        window.addEventListener('load', runAll);
+    </script>
+</body>
+</html>
