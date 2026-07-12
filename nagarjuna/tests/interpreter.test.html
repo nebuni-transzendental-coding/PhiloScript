@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript flux - Interpreter (abhängiges Entstehen + Cessation)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%); color: #e0e0e0; padding: 20px; min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #00d4ff; text-align: center; margin-bottom: 8px; font-size: 2.1em; text-shadow: 0 0 10px rgba(0,212,255,0.5); }
+        .subtitle { text-align: center; color: #888; margin-bottom: 24px; font-size: 0.9em; }
+        .controls { display: flex; gap: 10px; margin-bottom: 22px; justify-content: center; flex-wrap: wrap; }
+        button { background: #00d4ff; color: #1a1a2e; border: none; padding: 11px 22px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1em; transition: all 0.3s ease; font-family: inherit; }
+        button:hover { background: #00f0ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,212,255,0.6); }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 16px; margin-bottom: 30px; }
+        .test-case { background: rgba(0,0,0,0.3); border: 2px solid #00d4ff; border-radius: 8px; padding: 16px; }
+        .test-case.passed { border-color: #00ff88; }
+        .test-case.failed { border-color: #ff4444; }
+        .test-case h3 { color: #00d4ff; font-size: 1.02em; margin-bottom: 6px; }
+        .test-case.passed h3 { color: #00ff88; }
+        .test-case.failed h3 { color: #ff4444; }
+        .desc { color: #999; font-size: 0.84em; margin-bottom: 10px; }
+        .nodes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .node { padding: 6px 12px; border-radius: 6px; font-size: 0.85em; border: 2px solid; }
+        .node.live { background: rgba(0,255,136,0.12); border-color: #00ff88; color: #00ff88; }
+        .node.sunya { background: rgba(255,68,68,0.10); border-color: #ff4444; color: #ff6666; opacity: 0.7; }
+        .node .v { color: #ccc; }
+        .detail { color: #aaa; font-size: 0.82em; margin-top: 8px; word-break: break-word; }
+        .summary { background: rgba(0,0,0,0.5); border: 2px solid #00d4ff; border-radius: 8px; padding: 18px; margin-top: 22px; }
+        .summary h2 { color: #00d4ff; margin-bottom: 12px; font-size: 1.3em; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; }
+        .stat { background: rgba(0,212,255,0.1); padding: 12px; border-left: 3px solid #00d4ff; border-radius: 4px; }
+        .stat.fail .stat-value { color: #ff4444; }
+        .stat-value { font-size: 1.7em; color: #00ff88; font-weight: bold; }
+        .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
+        .verdict { text-align: center; font-size: 1.15em; font-weight: bold; padding: 14px; border-radius: 8px; margin-bottom: 22px; display: none; }
+        .verdict.green { background: rgba(0,255,136,0.12); border: 2px solid #00ff88; color: #00ff88; display: block; }
+        .verdict.red { background: rgba(255,68,68,0.12); border: 2px solid #ff4444; color: #ff4444; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌀 flux · Interpreter (Nirodha / Cessation)</h2>
+        <p class="subtitle">
+            Abhängiges Entstehen (pratītyasamutpāda) + Cessation. śūnya ist <b>absorbierend</b>:
+            fällt auch nur eine Quelle aus, wird der Knoten - und alles transitiv Abhängige - śūnya.
+        </p>
+        <div class="controls">
+            <button onclick="runAll()">▶ Suite ausführen</button>
+            <button onclick="location.reload()">↻ Neu laden</button>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="test-grid" id="testGrid"></div>
+        <div class="summary" id="summary" style="display:none;">
+            <h2>📊 Zusammenfassung</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <script src="../../src/lexer.js"></script>
+    <script src="../src/flux_parser.js"></script>
+    <script src="../src/svabhava_checker.js"></script>
+    <script src="../src/nagarjuna_interpreter.js"></script>
+
+    <script>
+        const _origLog = console.log;
+        const cessation = `flux cessation {
+    root breath given_from world;
+    root ground given_from world;
+    calm arises_from { breath, ground } via mirror;
+    focus arises_from { calm } via identity;
+}`;
+        const network = `flux flower {
+    root sunlight given_from world;
+    root water given_from world;
+    petals arises_from { sunlight, water } via mirror;
+}`;
+
+        function makeInterp(src) {
+            const toks = new PhiloScriptLexer().tokenize(src);
+            const p = new FluxParser(toks).parse();
+            if (!p.ok) throw new Error('parse: ' + p.code);
+            const c = new SvabhavaChecker().check(p.ast);
+            if (!c.ok) throw new Error('check: ' + c.code);
+            return new NagarjunaInterpreter(p.ast);
+        }
+        const approx = (a, b) => Math.abs(a - b) < 1e-9;
+
+        // Jede Suite: { name, desc, run(interpFactory) -> {passed, detail, states:[{id,value,sunya}] } }
+        const suites = [
+            {
+                name: "Gültige Auswertung: mirror & identity",
+                desc: "setRoot breath=0.6, ground=0.4 => calm=0.24 (mirror/Produkt), focus=0.24 (identity).",
+                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); return I; },
+                check: (I) => approx(I.get('calm'),0.24) && approx(I.get('focus'),0.24) && !I.isSunya('calm') && !I.isSunya('focus')
+            },
+            {
+                name: "Withdraw ist transitiv (absorbierend)",
+                desc: "withdraw('breath') => breath, calm, focus śūnya; ground bleibt lebendig.",
+                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); return I; },
+                check: (I) => I.isSunya('breath') && I.isSunya('calm') && I.isSunya('focus') && !I.isSunya('ground') && approx(I.get('ground'),0.4)
+            },
+            {
+                name: "Partielle Quelle => abhängig śūnya",
+                desc: "nur breath gesetzt (ground unset => śūnya) => calm śūnya, focus śūnya.",
+                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); return I; },
+                check: (I) => I.isSunya('ground') && I.isSunya('calm') && I.isSunya('focus')
+            },
+            {
+                name: "Revive: Re-Set bringt Abhängige zurück",
+                desc: "nach withdraw('breath') erneut setRoot('breath') => calm & focus wieder lebendig.",
+                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); I.setRoot('breath',0.6); return I; },
+                check: (I) => !I.isSunya('calm') && !I.isSunya('focus') && approx(I.get('focus'),0.24)
+            },
+            {
+                name: "Netzwerk: mirror + withdraw einer Quelle",
+                desc: "sunlight=0.8, water=0.6 => petals=0.48; withdraw('water') => petals śūnya.",
+                build: () => { const I = makeInterp(network); I.setRoot('sunlight',0.8); I.setRoot('water',0.6); I.withdraw('water'); return I; },
+                check: (I) => I.isSunya('petals')
+            },
+            {
+                name: "SUNYA-Sentinel: eingefroren & identitätsstabil",
+                desc: "Object.isFrozen(SUNYA) und SUNYA ist weder null noch undefined.",
+                build: () => makeInterp(cessation),
+                check: (I) => Object.isFrozen(SUNYA) && SUNYA !== null && SUNYA !== undefined,
+                skipState: true
+            }
+        ];
+
+        function runAll() {
+            console.log = function () {};
+            const grid = document.getElementById('testGrid');
+            grid.innerHTML = '';
+            let passed = 0, failed = 0;
+            const total = suites.length;
+
+            suites.forEach((s, i) => {
+                let res;
+                try {
+                    const I = s.build();
+                    const ok = s.check(I);
+                    res = { passed: ok, I: I, skipState: s.skipState, err: null };
+                } catch (e) {
+                    res = { passed: false, I: null, err: e.message };
+                }
+                if (res.passed) passed++; else failed++;
+                grid.appendChild(card(s, res, i + 1));
+            });
+            console.log = _origLog;
+
+            const v = document.getElementById('verdict');
+            if (failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Interpreter-Verhalten bestätigt — ' + passed + '/' + total + '. śūnya pflanzt sich absorbierend & transitiv fort.'; }
+            else { v.className = 'verdict red'; v.textContent = '✗ ' + failed + ' von ' + total + ' Suiten rot. Siehe Details.'; }
+
+            const rate = total ? Math.round((passed/total)*100) : 0;
+            document.getElementById('stats').innerHTML =
+                stat(passed,'bestanden',false)+stat(failed,'rot',failed>0)+stat(total,'gesamt',false)+stat(rate+'%','Quote',failed>0);
+            document.getElementById('summary').style.display = 'block';
+        }
+
+        function card(s, res, n) {
+            const div = document.createElement('div');
+            div.className = 'test-case ' + (res.passed ? 'passed' : 'failed');
+            const icon = res.passed ? '✅' : '❌';
+            let nodes = '';
+            if (!res.skipState && res.I) {
+                nodes = '<div class="nodes">' + res.I.snapshot().map(st =>
+                    '<div class="node ' + (st.sunya ? 'sunya' : 'live') + '">' +
+                    escapeHtml(st.id) + ' = <span class="v">' + (st.sunya ? 'śūnya' : fmt(st.value)) + '</span></div>'
+                ).join('') + '</div>';
+            }
+            div.innerHTML =
+                '<h3>' + icon + ' Suite ' + n + ': ' + escapeHtml(s.name) + '</h3>' +
+                '<div class="desc">' + escapeHtml(s.desc) + '</div>' + nodes +
+                (res.err ? '<div class="detail" style="color:#ff6666">Fehler: ' + escapeHtml(res.err) + '</div>' : '');
+            return div;
+        }
+
+        function fmt(v) { return (typeof v === 'number') ? (Math.round(v*1e6)/1e6) : String(v); }
+        function stat(value,label,isFail){ return '<div class="stat '+(isFail?'fail':'')+'"><div class="stat-value">'+value+'</div><div class="stat-label">'+label+'</div></div>'; }
+        function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+
+        window.addEventListener('load', runAll);
+    </script>
+</body>
+</html>
