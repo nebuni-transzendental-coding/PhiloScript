@@ -147,6 +147,10 @@ will_to_transform(choice) {
 ```philoscript
 identity: emerges_from(interaction);
 ```
+> Host constructs (`depends_on`/`emerges_from`) are **descriptive only** (Level 1).
+> The **`flux` sub-language** (`nagarjuna/`) now **enforces** Nagarjuna: inherent existence
+> (svabhāva) is structurally unrepresentable and rejected by the svabhāva checker. See
+> [`nagarjuna/README.md`](./nagarjuna/README.md).
 
 ---
 
@@ -160,6 +164,8 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 - `src/lexer.js` (431 lines)
 - `src/parser.js` (789 lines)
 - `src/transpiler.js` (450 lines)
+- `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux): own parser, svabhāva
+  checker, interpreter, tests, and demo. See [`nagarjuna/README.md`](./nagarjuna/README.md).
 
 **Performance:** <5ms for typical programs
 
@@ -172,6 +178,7 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 - Parser: 5/5 tests ✅
 - Transpiler: 4/4 tests ✅
 - Integration: 3/3 tests ✅
+- flux sub-language: svabhāva 12/12 ✅ · interpreter 6/6 ✅ · regression 18/18 ✅ (`nagarjuna/tests/`)
 
 See [TEST_REPORT.md](./TEST_REPORT.md) for detailed analysis.
 

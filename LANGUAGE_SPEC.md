@@ -206,13 +206,31 @@ Associativity: Left-to-right for binary ops
 
 ## Reserved Words
 
-All 11 keywords are reserved. Cannot be used as identifiers:
+The host language reserves 11 keywords. The `flux` sub-language (Nagarjuna) adds 6 more
+(see `nagarjuna/grammar.md` for its grammar). None can be used as identifiers:
 
 ```
+(* Host language *)
 ubuntu_entity, will_to_transform, overcome, remain, transcend,
 cosmic_sync, when, eternal_recurrence, symbiotic_consciousness,
 transient, depends_on, emerges_from, true, false
+
+(* flux sub-language (Nagarjuna) *)
+flux, root, arises_from, given_from, via, world
 ```
+
+---
+
+## Sub-Language: `flux` (Nagarjuna)
+
+`flux` is a separate, strictly-enforced sub-language (directory `nagarjuna/`) that shares the
+host lexer but has its **own parser, checker, and interpreter**. Its grammar makes inherent
+existence (svabhāva) structurally unrepresentable — the opposite philosophy is *rejected by the
+system*, not merely discouraged. The full grammar and the 6-code violation taxonomy live in
+`nagarjuna/grammar.md` (single source of truth); proof suite: `nagarjuna/tests/svabhava.test.html`.
+
+> Hard claim boundary: Level 3 **within `flux`**. The host (lexer, checker, interpreter = JS)
+> remains Level 1 by construction — the trusted computing base, not a bug.
 
 ---
 
@@ -368,8 +386,10 @@ if (/* overcome chosen */) {
 
 ### Runtime Errors
 - Type mismatches detected at execution
-- Missing dependencies flagged if enforcement added
-- Undefined identifiers generate warnings
+- In the **host**: undefined identifiers generate warnings (no enforcement)
+- In the **`flux` sub-language**: missing/illicit dependencies and inherent existence are
+  **rejected** by the svabhāva checker with typed codes (see `nagarjuna/grammar.md`). Enforcement
+  exists in flux; the host remains descriptive (Level 1).
 
 **Note:** Production-grade error handling (v0.2+) will include:
 - Helpful error messages with context

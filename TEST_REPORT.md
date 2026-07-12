@@ -178,11 +178,11 @@ TestSystem.members.add({value: 42});
 - **Status:** Functional but simplified
 
 ### Interdependence (Nagarjuna)
-**Implementation:** ⚠️ Partial
-- **What Works:** Syntax for depends_on/emerges_from
-- **Limitation:** No runtime interdependence enforcement
-- **Confidence:** MEDIUM
-- **Status:** Foundation laid, semantics need work
+**Implementation:** ✅ Enforced (in `flux`) / ⚠️ Descriptive (host)
+- **Host constructs** (`depends_on`/`emerges_from`): syntax parsed & transpiled, but **descriptive only** (Level 1) — no runtime enforcement.
+- **`flux` sub-language** (`nagarjuna/`): inherent existence (svabhāva) is **structurally unrepresentable** — the svabhāva checker rejects it with typed codes (`SVABHAVA_INHERENT`, `SVABHAVA_CYCLIC`, …); the interpreter computes dependent origination with absorbing cessation (śūnya). See `nagarjuna/tests/svabhava.test.html` (12/12) and `nagarjuna/tests/interpreter.test.html` (6/6).
+- **Confidence:** HIGH (flux) / MEDIUM (host)
+- **Status:** Level 3 attained *within flux*; host remains Level 1 (trusted computing base, by design).
 
 ### Cosmic Synchronization
 **Implementation:** ❌ Stub only

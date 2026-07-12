@@ -32,6 +32,13 @@ Source Code (.philo)
 - Tree-walking transpilation
 - Direct JavaScript generation
 
+> **`flux` sub-language (Nagarjuna):** a parallel, *enforced* path (`nagarjuna/`). It reuses the
+> shared Lexer but routes through its own `flux_parser.js` → `svabhava_checker.js` (rejects
+> inherent existence with typed codes) → `nagarjuna_interpreter.js` (dependent origination with
+> absorbing cessation). This path does **not** go through the host Parser/Transpiler — flux is
+> currently PhiloScript-*adjacent*, not yet a native top-level statement. Level 3 within flux;
+> host remains Level 1 (trusted computing base).
+
 ---
 
 ## Module: Lexer (src/lexer.js)
@@ -43,8 +50,8 @@ Source Code (.philo)
 
 **Key Components:**
 - `PhiloScriptLexer` class
-- Token type definitions (30 types)
-- Keyword mapping (11 keywords)
+- Token type definitions (36 types: 30 host + 6 flux sub-language)
+- Keyword mapping (17 keywords: 11 host + 6 flux sub-language)
 - Character classification utilities
 
 **Algorithm:**
