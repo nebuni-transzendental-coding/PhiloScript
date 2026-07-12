@@ -69,22 +69,6 @@ class NagarjunaInterpreter {
         return this.values[id];
     }
 
-    // Einen Knoten wieder lebendig machen (nur sinnvoll für Roots; abhängige Knoten
-    // entstehen ohnehin neu, sobald ihre Quellen lebendig sind).
-    revive(id, value) {
-        const node = this.nodes[id];
-        if (!node) throw new Error("revive: '" + id + "' ist nicht deklariert.");
-        if (node.kind === 'root') {
-            this.values[id] = value;
-        } else {
-            // abhängige Knoten werden durch _eval neu berechnet; śūnya hier erzwingen ist nicht nötig
-            delete this.values[id];
-            this.values[id] = SUNYA;
-        }
-        this._eval();
-        return this.values[id];
-    }
-
     get(id) {
         if (!this.nodes[id]) throw new Error("get: '" + id + "' ist nicht deklariert.");
         return this.values[id];

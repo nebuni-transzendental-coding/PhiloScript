@@ -201,6 +201,15 @@
     x arises_from { y };
 }`,
                 description: "'y' ist weder root noch abhängiger Knoten. Jede Quelle muss geerdet sein."
+            },
+            {
+                name: "Verletzung: unbekannter Kombinator",
+                expectedCode: "SYNTAX",
+                source: `flux bad {
+    root r given_from world;
+    x arises_from { r } via average;
+}`,
+                description: "combiner ist auf identity | sum | mirror beschränkt. 'via average' ist keine gültige Produktion."
             }
         ];
 

@@ -181,7 +181,13 @@ class FluxParser {
             if (!this.check('IDENTIFIER')) {
                 return this.reject('SYNTAX', this.peek(), "Nach 'via' wird ein Kombinator erwartet.");
             }
-            combiner = this.advance().value; // 'identity' | 'sum' | 'mirror'
+            const combTok = this.advance();
+            // Grammar: combiner = "identity" | "sum" | "mirror"  (hier durchgesetzt, nicht nur deklariert)
+            if (!['identity', 'sum', 'mirror'].includes(combTok.value)) {
+                return this.reject('SYNTAX', combTok,
+                    "Unbekannter Kombinator '" + combTok.value + "'. Erlaubt: identity | sum | mirror.");
+            }
+            combiner = combTok.value;
         }
 
         if (!this.check('SEMICOLON')) {
