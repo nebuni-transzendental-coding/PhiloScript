@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript flux - Nagarjuna Cessation Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f0f23 0%, #1e1e3f 50%, #2d2d5f 100%);
+            color: #e0e0e0; padding: 20px; min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 28px; padding: 22px; background: rgba(255,255,255,0.05); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        h1 { color: #4ecdc4; font-size: 2.2em; margin-bottom: 6px; text-shadow: 0 0 12px rgba(78,205,196,0.4); }
+        .header .sub { color: #aaa; font-size: 0.95em; }
+        .boundary { background: rgba(0,0,0,0.35); border-left: 4px solid #ffaa00; padding: 12px 16px; border-radius: 6px; margin: 14px 0 0; font-size: 0.84em; color: #ddd; text-align: left; line-height: 1.5; }
+        .boundary b { color: #ffaa00; }
+        .panel { background: rgba(0,0,0,0.3); margin: 20px 0; padding: 24px; border-radius: 10px; border-left: 4px solid #4ecdc4; }
+        .panel h2 { color: #4ecdc4; margin-bottom: 14px; font-size: 1.25em; }
+        .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; }
+        @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+        .graph-wrap { background: #0a0a1a; border: 1px solid #333; border-radius: 10px; padding: 12px; }
+        svg.graph { width: 100%; height: auto; display: block; }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+        button { background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border: none; color: #fff; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 0.92em; font-family: inherit; transition: transform 0.2s, filter 0.2s; }
+        button:hover { transform: scale(1.04); filter: brightness(1.1); }
+        button.revive { background: linear-gradient(45deg, #4ecdc4, #00ff88); }
+        button.withdraw { background: linear-gradient(45deg, #ff6b6b, #c0392b); }
+        button.reset { background: linear-gradient(45deg, #888, #555); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; filter: none; }
+        .code { background: #1a1a2e; border: 1px solid #333; border-radius: 8px; padding: 14px; white-space: pre-wrap; color: #00ff88; font-size: 0.86em; overflow-x: auto; }
+        .states { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .state-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px; border: 1px solid #333; font-size: 0.88em; }
+        .state-row.live { background: rgba(0,255,136,0.08); border-color: #00ff8855; color: #9fffd0; }
+        .state-row.sunya { background: rgba(255,68,68,0.06); border-color: #ff444455; color: #d98a8a; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+        .dot.live { background: #ffd166; box-shadow: 0 0 8px #ffd166; }
+        .dot.sunya { background: #444; }
+        .reading { background: #0a0a1a; border: 1px solid #444; border-radius: 8px; padding: 14px; margin-top: 14px; font-size: 0.88em; color: #cfe; min-height: 60px; line-height: 1.5; }
+        .reading b { color: #ffd166; }
+        .legend { display: flex; gap: 18px; margin-top: 10px; font-size: 0.82em; color: #aaa; flex-wrap: wrap; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌀 flux · Nagarjuna Cessation</h1>
+            <div class="sub">Abhängiges Entstehen &amp; Nirodha — ziehe eine Wurzel zurück und beobachte, wie alles, das aus ihr entsteht, śūnya wird.</div>
+            <div class="boundary">
+                <b>Hard claim boundary:</b> Level 3 <b>innerhalb</b> der <code>flux</code>-Sub-Sprache. Der Host (Lexer, Checker, Interpreter = JS)
+                bleibt Level 1 — die eingestandene vertrauenswürdige Grundlage, kein Bug. Inhärente Existenz lässt sich <i>in flux</i> nicht ausdrücken.
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>graphie &amp; kontrolle</h2>
+            <div class="layout">
+                <div>
+                    <div class="graph-wrap">
+                        <svg class="graph" id="graph" viewBox="0 0 500 440" preserveAspectRatio="xMidYMid meet"></svg>
+                    </div>
+                    <div class="legend">
+                        <span><span class="dot live"></span> lebendig (Wert vorhanden)</span>
+                        <span><span class="dot sunya"></span> śūnya (leer / zurückgezogen)</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="controls">
+                        <button class="revive" id="btn-breath" onclick="toggleRoot('breath', 0.6)">setRoot breath (0.6)</button>
+                        <button class="revive" id="btn-ground" onclick="toggleRoot('ground', 0.4)">setRoot ground (0.4)</button>
+                        <button class="reset" onclick="resetAll()">↺ alles śūnya</button>
+                        <button class="reset" onclick="fillAll()">⚡ beide roots</button>
+                    </div>
+                    <div class="states" id="states"></div>
+                    <div class="reading" id="reading"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>flux-quelltext</h2>
+            <div class="code" id="source"></div>
+        </div>
+    </div>
+
+    <script src="../src/lexer.js"></script>
+    <script src="../src/flux_parser.js"></script>
+    <script src="../src/svabhava_checker.js"></script>
+    <script src="../src/nagarjuna_interpreter.js"></script>
+
+    <script>
+        const SOURCE = `flux cessation {
+    root breath given_from world;
+    root ground given_from world;
+    calm arises_from { breath, ground } via mirror;
+    focus arises_from { calm } via identity;
+}`;
+
+        // Graph-Layout (Positionen pro Knoten).
+        const POS = {
+            breath: { x: 110, y: 70,  kind: 'root' },
+            ground: { x: 390, y: 70,  kind: 'root' },
+            calm:   { x: 250, y: 230, kind: 'arises' },
+            focus:  { x: 250, y: 380, kind: 'arises' }
+        };
+        // Kanten (Quelle -> Abhängiger)
+        const EDGES = [
+            ['breath', 'calm'], ['ground', 'calm'], ['calm', 'focus']
+        ];
+
+        let interp;
+        const rootValues = { breath: 0.6, ground: 0.4 };
+        const rootState = { breath: false, ground: false }; // false = nicht gesetzt (śūnya)
+
+        function buildInterp() {
+            const toks = new PhiloScriptLexer().tokenize(SOURCE);
+            const p = new FluxParser(toks).parse();
+            if (!p.ok) throw new Error('parse: ' + p.code);
+            const c = new SvabhavaChecker().check(p.ast);
+            if (!c.ok) throw new Error('check: ' + c.code);
+            interp = new NagarjunaInterpreter(p.ast);
+        }
+
+        function applyRoots() {
+            buildInterp();
+            if (rootState.breath) interp.setRoot('breath', rootValues.breath);
+            if (rootState.ground) interp.setRoot('ground', rootValues.ground);
+            render();
+        }
+
+        function toggleRoot(id, value) {
+            if (rootState[id]) { interp.withdraw(id); rootState[id] = false; }
+            else { interp.setRoot(id, value); rootState[id] = true; }
+            render();
+        }
+        function resetAll() { rootState.breath = false; rootState.ground = false; applyRoots(); }
+        function fillAll() { rootState.breath = true; rootState.ground = true; applyRoots(); }
+
+        function render() {
+            const snap = {};
+            interp.snapshot().forEach(s => snap[s.id] = s);
+            const svg = document.getElementById('graph');
+            const parts = [];
+
+            // Kanten
+            EDGES.forEach(([a, b]) => {
+                const pa = POS[a], pb = POS[b];
+                const liveSrc = !snap[a].sunya, liveDst = !snap[b].sunya;
+                const stroke = (liveSrc && liveDst) ? '#4ecdc4' : '#444';
+                const op = (liveSrc && liveDst) ? 0.9 : 0.3;
+                parts.push(`<line x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" stroke="${stroke}" stroke-width="${liveSrc?3:2}" opacity="${op}" />`);
+            });
+
+            // Knoten
+            Object.keys(POS).forEach(id => {
+                const pos = POS[id];
+                const st = snap[id];
+                const live = !st.sunya;
+                const fill = live ? '#ffd166' : '#222';
+                const glow = live ? '<feGaussianBlur stdDeviation="6" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>' : '';
+                const r = live ? 26 : 22;
+                const labelY = pos.y + 4;
+                const valText = st.sunya ? 'śūnya' : fmt(st.value);
+                parts.push(`<g opacity="${live?1:0.55}">`);
+                if (live) parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${r+6}" fill="#ffd166" opacity="0.18"/>`);
+                parts.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="${fill}" stroke="${live?'#fff3':'#555'}" stroke-width="2"/>`);
+                parts.push(`<text x="${pos.x}" y="${labelY}" text-anchor="middle" font-size="12" font-family="Courier New" fill="${live?'#1a1a2e':'#888'}" font-weight="bold">${id}</text>`);
+                parts.push(`<text x="${pos.x}" y="${pos.y + r + 16}" text-anchor="middle" font-size="11" font-family="Courier New" fill="${live?'#ffd166':'#777'}">${valText}</text>`);
+                if (pos.kind === 'root') parts.push(`<text x="${pos.x}" y="${pos.y - r - 10}" text-anchor="middle" font-size="9" fill="#4ecdc4">root</text>`);
+                parts.push(`</g>`);
+            });
+
+            svg.innerHTML = parts.join('');
+
+            // Status-Liste
+            const states = document.getElementById('states');
+            states.innerHTML = interp.snapshot().map(s =>
+                `<div class="state-row ${s.sunya?'sunya':'live'}"><span class="dot ${s.sunya?'sunya':'live'}"></span>` +
+                `<b>${s.id}</b> = ${s.sunya ? 'śūnya' : fmt(s.value)}</div>`
+            ).join('');
+
+            // Buttons-Label aktualisieren
+            setBtn('btn-breath', 'breath', rootState.breath, rootValues.breath);
+            setBtn('btn-ground', 'ground', rootState.ground, rootValues.ground);
+
+            // Philosophische Lesart
+            document.getElementById('reading').innerHTML = reading(snap);
+        }
+
+        function setBtn(id, name, isSet, val) {
+            const b = document.getElementById(id);
+            b.className = isSet ? 'withdraw' : 'revive';
+            b.textContent = isSet ? ('✗ withdraw ' + name) : ('setRoot ' + name + ' (' + val + ')');
+        }
+
+        function reading(snap) {
+            const live = id => !snap[id].sunya;
+            if (!live('breath') && !live('ground')) {
+                return '<b>Nichts ist entstanden.</b> Keine Wurzel speist den Graphen — also ist alles śūnya. ' +
+                    'Setze mindestens eine Wurzel via <code>setRoot</code>.';
+            }
+            if (live('breath') && live('ground')) {
+                return 'Beide Wurzeln sind lebendig: <b>calm</b> entsteht aus breath &amp; ground ' +
+                    '(<code>mirror</code> = Produkt = ' + fmt(snap.calm.value) + '); <b>focus</b> entsteht aus calm ' +
+                    '(<code>identity</code> = ' + fmt(snap.focus.value) + '). Ziehe eine Wurzel zurück, um Cessation zu sehen.';
+            }
+            const missing = !live('breath') ? 'breath' : 'ground';
+            return 'Nur ' + (live('breath') ? 'breath' : 'ground') + ' ist lebendig, <b>' + missing + '</b> ist śūnya. ' +
+                'Da śūnya <b>absorbierend</b> ist, fehlt <b>calm</b> eine constitutive Ursache — also ist calm śūnya, ' +
+                'und mit ihm <b>focus</b>, das aus calm entsteht. <i>Jede constitutive Ursache zählt.</i>';
+        }
+
+        function fmt(v) { return (typeof v === 'number') ? (Math.round(v * 1e4) / 1e4) : String(v); }
+
+        // Quelltext anzeigen + initialisieren
+        document.getElementById('source').textContent = SOURCE;
+        buildInterp();
+        render();
+    </script>
+</body>
+</html>
