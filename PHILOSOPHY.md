@@ -81,13 +81,23 @@ ubuntu_entity Mind {
 - Syntax for declaring emergence relationships
 - Both parsed and transpiled correctly
 
-**What Needs Work:** ⚠️
+**What Needs Work (host constructs):** ⚠️
 - No runtime checking of actual dependencies
-- No cycle detection (A depends on B depends on A)
-- No enforcement of declared relationships
-- Nagarjuna's "emptiness" (no inherent essence) not implemented
+- No cycle detection for the host constructs (A depends on B depends on A)
+- No enforcement of declared relationships for `depends_on` / `emerges_from` above
 
-**Implementation:** `depends_on()` and `emerges_from()` expressions. See `src/parser.js` lines 388-417.
+**Nagarjuna enforcement — delivered (in `flux`):** ✅
+Nagarjuna's "emptiness" (no inherent essence / svabhāva) is now structurally enforced in the
+**`flux` sub-language** (`nagarjuna/`): inherent existence *cannot be expressed* in flux — the
+svabhāva checker rejects it with typed codes (`SVABHAVA_INHERENT`, `SVABHAVA_CYCLIC`, …), and the
+interpreter computes dependent origination with absorbing cessation (śūnya). See
+`nagarjuna/README.md` and the must-reject suite `nagarjuna/tests/svabhava.test.html`.
+
+> Hard claim boundary: Level 3 *within* `flux`. The host (lexer, checker, interpreter = JS)
+> remains Level 1 by construction — the acknowledged trusted computing base, not a bug.
+
+**Implementation:** Host expressions `depends_on()` and `emerges_from()` remain descriptive
+(Level 1); see `src/parser.js` lines 388-417. Enforced emptiness lives in `nagarjuna/src/`.
 
 ---
 
