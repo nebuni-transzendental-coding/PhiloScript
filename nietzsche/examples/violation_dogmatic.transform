@@ -1,0 +1,10 @@
+// violation_dogmatic.transform
+// Verletzung: nur ein einziger Zweig. Eine Entscheidung ohne Alternative wäre
+// Dogma / Alternativlosigkeit - es gibt nichts zu entscheiden.
+// => Code: DOGMATIC_BRANCH
+
+transform dogma {
+    facing doubt against certainty {
+        overcome: obey();
+    }
+}

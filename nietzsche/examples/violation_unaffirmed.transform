@@ -1,0 +1,13 @@
+// violation_unaffirmed.transform
+// Verletzung: der transcend-Zweig ohne 'affirm_eternal'. Der dritte Weg ist nicht
+// gratis: er muss als das markiert sein, was man ewig wiederholen wollte. Ohne diese
+// Last wäre transcend nur ein behaupteter Ausweg, kein getragener.
+// => Code: UNAFFIRMED_TRANSCEND
+
+transform hollow {
+    facing loss against gain {
+        overcome: replace_it();
+        remain: mourn();
+        transcend: pretend_growth();
+    }
+}

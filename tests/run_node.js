@@ -19,9 +19,13 @@ const { FluxParser } = require(path.join(__dirname, '..', 'nagarjuna', 'src', 'f
 const { SvabhavaChecker, checkFlux } = require(path.join(__dirname, '..', 'nagarjuna', 'src', 'svabhava_checker.js'));
 const { NagarjunaInterpreter, SUNYA } = require(path.join(__dirname, '..', 'nagarjuna', 'src', 'nagarjuna_interpreter.js'));
 
+const { TransformParser } = require(path.join(__dirname, '..', 'nietzsche', 'src', 'transform_parser.js'));
+const { checkTransform } = require(path.join(__dirname, '..', 'nietzsche', 'src', 'dichotomy_checker.js'));
+
 const { makeHostCases } = require(path.join(__dirname, 'cases', 'host_cases.js'));
 const { SVABHAVA_CASES } = require(path.join(__dirname, 'cases', 'svabhava_cases.js'));
 const { makeInterpreterCases } = require(path.join(__dirname, 'cases', 'interpreter_cases.js'));
+const { DICHOTOMY_CASES } = require(path.join(__dirname, 'cases', 'dichotomy_cases.js'));
 
 // ===== Report-Hilfsmittel =====
 let totalPassed = 0;
@@ -146,10 +150,39 @@ function runInterpreterSuite() {
     return { passed: passed, failed: failed };
 }
 
+// ===== Suite 4: transform · dichotomy (12 Fälle) =====
+function runDichotomySuite() {
+    console.log('=== Suite: transform · dichotomy ===');
+    let passed = 0, failed = 0;
+
+    DICHOTOMY_CASES.forEach(function (tc) {
+        let ok, detail;
+        try {
+            const r = quiet(function () { return checkTransform(tc.source, PhiloScriptLexer, TransformParser); });
+            if (tc.expectOk) {
+                ok = !!r.ok;
+                detail = ok ? undefined : 'Erwartet ok:true, erhalten: ' + JSON.stringify(r);
+            } else {
+                ok = !r.ok && r.code === tc.expectedCode;
+                detail = ok ? undefined : 'Erwartet code=' + tc.expectedCode + ', erhalten: ' + JSON.stringify(r);
+            }
+        } catch (e) {
+            ok = false;
+            detail = 'Uncaught: ' + e.message;
+        }
+        reportCase(ok, 'dichotomy', tc.name, detail);
+        if (ok) passed++; else failed++;
+    });
+
+    finishSuite('transform · dichotomy', passed, failed);
+    return { passed: passed, failed: failed };
+}
+
 // ===== Alles ausführen =====
 const host = runHostSuite();
 const svabhava = runSvabhavaSuite();
 const interpreter = runInterpreterSuite();
+const dichotomy = runDichotomySuite();
 
 console.log('=== Zusammenfassung ===');
 suiteSummaries.forEach(function (line) { console.log(line); });

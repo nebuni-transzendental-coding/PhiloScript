@@ -1,0 +1,17 @@
+// violation_duplicate.transform
+// Verletzung: zwei Entscheidungen mit demselben Namen ('crossroads').
+// Jede benannte Entscheidung muss eindeutig sein.
+// => Code: DUPLICATE_DECISION (semantisch, vom Checker)
+
+transform muddled {
+    facing crossroads against drift {
+        overcome: choose_path();
+        remain: wait();
+        transcend: make_new_path() affirm_eternal;
+    }
+    facing crossroads against drift {
+        overcome: choose_again();
+        remain: wait_again();
+        transcend: another_path() affirm_eternal;
+    }
+}

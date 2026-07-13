@@ -1,0 +1,12 @@
+// violation_binary.transform
+// Verletzung: genau zwei Zweige (die klassische Dichotomie).
+// Es fehlt der dritte, wertsetzende Weg (transcend). In transform gibt es keine
+// Produktion für eine Zwei-Wege-Entscheidung - binäres Entscheiden ist unausdrückbar.
+// => Code: BINARY_BRANCH
+
+transform stuck {
+    facing pressure against ease {
+        overcome: force_it();
+        remain: give_up();
+    }
+}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript transform - Dichotomy-Checker (Level-3 Test)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0; padding: 20px; min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            color: #00d4ff; text-align: center; margin-bottom: 8px;
+            font-size: 2.2em; text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        .subtitle { text-align: center; color: #888; margin-bottom: 8px; font-size: 0.9em; }
+        .boundary {
+            background: rgba(0,0,0,0.4); border-left: 4px solid #ffaa00;
+            padding: 12px 16px; border-radius: 4px; margin: 16px auto 24px;
+            max-width: 900px; font-size: 0.88em; color: #ddd; line-height: 1.5;
+        }
+        .boundary b { color: #ffaa00; }
+        .controls { display: flex; gap: 10px; margin-bottom: 24px; justify-content: center; flex-wrap: wrap; }
+        button {
+            background: #00d4ff; color: #1a1a2e; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1em;
+            transition: all 0.3s ease; font-family: inherit;
+        }
+        button:hover { background: #00f0ff; transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,212,255,0.6); }
+        .verdict {
+            text-align: center; font-size: 1.3em; font-weight: bold; padding: 16px;
+            border-radius: 8px; margin-bottom: 24px; display: none;
+        }
+        .verdict.attained { background: rgba(0,255,136,0.12); border: 2px solid #00ff88; color: #00ff88; display: block; }
+        .verdict.failed { background: rgba(255,68,68,0.12); border: 2px solid #ff4444; color: #ff4444; display: block; }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 16px; margin-bottom: 30px; }
+        .test-case {
+            background: rgba(0,0,0,0.3); border: 2px solid #00d4ff; border-radius: 8px;
+            padding: 16px; transition: all 0.3s ease;
+        }
+        .test-case.passed { border-color: #00ff88; }
+        .test-case.failed { border-color: #ff4444; }
+        .test-case h3 { color: #00d4ff; margin-bottom: 8px; font-size: 1.05em; }
+        .test-case.passed h3 { color: #00ff88; }
+        .test-case.failed h3 { color: #ff4444; }
+        .desc { color: #999; font-size: 0.85em; margin-bottom: 10px; }
+        .code-input {
+            background: #0a0a0a; border: 1px solid #333; color: #00ff88; padding: 10px;
+            border-radius: 4px; font-family: inherit; width: 100%; font-size: 0.9em;
+            min-height: 56px; resize: vertical;
+        }
+        .row { display: flex; gap: 16px; margin-top: 10px; font-size: 0.88em; flex-wrap: wrap; }
+        .row span b { color: #fff; }
+        .code-tag { color: #ffaa00; }
+        .summary {
+            background: rgba(0,0,0,0.5); border: 2px solid #00d4ff; border-radius: 8px;
+            padding: 18px; margin-top: 24px;
+        }
+        .summary h2 { color: #00d4ff; margin-bottom: 12px; font-size: 1.3em; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 12px; }
+        .stat { background: rgba(0,212,255,0.1); padding: 12px; border-left: 3px solid #00d4ff; border-radius: 4px; }
+        .stat-value { font-size: 1.7em; color: #00ff88; font-weight: bold; }
+        .stat.fail .stat-value { color: #ff4444; }
+        .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ transform · Dichotomy-Checker</h1>
+        <p class="subtitle">Der Widerspruchstest: binäres Entscheiden lässt sich IN TRANSFORM nicht ausdrücken.</p>
+
+        <div class="boundary">
+            <b>Hard claim boundary (wörtlich):</b> Level 3 <b>innerhalb</b> der <code>transform</code>-Sub-Sprache.
+            Der Host (Lexer, Checker, Interpreter = JS) bleibt konstruktiv Level 1 - er ist die eingestandene
+            vertrauenswürdige Grundlage (der "äußere" Vollzieher; die Erdungs-Caveat, kein Bug). Der Widerspruchstest
+            ist auf transform-Programme begrenzt: binäres Entscheiden lässt sich <i>in transform</i> nicht ausdrücken.
+            <br><br>
+            <b>Level 3 ist erreicht</b> genau dann, wenn jeder Versuch, eine Dichotomie zu formulieren, mit dem exakten
+            Code abgelehnt wird <i>und</i> gültige Drei-Wege-Entscheidungen angenommen werden. Diese Suite ist der Beweis.
+        </div>
+
+        <div class="controls">
+            <button onclick="runAllTests()">▶ Suite ausführen</button>
+            <button onclick="location.reload()">↻ Neu laden</button>
+        </div>
+
+        <div class="verdict" id="verdict"></div>
+        <div class="test-grid" id="testGrid"></div>
+
+        <div class="summary" id="summary" style="display:none;">
+            <h2>📊 Zusammenfassung</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <!-- Gemeinsamer PhiloScript-Lexer + transform-Parser + Dichotomy-Checker (alles <script>-Globals) -->
+    <script src="../../src/lexer.js"></script>
+    <script src="../src/transform_parser.js"></script>
+    <script src="../src/dichotomy_checker.js"></script>
+    <script src="../../tests/cases/dichotomy_cases.js"></script>
+
+    <script>
+        // Die Testfälle (DICHOTOMY_CASES) sind ausgelagert in tests/cases/dichotomy_cases.js -
+        // eine Quelle der Wahrheit für dieses Browser-Harness UND einen Node-Runner.
+        function runTest(tc) {
+            let r;
+            try {
+                r = checkTransform(tc.source);
+            } catch (e) {
+                return { passed: false, got: "EXCEPTION", message: e.message, ast: null };
+            }
+            const got = r.ok ? "ok:true" : r.code;
+            let passed;
+            if (tc.expectOk) passed = (r.ok === true);
+            else passed = (!r.ok && r.code === tc.expectedCode);
+            return { passed: passed, got: got, expected: tc.expectOk ? "ok:true" : tc.expectedCode,
+                     message: r.ok ? null : r.message, ast: r.ok ? r.ast : null };
+        }
+
+        function runAllTests() {
+            const grid = document.getElementById('testGrid');
+            grid.innerHTML = '';
+            let passed = 0, failed = 0;
+            const total = DICHOTOMY_CASES.length;
+
+            DICHOTOMY_CASES.forEach((tc, i) => {
+                const res = runTest(tc);
+                if (res.passed) passed++; else failed++;
+                grid.appendChild(renderCase(tc, res, i + 1));
+            });
+
+            // Verdict: Level 3 attained iff all green.
+            const verdict = document.getElementById('verdict');
+            if (failed === 0) {
+                verdict.className = 'verdict attained';
+                verdict.textContent = '✓ LEVEL 3 (in transform) ATTAINED — binäres Entscheiden ist unausdrückbar; gültige Drei-Wege-Entscheidungen werden angenommen.';
+            } else {
+                verdict.className = 'verdict failed';
+                verdict.textContent = '✗ Level 3 NICHT erreicht — ' + failed + ' Fall/Fälle rot. Siehe Details.';
+            }
+
+            // Summary
+            const summary = document.getElementById('summary');
+            const stats = document.getElementById('stats');
+            const rate = total ? Math.round((passed / total) * 100) : 0;
+            stats.innerHTML =
+                stat(passed, 'Tests bestanden', false) +
+                stat(failed, 'Tests rot', failed > 0) +
+                stat(total, 'Gesamt', false) +
+                stat(rate + '%', 'Quote', failed > 0);
+            summary.style.display = 'block';
+        }
+
+        function stat(value, label, isFail) {
+            return `<div class="stat ${isFail ? 'fail' : ''}"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div>`;
+        }
+
+        function renderCase(tc, res, n) {
+            const div = document.createElement('div');
+            div.className = 'test-case ' + (res.passed ? 'passed' : 'failed');
+            const icon = res.passed ? '✅' : '❌';
+            const kind = tc.expectOk ? 'MUST-ACCEPT' : 'MUST-REJECT';
+            const expected = '<span class="code-tag">' + escapeHtml(res.expected) + '</span>';
+            const got = res.passed
+                ? '<span style="color:#00ff88">' + escapeHtml(res.got) + '</span>'
+                : '<span style="color:#ff4444">' + escapeHtml(res.got) + '</span>';
+            div.innerHTML =
+                '<h3>' + icon + ' Test ' + n + ': ' + escapeHtml(tc.name) + ' <span style="opacity:.6;font-size:.8em">[' + kind + ']</span></h3>' +
+                '<div class="desc">' + escapeHtml(tc.description) + '</div>' +
+                '<textarea class="code-input" readonly>' + escapeHtml(tc.source) + '</textarea>' +
+                '<div class="row"><span>erwartet: ' + expected + '</span><span>got: ' + got + '</span></div>' +
+                (res.message ? '<div class="row"><span style="color:#aaa"><b>Nachricht:</b> ' + escapeHtml(res.message) + '</span></div>' : '');
+            return div;
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+        }
+
+        window.addEventListener('load', runAllTests);
+    </script>
+</body>
+</html>

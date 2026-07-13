@@ -30,6 +30,13 @@ class PhiloScriptLexer {
             VIA: 'VIA',
             WORLD: 'WORLD',
 
+            // Transform / Nietzsche Sub-Sprache (Level-3 innerhalb transform)
+            // overcome/remain/transcend existieren bereits oben als Host-Keywords.
+            TRANSFORM: 'TRANSFORM',
+            FACING: 'FACING',
+            AGAINST: 'AGAINST',
+            AFFIRM_ETERNAL: 'AFFIRM_ETERNAL',
+
             // Standard Programmier-Tokens
             IDENTIFIER: 'IDENTIFIER',
             NUMBER: 'NUMBER',
@@ -79,6 +86,11 @@ class PhiloScriptLexer {
             'given_from': this.tokenTypes.GIVEN_FROM,
             'via': this.tokenTypes.VIA,
             'world': this.tokenTypes.WORLD,
+            // Transform / Nietzsche Sub-Sprache
+            'transform': this.tokenTypes.TRANSFORM,
+            'facing': this.tokenTypes.FACING,
+            'against': this.tokenTypes.AGAINST,
+            'affirm_eternal': this.tokenTypes.AFFIRM_ETERNAL,
             'true': this.tokenTypes.BOOLEAN,
             'false': this.tokenTypes.BOOLEAN
         };

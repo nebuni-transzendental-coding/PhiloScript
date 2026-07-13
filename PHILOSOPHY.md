@@ -37,28 +37,38 @@ ubuntu_entity Community {
 
 **Tradition:** German philosophy (19th century)
 
-**The Problem:** If-else logic is binary. Nietzsche demands a third way: neither thesis nor antithesis, but synthesis.
+**The Problem:** If-else logic is binary. Nietzsche rejects the *reactive* decision — the
+mere No-saying trapped in the dichotomy (ressentiment). Not a Hegelian synthesis that
+follows automatically, but an *active, value-creating* third way.
 
-**The PhiloScript Solution:**
+**The PhiloScript Solution — descriptive (Level 1, host):**
 ```philoscript
 will_to_transform(dilemma) {
     overcome: transcend_the_binary();      // Surpass limitation
     remain: embrace_the_tension();         // Work with paradox
-    transcend: create_new_synthesis();     // Emerge something new
+    transcend: create_new_value();         // Emerge something new (not Hegelian Aufhebung)
 }
 ```
+The host construct *describes* a three-way branch but enforces nothing — a program can still
+use binary logic everywhere else. See `src/parser.js` lines 122-205.
 
-**What Works:** ✅
-- Three-way branching structure functional
-- Philosophical semantics encoded in branch names
-- AST properly represents will-to-power logic
+**Nietzsche enforcement — delivered (in `transform`):** ✅
+Binary deciding (the dichotomy) is now structurally enforced in the **`transform` sub-language**
+(`nietzsche/`): a two-way decision *cannot be expressed* — there is no production for it, and
+`if/else` does not exist. Every decision facing a tension has exactly three roles
+(overcome/remain/transcend), and the `transcend` branch carries a mandatory `affirm_eternal`
+(eternal recurrence as an acceptance criterion) so the third way is not a free relabelling.
+Violations are rejected with typed codes (`BINARY_BRANCH`, `DOGMATIC_BRANCH`,
+`UNAFFIRMED_TRANSCEND`, …). See `nietzsche/README.md` and the must-reject suite
+`nietzsche/tests/dichotomy.test.html`.
 
-**What Needs Work:** ⚠️
-- Semantic difference from regular switch-case not enforced
-- "Will" itself not modeled (just branching)
-- No encouragement to use transcend over other branches
+This is the **second enforced instance, in a different dimension**: `flux` enforces in the
+*data graph*, `transform` in the *control flow*. Two instances in two dimensions are what turn
+"philosophy as enforceable structure" from a single data point into a demonstrated method.
 
-**Implementation:** `will_to_transform` construct with overcome/remain/transcend branches. See `src/parser.js` lines 122-205.
+> Hard claim boundary: Level 3 *within* `transform`. The host (lexer, checker = JS) remains
+> Level 1 by construction. Enforcement guarantees the *form* of the third way and its
+> *condition* (affirm_eternal), not the *wisdom* of the chosen action.
 
 ---
 
@@ -235,17 +245,19 @@ Level 1 = *descriptive* (parsed/transpiled, nothing enforced). Level 3 = *enforc
 
 | Philosophy | Level | What that means |
 |-----------|-------|-----------------|
-| Nagarjuna | **Level 3 — in `flux`** ✅ | Enforced: svabhāva is grammatically unrepresentable; typed rejection codes; dependent origination with absorbing cessation. The one genuinely enforced instance. |
-| Ubuntu | Level 1 — descriptive | `ubuntu_entity` parses and transpiles; collective dependencies are *declared*, not runtime-enforced. A future enforced instance. |
-| Nietzsche | Level 1 — descriptive | `will_to_transform` gives a three-way branch structure, but nothing prevents binary logic elsewhere. **Next up as the second enforced instance** (control-flow dimension — see `ROADMAP.md`). |
+| Nagarjuna | **Level 3 — in `flux`** ✅ | Enforced (data-graph dimension): svabhāva is grammatically unrepresentable; typed rejection codes; dependent origination with absorbing cessation. |
+| Nietzsche | **Level 3 — in `transform`** ✅ | Enforced (control-flow dimension): binary deciding is unrepresentable; every decision is three-way; `transcend` carries a mandatory `affirm_eternal`. |
+| Ubuntu | Level 1 — descriptive | `ubuntu_entity` parses and transpiles; collective dependencies are *declared*, not runtime-enforced. A candidate future instance. |
 | Licklider | Vision — stub | `symbiotic_consciousness` is a recognized keyword only; no execution path. |
 | Cosmic Sync | Vision — stub | `cosmic_sync` parses; no moon/solar data, no semantics. |
 
-**Overall:** One philosophy is *enforced* (flux); the rest are *descriptive* or *vision*,
-honestly labelled. The goal (per `ROADMAP.md`) is a **second** enforced instance in a
-different dimension — the point at which "philosophy as enforceable structure" stops being
-a single data point and becomes a demonstrated method. No aggregate percentage is claimed,
-because it would blur the one distinction that matters: enforced vs. described.
+**Overall:** **Two** philosophies are now *enforced*, in **two different dimensions** — `flux`
+in the data graph, `transform` in the control flow. That is the threshold that matters: one
+instance could be a coincidence; two in different dimensions show "philosophy as enforceable
+structure" is a *method*, not a special case. The remaining traditions are *descriptive* or
+*vision*, honestly labelled. No aggregate percentage is claimed, because it would blur the one
+distinction that counts: enforced vs. described. The method itself is distilled in
+`METHOD.md` (ROADMAP Phase 4).
 
 ---
 

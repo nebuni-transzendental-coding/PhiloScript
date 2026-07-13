@@ -37,7 +37,14 @@ Source Code (.philo)
 > inherent existence with typed codes) → `nagarjuna_interpreter.js` (dependent origination with
 > absorbing cessation). This path does **not** go through the host Parser/Transpiler — flux is
 > currently PhiloScript-*adjacent*, not yet a native top-level statement. Level 3 within flux;
-> host remains Level 1 (trusted computing base).
+> host remains Level 1 (trusted computing base). Enforcement dimension: **data graph**.
+>
+> **`transform` sub-language (Nietzsche):** a second enforced path (`nietzsche/`), same shape:
+> shared Lexer → `transform_parser.js` → `dichotomy_checker.js` (rejects binary deciding with
+> typed codes). Also PhiloScript-*adjacent* for now. Level 3 within transform; host remains
+> Level 1. Enforcement dimension: **control flow** — the second dimension that turns the
+> approach from a single instance into a demonstrated method (see `../ROADMAP.md`). Making
+> both native top-level statements in the host Parser/Transpiler is Phase 5.
 
 ---
 

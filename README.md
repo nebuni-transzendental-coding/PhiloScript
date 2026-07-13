@@ -157,6 +157,21 @@ identity: emerges_from(interaction);
 > (svabhāva) is structurally unrepresentable and rejected by the svabhāva checker. See
 > [`nagarjuna/README.md`](./nagarjuna/README.md).
 
+### The Third Way (Nietzsche)
+```philoscript
+facing fear against comfort {
+    overcome: push_through();
+    remain: sit_with_it();
+    transcend: create_new_relation() affirm_eternal;
+}
+```
+> The host `will_to_transform` construct is **descriptive only** (Level 1).
+> The **`transform` sub-language** (`nietzsche/`) now **enforces** the third way: binary
+> deciding (the dichotomy) is structurally unrepresentable — no `if/else`, every decision is
+> three-way, and `transcend` must carry `affirm_eternal`. A **second enforced instance in a
+> different dimension** (control flow, where flux is the data graph). See
+> [`nietzsche/README.md`](./nietzsche/README.md).
+
 ---
 
 ## Technical Architecture
@@ -169,8 +184,10 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 - `src/lexer.js` (431 lines)
 - `src/parser.js` (789 lines)
 - `src/transpiler.js` (450 lines)
-- `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux): own parser, svabhāva
-  checker, interpreter, tests, and demo. See [`nagarjuna/README.md`](./nagarjuna/README.md).
+- `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux, data-graph dimension):
+  own parser, svabhāva checker, interpreter, tests, and demo. See [`nagarjuna/README.md`](./nagarjuna/README.md).
+- `nietzsche/` — the enforced `transform` sub-language (Level 3 within transform, control-flow
+  dimension): own parser, dichotomy checker, tests. See [`nietzsche/README.md`](./nietzsche/README.md).
 
 **Performance:** <5ms for typical programs
 
