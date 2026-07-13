@@ -72,6 +72,7 @@ kein ESM):
 | **C** Cessation-Strenge | **śūnya ist absorbierend** | śūnya-neutral (halbierte Nagarjuna-Lesart) |
 | **D** śūnya-Repräsentation | ein**gefrorener Sentinel** `SUNYA` | `null`/`undefined` (mehrdeutig) |
 | **E** Ablehnungs-Vertrag | typisiertes `{ok,code,node,message}` | throw |
+| **F** Cessation-Adressat | `withdraw()` **nur auf Roots** (abhängige Phänomene enden über ihre Bedingungen) | withdraw auf beliebigen Knoten (würde vom Fixpunkt-Eval sofort rückgängig gemacht — stilles No-op) |
 
 ## Status
 

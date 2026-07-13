@@ -13,7 +13,8 @@ declaration  = root_decl | arises_decl
 root_decl    = "root" identifier "given_from" "world" ";"     (* Wert wird erst zur Laufzeit injiziert *)
 arises_decl  = identifier "arises_from" "{" id_list "}" ("via" combiner)? ";"
 id_list      = identifier ("," identifier)*                   (* ≥ 1 Quelle; leer => EMPTY_SOURCE *)
-combiner     = "identity" | "sum" | "mirror"                  (* läuft nur auf vollständig lebendigen Quellen *)
+combiner     = "identity" | "sum" | "mirror"                  (* läuft nur auf vollständig lebendigen Quellen;
+                                                                  identity verlangt genau EINE Quelle *)
 
 (* KEINE Produktion für:  identifier (":" | "=") literal ";"
    => SVABHAVA_INHERENT (grammatikalisch ausgeschlossen) *)
@@ -63,4 +64,10 @@ auf `code` bzw. `ok`.
 `identity | sum | mirror` werden **nur auf einer vollständigen, vollständig
 lebendigen Quellmenge** ausgewertet (Decision C: śūnya ist absorbierend). Fehlt
 auch nur eine Quelle (śūnya), ist der abhängige Knoten śūnya — der Kombinator
-sieht dann keine unvollständige Eingabe.
+sieht dann keine unvollständige Eingabe. `identity` verlangt genau eine Quelle
+(mehr wäre stilles Verwerfen; der Parser lehnt mit `SYNTAX` ab).
+
+**`withdraw()` gilt nur für Roots.** Ein abhängiger Knoten kann nicht aufhören,
+solange seine Bedingungen fortbestehen — die Fixpunkt-Auswertung ließe ihn sofort
+wieder entstehen. Cessation eines abhängigen Phänomens geschieht über seine
+Quellen; `withdraw` auf einem abhängigen Knoten wirft daher einen Fehler.

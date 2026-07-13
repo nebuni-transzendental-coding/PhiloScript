@@ -125,6 +125,17 @@
                 build: () => makeInterp(cessation),
                 check: (I) => Object.isFrozen(SUNYA) && SUNYA !== null && SUNYA !== undefined,
                 skipState: true
+            },
+            {
+                name: "Withdraw nur auf Roots (Decision F)",
+                desc: "withdraw('calm') wirft: ein abhängiges Phänomen endet über seine Bedingungen, nicht direkt.",
+                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); return I; },
+                check: (I) => {
+                    let threw = false;
+                    try { I.withdraw('calm'); } catch (e) { threw = true; }
+                    // wirft UND der Zustand bleibt unangetastet (calm weiterhin lebendig)
+                    return threw && !I.isSunya('calm') && approx(I.get('calm'),0.24);
+                }
             }
         ];
 

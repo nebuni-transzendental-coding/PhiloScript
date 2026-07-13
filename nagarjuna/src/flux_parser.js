@@ -187,6 +187,12 @@ class FluxParser {
                 return this.reject('SYNTAX', combTok,
                     "Unbekannter Kombinator '" + combTok.value + "'. Erlaubt: identity | sum | mirror.");
             }
+            // identity = Durchreichung genau EINER Quelle; mehrere Quellen wären still verworfen.
+            if (combTok.value === 'identity' && sources.length !== 1) {
+                return this.reject('SYNTAX', combTok,
+                    "'via identity' verlangt genau eine Quelle; '" + id + "' hat " +
+                    sources.length + ". Für mehrere Quellen: sum | mirror.");
+            }
             combiner = combTok.value;
         }
 

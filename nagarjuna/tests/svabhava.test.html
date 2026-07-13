@@ -210,6 +210,16 @@
     x arises_from { r } via average;
 }`,
                 description: "combiner ist auf identity | sum | mirror beschränkt. 'via average' ist keine gültige Produktion."
+            },
+            {
+                name: "Verletzung: identity mit mehreren Quellen",
+                expectedCode: "SYNTAX",
+                source: `flux bad {
+    root a given_from world;
+    root b given_from world;
+    x arises_from { a, b } via identity;
+}`,
+                description: "'via identity' verlangt genau eine Quelle - mehrere würden still verworfen. Für mehrere Quellen: sum | mirror."
             }
         ];
 

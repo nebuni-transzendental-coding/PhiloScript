@@ -2,7 +2,10 @@
 // Transformiert PhiloScript Code in Tokens für weitere Verarbeitung
 
 class PhiloScriptLexer {
-    constructor() {
+    constructor(options = {}) {
+        // Debug-Ausgabe pro Token nur auf Wunsch (verbose: true) - beim Einbetten sonst zu laut
+        this.verbose = options.verbose === true;
+
         // Definition aller PhiloScript Token-Typen
         this.tokenTypes = {
             // Philosophische Schlüsselwörter
@@ -93,10 +96,12 @@ class PhiloScriptLexer {
     
     // Hauptmethode: Tokenisiert PhiloScript Code
     tokenize(input) {
-        console.log('🔍 PhiloScript Lexer startet...');
-        console.log('Input:', input);
-        console.log('─'.repeat(50));
-        
+        if (this.verbose) {
+            console.log('🔍 PhiloScript Lexer startet...');
+            console.log('Input:', input);
+            console.log('─'.repeat(50));
+        }
+
         this.reset();
         this.input = input;
         
@@ -139,9 +144,11 @@ class PhiloScriptLexer {
         
         this.addToken(this.tokenTypes.EOF, '');
         
-        console.log('✅ Tokenisierung abgeschlossen!');
-        console.log(`📊 ${this.tokens.length} Tokens generiert`);
-        
+        if (this.verbose) {
+            console.log('✅ Tokenisierung abgeschlossen!');
+            console.log(`📊 ${this.tokens.length} Tokens generiert`);
+        }
+
         return this.tokens;
     }
     
@@ -180,11 +187,13 @@ class PhiloScriptLexer {
         
         this.tokens.push(token);
         
-        // Debug output
-        const philosophical = ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND'].includes(type);
-        const icon = philosophical ? '🔮' : type === 'IDENTIFIER' ? '🏷️' : type === 'NUMBER' ? '🔢' : '⚙️';
-        console.log(`${icon} Token: ${type.padEnd(20)} | "${value}" | L${this.line}:C${this.column - value.length}`);
-        
+        // Debug output (nur verbose)
+        if (this.verbose) {
+            const philosophical = ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND'].includes(type);
+            const icon = philosophical ? '🔮' : type === 'IDENTIFIER' ? '🏷️' : type === 'NUMBER' ? '🔢' : '⚙️';
+            console.log(`${icon} Token: ${type.padEnd(20)} | "${value}" | L${this.line}:C${this.column - value.length}`);
+        }
+
         return token;
     }
     

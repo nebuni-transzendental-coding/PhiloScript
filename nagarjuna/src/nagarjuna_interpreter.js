@@ -58,11 +58,20 @@ class NagarjunaInterpreter {
         return this.values[id];
     }
 
-    // Nirodha / Cessation: ein Knoten wird śūnya. Da śūnya absorbierend ist (Decision C),
+    // Nirodha / Cessation: eine ROOT wird śūnya. Da śūnya absorbierend ist (Decision C),
     // werden alle transitiv abhängigen Knoten ebenfalls śūnya.
+    // Nur Roots sind entziehbar: ein abhängiger Knoten kann nicht aufhören, solange seine
+    // Bedingungen fortbestehen - die Fixpunkt-Auswertung würde ihn sofort wieder entstehen
+    // lassen. Cessation eines abhängigen Phänomens geschieht über seine Bedingungen.
     withdraw(id) {
-        if (!this.nodes[id]) {
+        const node = this.nodes[id];
+        if (!node) {
             throw new Error("withdraw: '" + id + "' ist nicht deklariert.");
+        }
+        if (node.kind !== 'root') {
+            throw new Error("withdraw: '" + id + "' ist ein abhängiger Knoten. Ein abhängiges " +
+                "Phänomen kann nicht aufhören, solange seine Bedingungen fortbestehen - " +
+                "entziehe stattdessen seine Quellen (" + node.sources.join(', ') + ").");
         }
         this.values[id] = SUNYA;
         this._eval();
