@@ -1,8 +1,10 @@
 # PhiloScript
 
+[![test](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml/badge.svg)](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml)
+
 **A philosophical programming language that thinks differently.**
 
-PhiloScript is the first programming language with philosophy as native constructs—not as metaphors, but as executable code. Born from Ubuntu philosophy, Nietzschean will-to-power, Buddhist interdependence, and Licklider's 1960 vision of human-computer symbiosis.
+PhiloScript is a research artifact exploring whether philosophy can be a *native, enforced* language construct — not a metaphor in variable names, but a structure the grammar itself makes unavoidable. Two sub-languages carry the claim: `flux` (Nagarjuna) and `transform` (Nietzsche).
 
 > **New here? Read [METHOD.md](./METHOD.md) first.** It explains the one idea that makes this
 > project more than themed naming: *"make illegal states unrepresentable" can carry
@@ -12,13 +14,13 @@ PhiloScript is the first programming language with philosophy as native construc
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 52/52 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions | **Method:** [METHOD.md](./METHOD.md) | **Roadmap:** [ROADMAP.md](./ROADMAP.md)
+**Tests:** 55/55 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md) | **Roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 **What This Means:**
-- ✅ **Fully Tested:** 100% test pass rate (Lexer, Parser, Transpiler, Integration)
-- ✅ **Functional:** Complete pipeline works (Source → JS execution)
+- ✅ **Tested & CI-verified:** `npm test` is green headless (host + both enforced sub-languages) and runs in GitHub Actions on every push
+- ✅ **Functional:** Complete pipeline works (Source → JS execution), incl. native `flux`/`transform` blocks
 - ✅ **Research-Ready:** Suitable for papers, proof-of-concepts, teaching
-- ⚠️ **Not Production-Ready:** Missing advanced features, limited error handling
+- ⚠️ **Not a usable language:** it is a *scoped demonstration*, not a production tool — see [METHOD.md](./METHOD.md) "What this method is NOT"
 
 ---
 
@@ -59,7 +61,10 @@ wisdom: emerges_from(interaction);
 - Module/import system
 - Production-grade error handling
 
-**Honest Assessment:** ~55% complete (95% concept, 60% implementation, 30% documentation)
+**Honest Assessment:** The host language (`ubuntu_entity`, `will_to_transform`) is a Level-1,
+*descriptive* prototype — it names philosophy, it doesn't enforce it. The enforced claim lives
+entirely in the `flux` and `transform` sub-languages. The "doesn't work yet" list above is about
+the host toy language and is deliberately not the project's point (see [METHOD.md](./METHOD.md)).
 
 ---
 
@@ -83,7 +88,11 @@ ubuntu_entity TestSystem { value: 42; }
 
 | Document | Purpose |
 |----------|---------|
-| **[TEST_REPORT.md](./TEST_REPORT.md)** | Complete test results, what works |
+| **[METHOD.md](./METHOD.md)** | **Start here.** The pattern: how a philosophical thesis is made *enforceable*, with the two proofs |
+| **[ROADMAP.md](./ROADMAP.md)** | Phases 0–6, acceptance criteria, what is deliberately *not* done |
+| **[ARCHITECTURE.md](./ARCHITECTURE.md)** | Pipeline, native `flux`/`transform` dispatch, module responsibilities |
+| **[nagarjuna/README.md](./nagarjuna/README.md)** · **[nietzsche/README.md](./nietzsche/README.md)** | The two enforced sub-languages in depth |
+| **[TEST_REPORT.md](./TEST_REPORT.md)** | Historical Jan-2026 host snapshot (superseded by `npm test`) |
 | **[research/](./research/)** | Academic context (Licklider, compiler theory) |
 | **[ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/)** | Historical concept notes & philosophy |
 
@@ -115,7 +124,7 @@ ubuntu_entity TestSystem { value: 42; }
 
 ### Run Tests
 ```bash
-# Node (headless, all 40 cases: host 20 + flux svabhāva 13 + flux interpreter 7):
+# Node (headless, all 55 cases: host 23 + flux svabhāva 13 + flux interpreter 7 + transform 12):
 npm test
 
 # Or open the visual harnesses in a browser (same test cases, from tests/cases/):
@@ -123,8 +132,10 @@ tests/lexer.test.html
 tests/parser.test.html
 tests/transpiler.test.html
 tests/integration.test.html
+tests/native.test.html                  # flux/transform as native top-level statements (Phase 5)
 nagarjuna/tests/svabhava.test.html      # the flux Level-3 must-reject suite
 nagarjuna/tests/interpreter.test.html
+nietzsche/tests/dichotomy.test.html     # the transform Level-3 must-reject suite
 ```
 
 ### Interactive Demo
@@ -185,13 +196,18 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 ```
 
 **Files:**
-- `src/lexer.js` (431 lines)
-- `src/parser.js` (789 lines)
-- `src/transpiler.js` (450 lines)
+- `src/lexer.js` (398 lines)
+- `src/parser.js` (704 lines) — including native `flux`/`transform` dispatch (Phase 5): it slices
+  a sub-block's tokens and delegates them verbatim to the enforcing sub-parser + checker
+- `src/transpiler.js` (403 lines)
 - `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux, data-graph dimension):
   own parser, svabhāva checker, interpreter, tests, and demo. See [`nagarjuna/README.md`](./nagarjuna/README.md).
 - `nietzsche/` — the enforced `transform` sub-language (Level 3 within transform, control-flow
   dimension): own parser, dichotomy checker, tests. See [`nietzsche/README.md`](./nietzsche/README.md).
+
+Native integration keeps the hard claim boundary intact: the host only *dispatches* to the
+enforced sub-language and stays Level 1 (the trusted computing base); enforcement happens inside
+`flux`/`transform`. See [ARCHITECTURE.md](./ARCHITECTURE.md) and [METHOD.md](./METHOD.md).
 
 **Performance:** <5ms for typical programs
 
@@ -199,14 +215,15 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 
 ## Testing Results
 
-**100% Pass Rate:**
-- Lexer: 8/8 tests ✅
-- Parser: 5/5 tests ✅
-- Transpiler: 4/4 tests ✅
-- Integration: 3/3 tests ✅
-- flux sub-language: svabhāva 12/12 ✅ · interpreter 6/6 ✅ · regression 18/18 ✅ (`nagarjuna/tests/`)
+**`npm test` — 55/55, headless, CI-verified:**
+- Host suite: 23/23 ✅ (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3 · **Native 3**)
+- flux sub-language (`nagarjuna/`): svabhāva must-reject 13/13 ✅ · interpreter 7/7 ✅
+- transform sub-language (`nietzsche/`): dichotomy must-reject 12/12 ✅
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for detailed analysis.
+The **Native** group is the Phase-5 proof: a single program with `ubuntu_entity` + a `flux` block
++ a `transform` block runs through one pipeline, and an illegal sub-structure (a dichotomy, a
+svabhāva cycle) is hard-rejected with its typed code — no valid JS is produced. The one source of
+truth for every case is `tests/cases/`; the browser harnesses and the Node runner consume it.
 
 ---
 
@@ -227,9 +244,13 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 
 **~July 2025:** Initial concept and philosophical framework
 **July–December 2025:** Iterative design, research, language specification
-**January 2026 (Weeks 1-2):** Complete implementation, 100% test pass rate, documentation
+**January 2026 (Weeks 1-2):** Host implementation (Lexer/Parser/Transpiler), host test suite
 **January 2026 (Week 3-4):** Git setup, i18n, privacy cleanup
-**Next:** Extended operators, nested constructs, better errors
+**July 2026:** Two enforced sub-languages — `flux` (Nagarjuna, data graph) and `transform`
+(Nietzsche, control flow); [METHOD.md](./METHOD.md) distilling the pattern; native integration of
+both into the host dispatch (Phase 5); `npm test` = 55/55, CI-verified
+**Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics — *not* new
+enforced instances before publishing (see [ROADMAP.md](./ROADMAP.md))
 
 ---
 
@@ -244,16 +265,19 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 
 ## Current Maturity Assessment
 
+This is a **research artifact**, so "maturity" means *is the demonstrated claim solid and honest?*
+— not *is this a usable language?* (it deliberately isn't; see [METHOD.md](./METHOD.md)).
+
 | Aspect | Status | Evidence |
 |--------|--------|----------|
-| Concept | 95% ✅ | Well-defined philosophy |
-| Design | 85% ✅ | Core constructs clear |
-| Implementation | 60% ⚠️ | Code works, features missing |
-| Testing | 40% ⚠️ | Good basic tests, needs expansion |
-| Documentation | 30% ⚠️ | Test reports exist, user guides minimal |
-| Production | 25% ❌ | Technically functional, not hardened |
+| Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green |
+| Method articulated | ✅ | [METHOD.md](./METHOD.md) — 6-step recipe, two-proof table |
+| Test coverage of the claim | ✅ | 55/55 headless, CI-verified; typed rejection per violation |
+| Native integration | ✅ | `flux`/`transform` are host top-level statements (Phase 5) |
+| Documentation honesty | ✅ | hard claim boundary stated in every artifact |
+| Usable general-purpose language | ❌ by design | no type system, modules, or hardening — out of scope |
 
-**Overall:** ~55% complete and growing
+**Overall:** the scoped claim is demonstrated and CI-verified; publication is Phase 6.
 
 ---
 
@@ -261,4 +285,4 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 
 *A programming language that remembers philosophy is not decoration—it's the foundation.*
 
-Version 0.1-test | Last Updated: 2026-01-30 | Status: Prototype
+Version 0.1-test | Last Updated: 2026-07-13 | Status: Research prototype (2 enforced instances, CI-verified)
