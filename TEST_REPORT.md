@@ -1,9 +1,17 @@
 # PhiloScript - Complete Test Report
 
+> **Historischer Snapshot (Januar 2026).** Dieser Bericht deckt nur die **Host-Suite**
+> (Lexer/Parser/Transpiler/Integration = 20 Fälle) ab, bevor die erzwungenen Sub-Sprachen
+> `flux` und `transform` existierten. Der aktuelle, maßgebliche Stand ist der Node-Runner
+> `npm test` = **55/55** (Host 23 · flux·svabhāva 13 · flux·interpreter 7 · transform·dichotomy 12).
+> „PRODUCTION READY" unten ist der Ton des Januar-Genesis-Stands und **nicht** die heutige
+> Selbsteinschätzung — PhiloScript ist ein Forschungs-Artefakt, keine Gebrauchssprache
+> (siehe `METHOD.md`, „Was diese Methode NICHT ist").
+
 **Date:** 2026-01-29
 **Project:** Language - PhiloScript
 **Testing Phase:** Week 1 Validation
-**Overall Status:** ✅ **PRODUCTION READY**
+**Overall Status:** ✅ **PRODUCTION READY** *(historischer Ton — siehe Banner oben)*
 
 ---
 

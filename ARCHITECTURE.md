@@ -32,19 +32,32 @@ Source Code (.philo)
 - Tree-walking transpilation
 - Direct JavaScript generation
 
-> **`flux` sub-language (Nagarjuna):** a parallel, *enforced* path (`nagarjuna/`). It reuses the
-> shared Lexer but routes through its own `flux_parser.js` → `svabhava_checker.js` (rejects
+> **`flux` sub-language (Nagarjuna):** an *enforced* path (`nagarjuna/`). It reuses the
+> shared Lexer and routes through its own `flux_parser.js` → `svabhava_checker.js` (rejects
 > inherent existence with typed codes) → `nagarjuna_interpreter.js` (dependent origination with
-> absorbing cessation). This path does **not** go through the host Parser/Transpiler — flux is
-> currently PhiloScript-*adjacent*, not yet a native top-level statement. Level 3 within flux;
-> host remains Level 1 (trusted computing base). Enforcement dimension: **data graph**.
+> absorbing cessation). Level 3 within flux; host remains Level 1 (trusted computing base).
+> Enforcement dimension: **data graph**.
 >
 > **`transform` sub-language (Nietzsche):** a second enforced path (`nietzsche/`), same shape:
 > shared Lexer → `transform_parser.js` → `dichotomy_checker.js` (rejects binary deciding with
-> typed codes). Also PhiloScript-*adjacent* for now. Level 3 within transform; host remains
-> Level 1. Enforcement dimension: **control flow** — the second dimension that turns the
-> approach from a single instance into a demonstrated method (see `../ROADMAP.md`). Making
-> both native top-level statements in the host Parser/Transpiler is Phase 5.
+> typed codes). Level 3 within transform; host remains Level 1. Enforcement dimension:
+> **control flow** — the second dimension that turns the approach from a single instance into a
+> demonstrated method (see `../ROADMAP.md` and `../METHOD.md`).
+>
+> **Native integration (Phase 5, done):** `flux` and `transform` are now **native top-level
+> statements** in the host `parser.js` dispatch. When the parser meets a `flux`/`transform`
+> keyword it slices the block's tokens (brace-matched, plus a synthetic EOF) and delegates them
+> **verbatim** to the sub-parser + checker — the slice *is* a whole sub-program to them, so the
+> sub-parsers/checkers stay byte-for-byte unchanged and remain usable standalone. An accepted
+> block becomes a `FluxProgram`/`TransformProgram` host-AST node (embedding the sub-AST) that the
+> Transpiler emits as a frozen, Level-3-marked record. An **illegal** sub-structure (a dichotomy,
+> a svabhāva cycle, …) is a **hard rejection**: the typed code (`BINARY_BRANCH`, `SVABHAVA_CYCLIC`,
+> …) is recorded as a parse error and the pipeline produces no valid JS for that program — the
+> rejection *is* the proof, not a warning. A single `.philo` program may now carry
+> `ubuntu_entity` + a `flux` block + a `transform` block through one pipeline (regression group
+> `native` in `tests/cases/host_cases.js`; browser harness `tests/native.test.html`). The host is
+> still Level 1 — it only *dispatches* to the enforced sub-language; the hard claim boundary in
+> `METHOD.md` is unchanged.
 
 ---
 
@@ -84,6 +97,8 @@ Source Code (.philo)
 **Key Components:**
 - `PhiloScriptParser` class
 - Statement parsers (ubuntu_entity, will_to_transform, cosmic_sync)
+- Native sub-language dispatch (flux, transform) — slices block tokens and delegates to the
+  enforcing sub-parser + checker (Phase 5)
 - Expression parsers
 - Error recovery mechanism
 - Philosophical metadata injection
@@ -100,6 +115,10 @@ Source Code (.philo)
 - `parse()` - Main entry point
 - `parseUbuntuEntity()` - Parse collective entities
 - `parseWillToTransform()` - Parse three-way decisions
+- `parseFluxProgram()` / `parseTransformProgram()` - Native sub-language dispatch (Phase 5):
+  slice the block, delegate to the enforcing sub-parser + checker, hard-reject on violation
+- `sliceBlockTokens()` - Brace-matched token slice for a native sub-block (+ synthetic EOF)
+- `resolveDep()` - Resolve a sub-language dependency (browser global, else Node `require`)
 - `parseValue()` - Parse literals and expressions
 - `parseDependsOnExpression()` - Parse philosophical operators
 

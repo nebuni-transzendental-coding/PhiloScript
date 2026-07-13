@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhiloScript Native Sub-Languages - Test Suite</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        .subtitle { text-align: center; color: #888; margin-bottom: 30px; }
+        .controls { display: flex; gap: 10px; margin-bottom: 30px; justify-content: center; flex-wrap: wrap; }
+        button {
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover { background: #00f0ff; transform: translateY(-2px); }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(700px, 1fr)); gap: 20px; }
+        .test-case {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .test-case.passed { border-color: #00ff88; }
+        .test-case.passed h3 { color: #00ff88; }
+        .test-case.failed { border-color: #ff4444; }
+        .test-case.failed h3 { color: #ff4444; }
+        .test-case h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-badge { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #ffaa00; }
+        .test-case.passed .status-badge { background: #00ff88; }
+        .test-case.failed .status-badge { background: #ff4444; }
+        .code-section {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .code-section h4 { color: #00d4ff; margin-bottom: 8px; }
+        .code-input, .code-output {
+            background: #000;
+            color: #00ff88;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 0.9em;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            max-height: 250px;
+            overflow-y: auto;
+            margin: 5px 0;
+        }
+        .summary {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .summary h2 { color: #00d4ff; margin-bottom: 15px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .stat {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 15px;
+            border-left: 3px solid #00d4ff;
+            border-radius: 4px;
+        }
+        .stat-value { font-size: 1.8em; color: #00ff88; font-weight: bold; }
+        .stat-label { color: #888; font-size: 0.9em; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧬 PhiloScript Native Sub-Languages</h1>
+        <p class="subtitle">flux &amp; transform als Top-Level-Statements im Host-Dispatch (Phase 5) —
+        gemischtes Programm akzeptiert · illegale Sub-Struktur hart abgelehnt</p>
+
+        <div class="controls">
+            <button onclick="runAllTests()">▶ Run All Tests</button>
+            <button onclick="clearResults()">🗑️ Clear Results</button>
+        </div>
+
+        <div class="test-grid" id="testGrid"></div>
+        <div class="summary" id="summary" style="display: none;">
+            <h2>📊 Test Summary</h2>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <!-- Host-Pipeline -->
+    <script src="../src/lexer.js"></script>
+    <script src="../src/parser.js"></script>
+    <script src="../src/transpiler.js"></script>
+    <!-- Sub-Sprachen: der Host-Parser löst diese als Browser-Globals auf (resolveDep). -->
+    <script src="../nagarjuna/src/flux_parser.js"></script>
+    <script src="../nagarjuna/src/svabhava_checker.js"></script>
+    <script src="../nietzsche/src/transform_parser.js"></script>
+    <script src="../nietzsche/src/dichotomy_checker.js"></script>
+    <!-- Gemeinsame Fall-Datei (Browser + Node) -->
+    <script src="cases/host_cases.js"></script>
+
+    <script>
+        // flux_parser.js/svabhava_checker.js exportieren im Browser über module.exports-Guard
+        // NICHT automatisch nach globalThis. resolveDep im Host-Parser sucht globalThis.FluxParser
+        // etc. — daher hier die geladenen Klassen/Funktionen explizit global verfügbar machen.
+        // (Die <script>-Dateien definieren die Klassen im globalen Scope; diese Zeilen sind
+        // No-ops, falls sie bereits global sind, und sichern den Zugriff über globalThis ab.)
+        if (typeof FluxParser !== 'undefined') globalThis.FluxParser = FluxParser;
+        if (typeof SvabhavaChecker !== 'undefined') globalThis.SvabhavaChecker = SvabhavaChecker;
+        if (typeof TransformParser !== 'undefined') globalThis.TransformParser = TransformParser;
+        if (typeof DichotomyChecker !== 'undefined') globalThis.DichotomyChecker = DichotomyChecker;
+
+        const originalLog = console.log;
+        const originalError = console.error;
+        let suppressConsole = true;
+        console.log = function(...args) {
+            if (!suppressConsole) originalLog.apply(console, args);
+        };
+        // Ablehnungen loggen über console.error (parser.js catch) — während run() dämpfen.
+        console.error = function(...args) {
+            if (!suppressConsole) originalError.apply(console, args);
+        };
+
+        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node): Gruppe 'native'.
+        const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).native;
+
+        function runAllTests() {
+            const testGrid = document.getElementById('testGrid');
+            testGrid.innerHTML = '';
+
+            let passed = 0, failed = 0;
+
+            testCases.forEach((testCase, index) => {
+                suppressConsole = true;
+                const result = testCase.run();
+                suppressConsole = false;
+
+                const testElement = createTestElement(testCase, result, index + 1);
+                testGrid.appendChild(testElement);
+                if (result.passed) passed++; else failed++;
+            });
+
+            showSummary(passed, failed, testCases.length);
+        }
+
+        function createTestElement(testCase, result, number) {
+            const div = document.createElement('div');
+            const status = result.passed ? 'passed' : 'failed';
+            const icon = result.passed ? '✅' : '❌';
+
+            div.className = `test-case ${status}`;
+
+            div.innerHTML = `
+                <h3>
+                    <span class="status-badge"></span>
+                    Test ${number}: ${testCase.name} ${icon}
+                </h3>
+                <p style="color: #999; font-size: 0.9em; margin-bottom: 10px;">${testCase.description}</p>
+
+                <div class="code-section">
+                    <h4>📥 PhiloScript Input</h4>
+                    <textarea class="code-input" readonly>${testCase.code}</textarea>
+                </div>
+                <div class="code-section">
+                    <h4>${result.passed ? '📤 Result' : '❌ Result'}</h4>
+                    <div style="font-size: 0.9em; color: ${result.passed ? '#888' : '#ff4444'};">${escapeHtml(result.detail)}</div>
+                </div>
+            `;
+            return div;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function showSummary(passed, failed, total) {
+            const summary = document.getElementById('summary');
+            const stats = document.getElementById('stats');
+            const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+            stats.innerHTML = `
+                <div class="stat">
+                    <div class="stat-value">${passed}</div>
+                    <div class="stat-label">Tests Passed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${failed}</div>
+                    <div class="stat-label">Tests Failed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${total}</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">${passRate}%</div>
+                    <div class="stat-label">Pass Rate</div>
+                </div>
+            `;
+            summary.style.display = 'block';
+        }
+
+        function clearResults() {
+            document.getElementById('testGrid').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+        }
+
+        window.addEventListener('load', () => runAllTests());
+    </script>
+</body>
+</html>

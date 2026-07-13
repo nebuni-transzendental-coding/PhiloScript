@@ -152,6 +152,12 @@ const ubuntuCollective = new UbuntuCollective();
             case 'WillToTransform':
                 this.transpileWillToTransform(statement);
                 break;
+            case 'FluxProgram':
+                this.transpileFluxProgram(statement);
+                break;
+            case 'TransformProgram':
+                this.transpileTransformProgram(statement);
+                break;
             case 'Comment':
                 this.transpileComment(statement);
                 break;
@@ -271,6 +277,61 @@ const ubuntuCollective = new UbuntuCollective();
         this.addLine('');
     }
     
+    // ===== NATIVE SUB-SPRACHEN (Phase 5) =====
+    // Ein FluxProgram/TransformProgram erreicht den Transpiler NUR, wenn es die
+    // Level-3-Prüfung im Parser bestanden hat (harte Ablehnung stoppt sonst die
+    // Pipeline). Der Transpiler behauptet nicht, den vollen Interpreter neu zu
+    // erzeugen - er bettet die ERZWUNGENE Struktur als eingefrorenes Daten-Literal
+    // ein und markiert sie als Level-3-akzeptiert. Ehrliche Grenze wörtlich im
+    // generierten Kommentar: Enforcement geschah in der Sub-Sprache, nicht hier.
+
+    // flux (Nagarjuna) → eingefrorener Struktur-Record. Roots empfangen Werte erst
+    // zur Laufzeit (Decision B) - deshalb transpiliert flux KEINE Literalwerte,
+    // sondern nur den geprüften Entstehungs-Graphen.
+    transpileFluxProgram(node) {
+        console.log(`🌊 Transpiling native flux program: ${node.name}`);
+        const declJson = JSON.stringify(node.sub.declarations, null, 2)
+            .split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
+
+        this.output += `// flux-Programm "${node.name}" (Nagarjuna / Level-3)\n`;
+        this.output += `// Erzwungen: ${node.philosophical.meaning}\n`;
+        this.output += `// Enforcement-Dimension: ${node.philosophical.dimension}. Der Block hat\n`;
+        this.output += `// Parser + SvabhavaChecker bestanden (keine svabhāva-Ausdrückbarkeit).\n`;
+        this.output += `// Grenze: das Enforcement geschah IN der flux-Sub-Sprache; dieser Record\n`;
+        this.output += `// ist die geprüfte Struktur, nicht eine Neu-Implementierung des Interpreters.\n`;
+        this.output += `const flux_${node.name} = Object.freeze({\n`;
+        this.output += `  kind: "FluxProgram",\n`;
+        this.output += `  name: ${JSON.stringify(node.name)},\n`;
+        this.output += `  level: 3,\n`;
+        this.output += `  enforced: "svabhava-unrepresentable",\n`;
+        this.output += `  declarations: ${declJson}\n`;
+        this.output += `});\n`;
+        this.output += `console.log('🌊 flux program accepted (Level-3):', flux_${node.name}.name);\n`;
+    }
+
+    // transform (Nietzsche) → drei-Wege-Entscheidungsstruktur. Jede Entscheidung
+    // trägt overcome/remain/transcend; transcend ist verpflichtend affirm_eternal
+    // (im Parser erzwungen). Der emittierte Record hält die geprüften Rollen.
+    transpileTransformProgram(node) {
+        console.log(`🔥 Transpiling native transform program: ${node.name}`);
+        const decJson = JSON.stringify(node.sub.decisions, null, 2)
+            .split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
+
+        this.output += `// transform-Programm "${node.name}" (Nietzsche / Level-3)\n`;
+        this.output += `// Erzwungen: ${node.philosophical.meaning}\n`;
+        this.output += `// Enforcement-Dimension: ${node.philosophical.dimension}. Der Block hat\n`;
+        this.output += `// Parser + DichotomyChecker bestanden (kein binäres Branching ausdrückbar,\n`;
+        this.output += `// jede Entscheidung genau drei Rollen, transcend verpflichtend affirm_eternal).\n`;
+        this.output += `const transform_${node.name} = Object.freeze({\n`;
+        this.output += `  kind: "TransformProgram",\n`;
+        this.output += `  name: ${JSON.stringify(node.name)},\n`;
+        this.output += `  level: 3,\n`;
+        this.output += `  enforced: "dichotomy-unrepresentable",\n`;
+        this.output += `  decisions: ${decJson}\n`;
+        this.output += `});\n`;
+        this.output += `console.log('🔥 transform program accepted (Level-3):', transform_${node.name}.name, '· decisions:', transform_${node.name}.decisions.length);\n`;
+    }
+
     // Transpiliere Values
     transpileValue(value) {
         switch (value.type) {

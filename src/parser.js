@@ -59,6 +59,10 @@ class PhiloScriptParser {
                 return this.parseUbuntuEntity();
             case 'WILL_TO_TRANSFORM':
                 return this.parseWillToTransform();
+            case 'FLUX':
+                return this.parseFluxProgram();
+            case 'TRANSFORM':
+                return this.parseTransformProgram();
             case 'COMMENT':
                 return this.parseComment();
             default:
@@ -205,6 +209,154 @@ class PhiloScriptParser {
         return willToTransformNode;
     }
     
+    // ===== NATIVE SUB-SPRACHEN (Phase 5) =====
+    // flux (Nagarjuna) und transform (Nietzsche) sind ab hier keine "adjacent"
+    // Werkzeuge mehr, sondern Top-Level-Statements im Host-Parser-Dispatch. Der Host
+    // fungiert nur als Verteiler: er schneidet die Tokens des Blocks heraus und
+    // übergibt sie WÖRTLICH an den erzwingenden Sub-Parser + Checker. Level-3-
+    // Enforcement passiert unverändert INNERHALB der Sub-Sprache; der Host bleibt
+    // konstruktiv Level 1 (die eingestandene Erdungs-Caveat, siehe METHOD.md).
+    //
+    // Wichtig: die Sub-Parser erwarten den Block als vollständiges Programm (sie
+    // prüfen atEnd()). Deshalb bekommt der Sub-Parser genau die Block-Tokens plus
+    // ein synthetisches EOF - der Slice IST für ihn ein ganzes Sub-Programm. Die
+    // Sub-Parser/Checker bleiben dadurch unberührt (Standalone-Nutzung + alle
+    // bestehenden Suiten unverändert gültig).
+
+    // Schneidet die Tokens von der aktuellen Position (FLUX/TRANSFORM) bis zur
+    // schließenden '}' des Blocks heraus (Brace-Tiefe zählend), hängt ein EOF an
+    // und bewegt this.pos hinter den Block. Wirft bei fehlender schließender Klammer.
+    sliceBlockTokens(kindLabel) {
+        const startTok = this.getCurrentToken();
+        const start = this.pos;
+
+        // Bis zur ersten '{' vorlaufen (der Sub-Parser prüft Name/Struktur selbst,
+        // aber wir müssen die passende '}' über die Brace-Tiefe finden).
+        let i = this.pos;
+        while (i < this.tokens.length &&
+               this.tokens[i].type !== 'LBRACE' &&
+               this.tokens[i].type !== 'EOF') {
+            i++;
+        }
+        if (i >= this.tokens.length || this.tokens[i].type !== 'LBRACE') {
+            throw new Error(`${kindLabel}-Block bei Zeile ${startTok.line}: '{' nicht gefunden.`);
+        }
+
+        // Ab der öffnenden '{' die Tiefe zählen, bis sie wieder 0 erreicht.
+        let depth = 0;
+        let end = -1;
+        for (let j = i; j < this.tokens.length; j++) {
+            const t = this.tokens[j];
+            if (t.type === 'LBRACE') depth++;
+            else if (t.type === 'RBRACE') {
+                depth--;
+                if (depth === 0) { end = j; break; }
+            } else if (t.type === 'EOF') {
+                break;
+            }
+        }
+        if (end === -1) {
+            throw new Error(`${kindLabel}-Block bei Zeile ${startTok.line}: schließende '}' nicht gefunden.`);
+        }
+
+        // Slice = [start .. end] inklusive der schließenden '}', plus synthetisches EOF.
+        const slice = this.tokens.slice(start, end + 1);
+        slice.push({ type: 'EOF', value: '', line: this.tokens[end].line, column: 0 });
+
+        // this.pos hinter den Block bewegen.
+        this.pos = end + 1;
+
+        return slice;
+    }
+
+    // Löst eine Sub-Sprachen-Abhängigkeit auf: bevorzugt ein Browser-Global (die
+    // <script>-Klassen), fällt in Node auf require() zurück. Gleiches Idiom wie
+    // checkFlux/checkTransform. globalName = Klassen-/Funktionsname, modPath =
+    // Pfad relativ zu diesem src/-Verzeichnis, exportKey = Feld im module.exports.
+    resolveDep(globalName, modPath, exportKey) {
+        if (typeof globalThis !== 'undefined' && globalThis[globalName]) {
+            return globalThis[globalName];
+        }
+        if (typeof module !== 'undefined' && module.exports) {
+            // Node: relativ zu src/ auflösen.
+            const mod = require(modPath);
+            return exportKey ? mod[exportKey] : mod;
+        }
+        throw new Error(`Sub-Sprachen-Abhängigkeit '${globalName}' nicht verfügbar.`);
+    }
+
+    parseFluxProgram() {
+        console.log('🌊 Parsing native flux-Block (Nagarjuna / Level-3)...');
+        const startTok = this.getCurrentToken();
+        const slice = this.sliceBlockTokens('flux');
+
+        const FluxParser = this.resolveDep('FluxParser', '../nagarjuna/src/flux_parser.js', 'FluxParser');
+        const SvabhavaChecker = this.resolveDep('SvabhavaChecker', '../nagarjuna/src/svabhava_checker.js', 'SvabhavaChecker');
+
+        // Erst syntaktisch (Parser), dann semantisch (Checker) - genau wie checkFlux.
+        const parsed = new FluxParser(slice).parse();
+        const result = parsed.ok ? new SvabhavaChecker().check(parsed.ast) : parsed;
+
+        if (!result.ok) {
+            // Harte Ablehnung: der typisierte Code ist der Beweis, keine Warnung.
+            // Er wird als Parse-Fehler nach oben gereicht (parse() sammelt ihn in
+            // metadata.parseErrors, der Transpiler produziert dann kein gültiges JS).
+            const err = new Error(
+                `flux-Ablehnung [${result.code}] bei Zeile ${startTok.line}: ${result.message}`
+            );
+            err.philoRejection = { lang: 'flux', code: result.code, message: result.message };
+            throw err;
+        }
+
+        console.log(`✨ flux-Programm "${result.ast.name}" nativ akzeptiert (Level-3 erzwungen).`);
+        return {
+            type: 'FluxProgram',
+            name: result.ast.name,
+            sub: result.ast,               // eingebetteter Sub-AST
+            philosophical: {
+                principle: 'nagarjuna',
+                dimension: 'Datengraph',
+                meaning: 'svabhāva (inhärente Existenz) ist grammatikalisch unausdrückbar',
+                level: 3
+            },
+            location: { line: startTok.line, column: startTok.column }
+        };
+    }
+
+    parseTransformProgram() {
+        console.log('🔥 Parsing native transform-Block (Nietzsche / Level-3)...');
+        const startTok = this.getCurrentToken();
+        const slice = this.sliceBlockTokens('transform');
+
+        const TransformParser = this.resolveDep('TransformParser', '../nietzsche/src/transform_parser.js', 'TransformParser');
+        const DichotomyChecker = this.resolveDep('DichotomyChecker', '../nietzsche/src/dichotomy_checker.js', 'DichotomyChecker');
+
+        const parsed = new TransformParser(slice).parse();
+        const result = parsed.ok ? new DichotomyChecker().check(parsed.ast) : parsed;
+
+        if (!result.ok) {
+            const err = new Error(
+                `transform-Ablehnung [${result.code}] bei Zeile ${startTok.line}: ${result.message}`
+            );
+            err.philoRejection = { lang: 'transform', code: result.code, message: result.message };
+            throw err;
+        }
+
+        console.log(`✨ transform-Programm "${result.ast.name}" nativ akzeptiert (Level-3 erzwungen).`);
+        return {
+            type: 'TransformProgram',
+            name: result.ast.name,
+            sub: result.ast,
+            philosophical: {
+                principle: 'nietzsche',
+                dimension: 'Kontrollfluss',
+                meaning: 'binäres Entscheiden (die Dichotomie) ist grammatikalisch unausdrückbar',
+                level: 3
+            },
+            location: { line: startTok.line, column: startTok.column }
+        };
+    }
+
     // Parse Condition für Will-to-Transform
     parseCondition() {
         // Für jetzt: einfache Expressions, kann später erweitert werden
@@ -473,7 +625,7 @@ class PhiloScriptParser {
             const current = this.getCurrentToken();
             
             // Sync auf nächstes Statement
-            if (['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'COSMIC_SYNC'].includes(current.type)) {
+            if (['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'FLUX', 'TRANSFORM', 'COSMIC_SYNC'].includes(current.type)) {
                 break;
             }
             

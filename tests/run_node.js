@@ -57,7 +57,7 @@ function finishSuite(suiteName, passed, failed) {
     console.log('-- ' + suiteName + ': ' + passed + '/' + total + ' passed --\n');
 }
 
-// ===== Suite 1: Host (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3) =====
+// ===== Suite 1: Host (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3 · Native 3) =====
 function runHostSuite() {
     console.log('=== Suite: Host ===');
     let passed = 0, failed = 0;
@@ -68,8 +68,10 @@ function runHostSuite() {
         PhiloScriptTranspiler: PhiloScriptTranspiler
     });
 
-    // Reihenfolge: lexer, parser, transpiler, integration.
-    ['lexer', 'parser', 'transpiler', 'integration'].forEach(function (groupKey) {
+    // Reihenfolge: lexer, parser, transpiler, integration, native.
+    // 'native' = flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5);
+    // der Host-Parser löst die Sub-Parser/Checker via require selbst auf.
+    ['lexer', 'parser', 'transpiler', 'integration', 'native'].forEach(function (groupKey) {
         const cases = groups[groupKey];
         cases.forEach(function (tc) {
             let result;

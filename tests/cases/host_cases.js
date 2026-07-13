@@ -394,7 +394,109 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    return { lexer: lexer, parser: parser, transpiler: transpiler, integration: integration };
+    // ===== NATIVE (3) — flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5) =====
+    // Prüft, dass die zwei erzwungenen Sub-Sprachen nativ durch DIESELBE Pipeline laufen
+    // (nicht mehr nur "adjacent"): ein gemischtes Programm wird akzeptiert und transpiliert,
+    // und eine illegale Sub-Struktur (Dichotomie / Zyklus) lehnt die HOST-Pipeline hart ab —
+    // der typisierte Level-3-Code überlebt als parseError.philoRejection.code.
+    //
+    // Voraussetzung: der Host-Parser löst FluxParser/SvabhavaChecker/TransformParser/
+    // DichotomyChecker selbst auf (globalThis im Browser, require in Node — resolveDep).
+    // Im Browser müssen die Sub-Skripte daher via <script> geladen sein (siehe
+    // tests/native.test.html); der Node-Runner findet sie über require.
+    const nativeRaw = [
+        {
+            name: "Mixed native program (ubuntu + flux + transform)",
+            code: `ubuntu_entity Sys { wisdom: 0.7; }
+flux river {
+    root source given_from world;
+    stream arises_from { source } via identity;
+}
+transform crisis {
+    facing dilemma against comfort {
+        overcome: act();
+        remain: wait();
+        transcend: create_value() affirm_eternal;
+    }
+}`,
+            expectAccept: true,
+            expectBodyTypes: ['UbuntuEntity', 'FluxProgram', 'TransformProgram'],
+            shouldContain: ['flux_river', 'transform_crisis'],
+            description: "Ein .philo-Programm mit allen drei Konstrukten durchläuft die Pipeline (Phase-5-Abnahme)"
+        },
+        {
+            name: "Native transform rejects the dichotomy (BINARY_BRANCH)",
+            code: `transform crisis {
+    facing dilemma against comfort {
+        overcome: act();
+        remain: wait();
+    }
+}`,
+            expectAccept: false,
+            expectedCode: 'BINARY_BRANCH',
+            description: "Ein binärer Zweig im nativen transform-Block stoppt die Host-Pipeline mit typisiertem Code"
+        },
+        {
+            name: "Native flux rejects the cycle (SVABHAVA_CYCLIC)",
+            code: `flux loop {
+    a arises_from { b };
+    b arises_from { a };
+}`,
+            expectAccept: false,
+            expectedCode: 'SVABHAVA_CYCLIC',
+            description: "Ein Zyklus im nativen flux-Block wird vom SvabhavaChecker über die Host-Pipeline abgelehnt"
+        }
+    ];
+
+    const native = nativeRaw.map(function (tc) {
+        return {
+            name: tc.name,
+            description: tc.description,
+            code: tc.code,
+            run: function () {
+                try {
+                    const tokens = tokenize(tc.code);
+                    const ast = new PhiloScriptParser(tokens).parse();
+                    const errs = (ast.metadata && ast.metadata.parseErrors) || [];
+
+                    if (tc.expectAccept) {
+                        if (errs.length !== 0) {
+                            return { passed: false, detail: 'Erwartet 0 Parse-Fehler, erhalten ' + errs.length + ': ' + errs.map(function (e) { return e.message; }).join(' | ') };
+                        }
+                        const bodyTypes = ast.body.map(function (n) { return n.type; });
+                        if (JSON.stringify(bodyTypes) !== JSON.stringify(tc.expectBodyTypes)) {
+                            return { passed: false, detail: 'Body-Typen: erwartet ' + JSON.stringify(tc.expectBodyTypes) + ', erhalten ' + JSON.stringify(bodyTypes) };
+                        }
+                        const output = new PhiloScriptTranspiler().transpile(ast);
+                        const containsAll = (tc.shouldContain || []).every(function (s) { return output.includes(s); });
+                        if (!containsAll) {
+                            return { passed: false, detail: 'Transpilat enthielt nicht alle: ' + tc.shouldContain.join(', ') };
+                        }
+                        let execError = null;
+                        try { new Function(output); } catch (e) { execError = e.message; }
+                        if (execError) {
+                            return { passed: false, detail: 'Transpilat nicht ausführbar: ' + execError };
+                        }
+                        return { passed: true, detail: 'Body: ' + bodyTypes.join(' + ') + ' | Transpilat gültig (' + output.split('\n').length + ' Zeilen)' };
+                    } else {
+                        // Erwartete harte Ablehnung: genau ein typisierter philoRejection-Code.
+                        const rej = errs.find(function (e) { return e && e.philoRejection; });
+                        const code = rej && rej.philoRejection.code;
+                        const passed = errs.length >= 1 && code === tc.expectedCode &&
+                            !ast.body.some(function (n) { return n.type === 'FluxProgram' || n.type === 'TransformProgram'; });
+                        const detail = passed
+                            ? 'Hart abgelehnt mit [' + code + '] — kein Sub-Programm-Knoten erzeugt'
+                            : 'Erwartet Ablehnung [' + tc.expectedCode + '], erhalten code=' + code + ', errs=' + errs.length;
+                        return { passed: passed, detail: detail };
+                    }
+                } catch (error) {
+                    return { passed: false, detail: 'Error: ' + error.message };
+                }
+            }
+        };
+    });
+
+    return { lexer: lexer, parser: parser, transpiler: transpiler, integration: integration, native: native };
 }
 
 // Export für Browser (globale Funktion) und Node.js
