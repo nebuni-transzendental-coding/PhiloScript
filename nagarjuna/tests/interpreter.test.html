@@ -62,6 +62,7 @@
     <script src="../src/flux_parser.js"></script>
     <script src="../src/svabhava_checker.js"></script>
     <script src="../src/nagarjuna_interpreter.js"></script>
+    <script src="../../tests/cases/interpreter_cases.js"></script>
 
     <script>
         const _origLog = console.log;
@@ -87,57 +88,9 @@
         }
         const approx = (a, b) => Math.abs(a - b) < 1e-9;
 
-        // Jede Suite: { name, desc, run(interpFactory) -> {passed, detail, states:[{id,value,sunya}] } }
-        const suites = [
-            {
-                name: "Gültige Auswertung: mirror & identity",
-                desc: "setRoot breath=0.6, ground=0.4 => calm=0.24 (mirror/Produkt), focus=0.24 (identity).",
-                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); return I; },
-                check: (I) => approx(I.get('calm'),0.24) && approx(I.get('focus'),0.24) && !I.isSunya('calm') && !I.isSunya('focus')
-            },
-            {
-                name: "Withdraw ist transitiv (absorbierend)",
-                desc: "withdraw('breath') => breath, calm, focus śūnya; ground bleibt lebendig.",
-                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); return I; },
-                check: (I) => I.isSunya('breath') && I.isSunya('calm') && I.isSunya('focus') && !I.isSunya('ground') && approx(I.get('ground'),0.4)
-            },
-            {
-                name: "Partielle Quelle => abhängig śūnya",
-                desc: "nur breath gesetzt (ground unset => śūnya) => calm śūnya, focus śūnya.",
-                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); return I; },
-                check: (I) => I.isSunya('ground') && I.isSunya('calm') && I.isSunya('focus')
-            },
-            {
-                name: "Revive: Re-Set bringt Abhängige zurück",
-                desc: "nach withdraw('breath') erneut setRoot('breath') => calm & focus wieder lebendig.",
-                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); I.setRoot('breath',0.6); return I; },
-                check: (I) => !I.isSunya('calm') && !I.isSunya('focus') && approx(I.get('focus'),0.24)
-            },
-            {
-                name: "Netzwerk: mirror + withdraw einer Quelle",
-                desc: "sunlight=0.8, water=0.6 => petals=0.48; withdraw('water') => petals śūnya.",
-                build: () => { const I = makeInterp(network); I.setRoot('sunlight',0.8); I.setRoot('water',0.6); I.withdraw('water'); return I; },
-                check: (I) => I.isSunya('petals')
-            },
-            {
-                name: "SUNYA-Sentinel: eingefroren & identitätsstabil",
-                desc: "Object.isFrozen(SUNYA) und SUNYA ist weder null noch undefined.",
-                build: () => makeInterp(cessation),
-                check: (I) => Object.isFrozen(SUNYA) && SUNYA !== null && SUNYA !== undefined,
-                skipState: true
-            },
-            {
-                name: "Withdraw nur auf Roots (Decision F)",
-                desc: "withdraw('calm') wirft: ein abhängiges Phänomen endet über seine Bedingungen, nicht direkt.",
-                build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); return I; },
-                check: (I) => {
-                    let threw = false;
-                    try { I.withdraw('calm'); } catch (e) { threw = true; }
-                    // wirft UND der Zustand bleibt unangetastet (calm weiterhin lebendig)
-                    return threw && !I.isSunya('calm') && approx(I.get('calm'),0.24);
-                }
-            }
-        ];
+        // Die Suiten sind ausgelagert in tests/cases/interpreter_cases.js -
+        // eine Quelle der Wahrheit für dieses Browser-Harness UND einen Node-Runner.
+        const suites = makeInterpreterCases({ makeInterp, approx, SUNYA });
 
         function runAll() {
             console.log = function () {};

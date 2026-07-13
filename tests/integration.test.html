@@ -131,122 +131,40 @@
     <script src="../src/lexer.js"></script>
     <script src="../src/parser.js"></script>
     <script src="../src/transpiler.js"></script>
+    <script src="cases/host_cases.js"></script>
 
     <script>
-        const tests = [
-            {
-                name: "Minimal Working Example (MWE)",
-                code: `ubuntu_entity TestSystem { value: 42; }`,
-                description: "Simplest possible PhiloScript program"
-            },
-            {
-                name: "Complete Ubuntu Entity",
-                code: `ubuntu_entity CompleteSystem {
-    name: "PhiloScript";
-    version: 1.0;
-    active: true;
-}`,
-                description: "Multi-property entity with various types"
-            },
-            {
-                name: "Philosophical Operators",
-                code: `ubuntu_entity Mind {
-    thought: depends_on(consciousness);
-}`,
-                description: "Using philosophical dependency operator"
-            }
-        ];
-
         let suppressConsole = true;
         const originalLog = console.log;
         console.log = function(...args) {
             if (!suppressConsole) originalLog.apply(console, args);
         };
 
+        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        // run() führt die vollständige Pipeline tokenize → parse → transpile → execute aus.
+        const tests = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).integration;
+
         function runAllTests() {
             document.getElementById('results').innerHTML = '';
+            document.querySelectorAll('.stage').forEach(s => s.className = 'stage');
             let totalTests = tests.length;
             let passedTests = 0;
 
             tests.forEach((test, index) => {
-                const result = runFullPipeline(test);
-                const passed = result.success;
-                if (passed) passedTests++;
+                // Konsole während run() stillstellen (generiertes JS loggt beim Ausführen).
+                suppressConsole = true;
+                const result = test.run();
+                suppressConsole = false;
+
+                if (result.passed) passedTests++;
 
                 displayResult(test, result, index + 1);
             });
 
+            // Pipeline-Stufen als "complete" markieren (rein visuell — die Ausführung fand in run() statt).
+            ['stage-lexer', 'stage-parser', 'stage-transpiler', 'stage-execute'].forEach(id => updateStage(id, 'complete'));
+
             showSummary(passedTests, totalTests);
-        }
-
-        function runFullPipeline(test) {
-            const result = {
-                success: false,
-                stages: {},
-                error: null
-            };
-
-            try {
-                // Stage 1: Lexer
-                updateStage('stage-lexer', 'active');
-                suppressConsole = true;
-                const lexer = new PhiloScriptLexer();
-                const tokens = lexer.tokenize(test.code);
-                suppressConsole = false;
-
-                result.stages.lexer = {
-                    tokenCount: tokens.length,
-                    keywords: tokens.filter(t => t.type.includes('_')).length,
-                    success: tokens.length > 0
-                };
-                updateStage('stage-lexer', 'complete');
-
-                // Stage 2: Parser
-                updateStage('stage-parser', 'active');
-                suppressConsole = true;
-                const parser = new PhiloScriptParser(tokens);
-                const ast = parser.parse();
-                suppressConsole = false;
-
-                result.stages.parser = {
-                    nodeCount: ast.body.length,
-                    hasErrors: ast.metadata.parseErrors.length > 0,
-                    success: ast.body.length > 0
-                };
-                updateStage('stage-parser', 'complete');
-
-                // Stage 3: Transpiler
-                updateStage('stage-transpiler', 'active');
-                suppressConsole = true;
-                const transpiler = new PhiloScriptTranspiler();
-                const jsCode = transpiler.transpile(ast);
-                suppressConsole = false;
-
-                result.stages.transpiler = {
-                    lineCount: jsCode.split('\n').length,
-                    hasUbuntuClass: jsCode.includes('UbuntuCollective'),
-                    success: jsCode.length > 0
-                };
-                result.jsCode = jsCode;
-                updateStage('stage-transpiler', 'complete');
-
-                // Stage 4: Execute
-                updateStage('stage-execute', 'active');
-                try {
-                    new Function(jsCode)();
-                    result.stages.execute = { success: true, executable: true };
-                    result.success = true;
-                } catch (e) {
-                    result.stages.execute = { success: false, executable: false, error: e.message };
-                }
-                updateStage('stage-execute', 'complete');
-
-            } catch (error) {
-                result.error = error.message;
-                result.success = false;
-            }
-
-            return result;
         }
 
         function updateStage(stageId, status) {
@@ -257,8 +175,8 @@
         function displayResult(test, result, number) {
             const container = document.getElementById('results');
             const testDiv = document.createElement('div');
-            const statusClass = result.success ? 'success' : 'error';
-            const statusIcon = result.success ? '✅' : '❌';
+            const statusClass = result.passed ? 'success' : 'error';
+            const statusIcon = result.passed ? '✅' : '❌';
 
             testDiv.className = `test-case ${statusClass}`;
 
@@ -268,50 +186,21 @@
 
                 <div style="background: #0a0a0a; padding: 12px; border-left: 3px solid #00d4ff; border-radius: 4px; margin-bottom: 15px;">
                     <strong>PhiloScript Source:</strong>
-                    <div class="code-box">${test.code}</div>
+                    <div class="code-box">${escapeHtml(test.code)}</div>
+                </div>
+                <div style="background: #0a0a0a; padding: 12px; border-left: 3px solid ${result.passed ? '#00ff88' : '#ff4444'}; border-radius: 4px;">
+                    <strong>Pipeline Result:</strong>
+                    <div class="code-box">${escapeHtml(result.detail)}</div>
                 </div>
             `;
 
-            if (result.error) {
-                html += `<div class="error-msg"><strong>Fatal Error:</strong> ${result.error}</div>`;
-            } else {
-                html += `
-                    <div class="stage-results">
-                        <div class="result-item">
-                            <strong>Lexer:</strong><br>
-                            Tokens: ${result.stages.lexer.tokenCount}<br>
-                            ${result.stages.lexer.success ? '✅ OK' : '❌ FAILED'}
-                        </div>
-                        <div class="result-item">
-                            <strong>Parser:</strong><br>
-                            Nodes: ${result.stages.parser.nodeCount}<br>
-                            ${result.stages.parser.success ? '✅ OK' : '❌ FAILED'}
-                        </div>
-                        <div class="result-item">
-                            <strong>Transpiler:</strong><br>
-                            JS Lines: ${result.stages.transpiler.lineCount}<br>
-                            ${result.stages.transpiler.success ? '✅ OK' : '❌ FAILED'}
-                        </div>
-                        <div class="result-item">
-                            <strong>Execute:</strong><br>
-                            Valid JS: ${result.stages.execute.executable ? 'Yes' : 'No'}<br>
-                            ${result.stages.execute.success ? '✅ OK' : '❌ FAILED'}
-                        </div>
-                    </div>
-                `;
-
-                if (result.jsCode) {
-                    html += `
-                        <div style="background: #0a0a0a; padding: 12px; border-left: 3px solid #00ff88; border-radius: 4px; margin-top: 15px;">
-                            <strong>Generated JavaScript (first 400 chars):</strong>
-                            <div class="code-box">${result.jsCode.substring(0, 400)}${result.jsCode.length > 400 ? '\n...' : ''}</div>
-                        </div>
-                    `;
-                }
-            }
-
             testDiv.innerHTML = html;
             container.appendChild(testDiv);
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
 
         function showSummary(passed, total) {

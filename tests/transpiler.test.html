@@ -119,6 +119,7 @@
     <script src="../src/lexer.js"></script>
     <script src="../src/parser.js"></script>
     <script src="../src/transpiler.js"></script>
+    <script src="cases/host_cases.js"></script>
 
     <script>
         const originalLog = console.log;
@@ -127,36 +128,8 @@
             if (!suppressConsole) originalLog.apply(console, args);
         };
 
-        const testCases = [
-            {
-                name: "Simple Ubuntu Entity",
-                code: `ubuntu_entity MySys { wisdom: 0.7; }`,
-                shouldContain: ['UbuntuCollective', 'MySys', 'wisdom'],
-                shouldExecute: true,
-                description: "Test basic ubuntu_entity compilation"
-            },
-            {
-                name: "Ubuntu with Multiple Properties",
-                code: `ubuntu_entity System { wisdom: 0.7; consciousness: "emergent"; }`,
-                shouldContain: ['System', 'wisdom', 'consciousness', 'emergent'],
-                shouldExecute: true,
-                description: "Test multi-property entity"
-            },
-            {
-                name: "Will-to-Transform",
-                code: `will_to_transform(x) { overcome: f1(); remain: f2(); transcend: f3(); }`,
-                shouldContain: ['overcome', 'remain', 'transcend'],
-                shouldExecute: true,
-                description: "Test three-way decision logic"
-            },
-            {
-                name: "Depends On Expression",
-                code: `ubuntu_entity mind { exists: depends_on(community); }`,
-                shouldContain: ['mind', 'dependsOn'],
-                shouldExecute: true,
-                description: "Test philosophical dependency"
-            }
-        ];
+        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).transpiler;
 
         function runAllTests() {
             const testGrid = document.getElementById('testGrid');
@@ -165,57 +138,17 @@
             let passed = 0, failed = 0;
 
             testCases.forEach((testCase, index) => {
-                const result = runTest(testCase);
+                // Konsole während run() stillstellen (Pipeline ist gesprächig).
+                suppressConsole = true;
+                const result = testCase.run();
+                suppressConsole = false;
+
                 const testElement = createTestElement(testCase, result, index + 1);
                 testGrid.appendChild(testElement);
                 if (result.passed) passed++; else failed++;
             });
 
             showSummary(passed, failed, testCases.length);
-        }
-
-        function runTest(testCase) {
-            try {
-                suppressConsole = true;
-                const lexer = new PhiloScriptLexer();
-                const tokens = lexer.tokenize(testCase.code);
-
-                const parser = new PhiloScriptParser(tokens);
-                const ast = parser.parse();
-
-                const transpiler = new PhiloScriptTranspiler();
-                const output = transpiler.transpile(ast);
-                suppressConsole = false;
-
-                // Check if output contains required strings
-                let containsAll = testCase.shouldContain.every(str => output.includes(str));
-
-                // Try to execute if needed
-                let executionError = null;
-                if (testCase.shouldExecute) {
-                    try {
-                        new Function(output);
-                    } catch (e) {
-                        executionError = e.message;
-                        containsAll = false;
-                    }
-                }
-
-                return {
-                    passed: containsAll,
-                    output,
-                    error: executionError,
-                    tokenCount: tokens.length,
-                    astNodes: ast.body.length
-                };
-            } catch (error) {
-                suppressConsole = false;
-                return {
-                    passed: false,
-                    error: error.message,
-                    output: ''
-                };
-            }
         }
 
         function createTestElement(testCase, result, number) {
@@ -236,28 +169,19 @@
                     <h4>📥 PhiloScript Input</h4>
                     <textarea class="code-input" readonly>${testCase.code}</textarea>
                 </div>
+                <div class="code-section">
+                    <h4>${result.passed ? '📤 Result' : '❌ Result'}</h4>
+                    <div style="font-size: 0.9em; color: ${result.passed ? '#888' : '#ff4444'};">${escapeHtml(result.detail)}</div>
+                </div>
             `;
-
-            if (result.error) {
-                content += `
-                    <div style="background: rgba(255, 68, 68, 0.1); border-left: 3px solid #ff4444; padding: 10px; margin: 10px 0; border-radius: 4px;">
-                        <strong style="color: #ff4444;">❌ Error:</strong> ${result.error}
-                    </div>
-                `;
-            } else {
-                content += `
-                    <div class="code-section">
-                        <h4>📤 Generated JavaScript (${result.output.split('\n').length} lines)</h4>
-                        <textarea class="code-output" readonly>${result.output.substring(0, 500)}${result.output.length > 500 ? '\n... (truncated)' : ''}</textarea>
-                    </div>
-                    <div style="font-size: 0.9em; color: #888;">
-                        Tokens: ${result.tokenCount} | AST Nodes: ${result.astNodes}
-                    </div>
-                `;
-            }
 
             div.innerHTML = content;
             return div;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
 
         function showSummary(passed, failed, total) {

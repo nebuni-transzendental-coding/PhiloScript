@@ -83,46 +83,20 @@
     <script src="../../src/lexer.js"></script>
     <script src="../../src/parser.js"></script>
     <script src="../../src/transpiler.js"></script>
+    <script src="../../tests/cases/host_cases.js"></script>
 
     <script>
-        // ===== LEXER (8) — wörtlich aus tests/lexer.test.html portiert =====
-        const lexerCases = [
-            { name: "Simple ubuntu_entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`,
-              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
-            { name: "Ubuntu Entity with String", code: `ubuntu_entity MySystem {\n    wisdom: 0.7;\n    consciousness: "emergent";\n}`,
-              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','STRING','SEMICOLON','RBRACE','EOF'] },
-            { name: "Will-to-Transform", code: `will_to_transform(dilemma) {\n    overcome: transcend_binary();\n    remain: embrace_paradox();\n    transcend: emerge_synthesis();\n}`,
-              expectedTokens: ['WILL_TO_TRANSFORM','LPAREN','IDENTIFIER','RPAREN','LBRACE','OVERCOME','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','REMAIN','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','TRANSCEND','COLON','IDENTIFIER','LPAREN','RPAREN','SEMICOLON','RBRACE','EOF'] },
-            { name: "Cosmic Sync", code: `cosmic_sync lunar_ai {\n    moon_phase: "waxing_gibbous";\n    solar_activity: 847.3;\n}`,
-              expectedTokens: ['COSMIC_SYNC','IDENTIFIER','LBRACE','IDENTIFIER','COLON','STRING','SEMICOLON','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
-            { name: "Depends On & Emerges From", code: `ubuntu_entity mind {\n    exists: depends_on(community);\n    wisdom: emerges_from(interaction);\n}`,
-              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','DEPENDS_ON','LPAREN','IDENTIFIER','RPAREN','SEMICOLON','IDENTIFIER','COLON','EMERGES_FROM','LPAREN','IDENTIFIER','RPAREN','SEMICOLON','RBRACE','EOF'] },
-            { name: "Comments & Whitespace", code: `// This is a comment\nubuntu_entity /* inline */ system {\n    /* Block comment */\n    value: 42;\n}`,
-              expectedTokens: ['COMMENT','UBUNTU_ENTITY','COMMENT','IDENTIFIER','LBRACE','COMMENT','IDENTIFIER','COLON','NUMBER','SEMICOLON','RBRACE','EOF'] },
-            { name: "Keywords Test", code: `when eternal_recurrence { symbiotic_consciousness: transient; }`,
-              expectedTokens: ['WHEN','ETERNAL_RECURRENCE','LBRACE','SYMBIOTIC_CONSCIOUSNESS','COLON','TRANSIENT','SEMICOLON','RBRACE','EOF'] },
-            { name: "Numbers & Booleans", code: `ubuntu_entity vals { a: 42; b: 3.14; c: true; d: false; }`,
-              expectedTokens: ['UBUNTU_ENTITY','IDENTIFIER','LBRACE','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','NUMBER','SEMICOLON','IDENTIFIER','COLON','BOOLEAN','SEMICOLON','IDENTIFIER','COLON','BOOLEAN','SEMICOLON','RBRACE','EOF'] }
-        ];
-
-        // ===== PARSER (5) — aus tests/parser.test.html portiert =====
-        const parserCases = [
-            { name: "Simple Ubuntu Entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 },
-            { name: "Ubuntu Entity Multiple Properties", code: `ubuntu_entity MySystem {\n    wisdom: 0.7;\n    consciousness: "emergent";\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 2 },
-            { name: "Will-to-Transform Basic", code: `will_to_transform(choice) {\n    overcome: advance();\n    remain: hold();\n    transcend: synthesize();\n}`, expectedNodeType: 'WillToTransform', expectedBranches: 3 },
-            { name: "Depends On Expression", code: `ubuntu_entity mind {\n    exists: depends_on(community);\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 },
-            { name: "Emerges From Expression", code: `ubuntu_entity wisdom {\n    knowledge: emerges_from(experience);\n}`, expectedNodeType: 'UbuntuEntity', expectedProperties: 1 }
-        ];
-
-        // ===== TRANSPLIER (4) — aus tests/transpiler.test.html portiert =====
-        const transpilerCases = [
-            { name: "Simple Ubuntu Entity", code: `ubuntu_entity MySys { wisdom: 0.7; }`, shouldContain: ['UbuntuCollective','MySys','wisdom'], shouldExecute: true },
-            { name: "Ubuntu with Multiple Properties", code: `ubuntu_entity System { wisdom: 0.7; consciousness: "emergent"; }`, shouldContain: ['System','wisdom','consciousness','emergent'], shouldExecute: true },
-            { name: "Will-to-Transform", code: `will_to_transform(x) { overcome: f1(); remain: f2(); transcend: f3(); }`, shouldContain: ['overcome','remain','transcend'], shouldExecute: true },
-            { name: "Depends On Expression", code: `ubuntu_entity mind { exists: depends_on(community); }`, shouldContain: ['mind','dependsOn'], shouldExecute: true }
-        ];
+        // Lexer(8) · Parser(5) · Transpiler(4) kommen jetzt aus der gemeinsamen
+        // Daten-Datei tests/cases/host_cases.js — dieselben Fälle wie die Host-Harnesses.
+        const hostCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler });
+        const lexerCases = hostCases.lexer;       // 8
+        const parserCases = hostCases.parser;     // 5
+        const transpilerCases = hostCases.transpiler; // 4
 
         // ===== INTEGRATION (1 Pipeline-Smoke) =====
+        // Eigener Smoke-Test dieses Guardrails: prüft NUR Substring + output-Länge (keine
+        // Ausführung) und unterscheidet sich damit semantisch von den 3 host-integration-
+        // Fällen. Daher bleibt er hier lokal — sonst würde sich die geprüfte Bedingung ändern.
         const integrationCases = [
             { name: "End-to-End Pipeline", code: `ubuntu_entity mind {\n    wisdom: 0.7;\n    knowledge: emerges_from(experience);\n}`,
               shouldContain: ['mind','emergesFrom'] }
@@ -135,29 +109,10 @@
 
         function tokenize(code) { return new PhiloScriptLexer().tokenize(code); }
 
-        function runLexer(c) {
-            const toks = tokenize(c.code);
-            const got = toks.map(t => t.type);
-            const passed = JSON.stringify(got) === JSON.stringify(c.expectedTokens);
-            return { passed, detail: passed ? '' : ('erwartet: ' + c.expectedTokens.join(' ') + '<br>got: ' + got.join(' ')) };
-        }
-
-        function runParser(c) {
-            const ast = new PhiloScriptParser(tokenize(c.code)).parse();
-            if (!ast || !ast.body || ast.body.length === 0) return { passed: false, detail: 'keine Statements' };
-            const n = ast.body[0];
-            let passed = (n.type === c.expectedNodeType);
-            if (c.expectedProperties !== undefined && (!n.properties || n.properties.length !== c.expectedProperties)) passed = false;
-            if (c.expectedBranches !== undefined && (!n.branches || Object.keys(n.branches).length !== c.expectedBranches)) passed = false;
-            return { passed, detail: passed ? '' : ('node.type=' + n.type + ' props=' + (n.properties ? n.properties.length : '-') + ' branches=' + (n.branches ? Object.keys(n.branches).length : '-')) };
-        }
-
-        function runTranspiler(c) {
-            const ast = new PhiloScriptParser(tokenize(c.code)).parse();
-            const out = new PhiloScriptTranspiler().transpile(ast);
-            let passed = c.shouldContain.every(s => out.includes(s));
-            if (c.shouldExecute) { try { new Function(out); } catch (e) { passed = false; } }
-            return { passed, detail: passed ? '' : ('output enthielt nicht alle: ' + c.shouldContain.join(', ')) };
+        // Lexer/Parser/Transpiler: run() des Host-Falls aufrufen und { passed, detail } spiegeln.
+        function runHostCase(c) {
+            const r = c.run();
+            return { passed: r.passed, detail: r.passed ? '' : escapeHtml(r.detail) };
         }
 
         function runIntegration(c) {
@@ -191,9 +146,9 @@
         function runAll() {
             totals = { passed: 0, failed: 0, total: 0 };
             silence();
-            runSection('lexerGrid', lexerCases, runLexer, 'Lexer');
-            runSection('parserGrid', parserCases, runParser, 'Parser');
-            runSection('transpilerGrid', transpilerCases, runTranspiler, 'Transpiler');
+            runSection('lexerGrid', lexerCases, runHostCase, 'Lexer');
+            runSection('parserGrid', parserCases, runHostCase, 'Parser');
+            runSection('transpilerGrid', transpilerCases, runHostCase, 'Transpiler');
             runSection('integrationGrid', integrationCases, runIntegration, 'Integration');
             restore();
 

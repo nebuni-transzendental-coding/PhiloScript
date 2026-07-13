@@ -235,9 +235,10 @@
         </div>
     </div>
 
-    <!-- PhiloScript Lexer & Parser -->
+    <!-- PhiloScript Lexer & Parser + gemeinsame Host-Testfälle -->
     <script src="../src/lexer.js"></script>
     <script src="../src/parser.js"></script>
+    <script src="cases/host_cases.js"></script>
 
     <script>
         // Override console.log to suppress output during testing
@@ -255,55 +256,8 @@
             }
         };
 
-        // Test Cases
-        const testCases = [
-            {
-                name: "Simple Ubuntu Entity",
-                code: `ubuntu_entity MySys { wisdom: 0.7; }`,
-                expectedNodeType: 'UbuntuEntity',
-                expectedProperties: 1,
-                description: "Test basic ubuntu_entity with one property"
-            },
-            {
-                name: "Ubuntu Entity Multiple Properties",
-                code: `ubuntu_entity MySystem {
-    wisdom: 0.7;
-    consciousness: "emergent";
-}`,
-                expectedNodeType: 'UbuntuEntity',
-                expectedProperties: 2,
-                description: "Test ubuntu_entity with multiple properties"
-            },
-            {
-                name: "Will-to-Transform Basic",
-                code: `will_to_transform(choice) {
-    overcome: advance();
-    remain: hold();
-    transcend: synthesize();
-}`,
-                expectedNodeType: 'WillToTransform',
-                expectedBranches: 3,
-                description: "Test three-way decision construct"
-            },
-            {
-                name: "Depends On Expression",
-                code: `ubuntu_entity mind {
-    exists: depends_on(community);
-}`,
-                expectedNodeType: 'UbuntuEntity',
-                expectedProperties: 1,
-                description: "Test philosophical dependency operator"
-            },
-            {
-                name: "Emerges From Expression",
-                code: `ubuntu_entity wisdom {
-    knowledge: emerges_from(experience);
-}`,
-                expectedNodeType: 'UbuntuEntity',
-                expectedProperties: 1,
-                description: "Test emergence operator"
-            }
-        ];
+        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser }).parser;
 
         function runAllTests() {
             const testGrid = document.getElementById('testGrid');
@@ -314,7 +268,11 @@
             let total = testCases.length;
 
             testCases.forEach((testCase, index) => {
-                const result = runTest(testCase);
+                // Konsole während run() stillstellen (Lexer/Parser sind gesprächig).
+                suppressConsole = true;
+                const result = testCase.run();
+                suppressConsole = false;
+
                 const testElement = createTestElement(testCase, result, index + 1);
                 testGrid.appendChild(testElement);
 
@@ -327,63 +285,6 @@
 
             // Show summary
             showSummary(passed, failed, total);
-        }
-
-        function runTest(testCase) {
-            try {
-                // Tokenize
-                suppressConsole = true;
-                const lexer = new PhiloScriptLexer();
-                const tokens = lexer.tokenize(testCase.code);
-                suppressConsole = false;
-
-                // Parse
-                suppressConsole = true;
-                const parser = new PhiloScriptParser(tokens);
-                const ast = parser.parse();
-                suppressConsole = false;
-
-                if (!ast || !ast.body || ast.body.length === 0) {
-                    return {
-                        passed: false,
-                        error: 'No statements generated'
-                    };
-                }
-
-                const firstNode = ast.body[0];
-
-                // Validate based on test expectations
-                let passed = true;
-                if (firstNode.type !== testCase.expectedNodeType) {
-                    passed = false;
-                }
-
-                if (testCase.expectedProperties !== undefined) {
-                    if (firstNode.properties && firstNode.properties.length !== testCase.expectedProperties) {
-                        passed = false;
-                    }
-                }
-
-                if (testCase.expectedBranches !== undefined) {
-                    if (!firstNode.branches || Object.keys(firstNode.branches).length !== testCase.expectedBranches) {
-                        passed = false;
-                    }
-                }
-
-                return {
-                    passed,
-                    ast,
-                    firstNode,
-                    tokenCount: tokens.length,
-                    error: null
-                };
-            } catch (error) {
-                return {
-                    passed: false,
-                    error: error.message,
-                    ast: null
-                };
-            }
         }
 
         function createTestElement(testCase, result, number) {
@@ -400,65 +301,18 @@
                 </h3>
                 <p style="color: #999; margin-bottom: 10px; font-size: 0.9em;">${testCase.description}</p>
                 <textarea class="code-input" readonly>${testCase.code}</textarea>
+                <div class="output ${result.passed ? 'success' : 'error'}">
+                    <div class="ast-node">${escapeHtml(result.detail)}</div>
+                </div>
             `;
-
-            if (result.error) {
-                content += `
-                    <div class="output error">
-                        <strong>❌ Parse Error:</strong><br>
-                        ${result.error}
-                    </div>
-                `;
-            } else {
-                const node = result.firstNode;
-                content += `
-                    <div class="output ${result.passed ? 'success' : 'error'}">
-                        <strong>✅ AST Generated:</strong><br>
-                        <div class="ast-node">
-                            <span class="ast-key">Type:</span> <span class="ast-value">${node.type}</span>
-                        </div>
-                `;
-
-                if (node.name) {
-                    content += `
-                        <div class="ast-node">
-                            <span class="ast-key">Name:</span> <span class="ast-value">${node.name}</span>
-                        </div>
-                    `;
-                }
-
-                if (node.properties && node.properties.length > 0) {
-                    content += `
-                        <div class="ast-node">
-                            <span class="ast-key">Properties:</span> <span class="ast-value">${node.properties.length}</span><br>
-                    `;
-                    node.properties.forEach(prop => {
-                        content += `&nbsp;&nbsp;• ${prop.key}: ${prop.value.type}<br>`;
-                    });
-                    content += `</div>`;
-                }
-
-                if (node.branches) {
-                    content += `
-                        <div class="ast-node">
-                            <span class="ast-key">Branches:</span> <span class="ast-value">${Object.keys(node.branches).length}/3</span><br>
-                    `;
-                    Object.keys(node.branches).forEach(branch => {
-                        content += `&nbsp;&nbsp;• ${branch}<br>`;
-                    });
-                    content += `</div>`;
-                }
-
-                content += `
-                        <div class="ast-node">
-                            <span class="ast-key">Tokens:</span> <span class="ast-value">${result.tokenCount}</span>
-                        </div>
-                    </div>
-                `;
-            }
 
             div.innerHTML = content;
             return div;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
 
         function showSummary(passed, failed, total) {

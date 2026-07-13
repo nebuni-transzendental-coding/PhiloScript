@@ -4,7 +4,7 @@
   "description": "A philosophical programming language that thinks differently",
   "main": "src/transpiler.js",
   "scripts": {
-    "test": "echo \"Open tests/*.test.html in browser\"",
+    "test": "node tests/run_node.js",
     "demo": "echo \"Open poc/interactive_demo.html in browser\""
   },
   "keywords": [

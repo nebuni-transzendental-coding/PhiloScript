@@ -288,8 +288,9 @@
         </div>
     </div>
 
-    <!-- PhiloScript Lexer -->
+    <!-- PhiloScript Lexer + gemeinsame Host-Testfälle -->
     <script src="../src/lexer.js"></script>
+    <script src="cases/host_cases.js"></script>
 
     <script>
         // Capture console output
@@ -300,74 +301,8 @@
             consoleLogs.push(args.join(' '));
         };
 
-        // Test Cases
-        const testCases = [
-            {
-                name: "Simple ubuntu_entity",
-                code: `ubuntu_entity MySys { wisdom: 0.7; }`,
-                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test basic ubuntu_entity declaration with identifier and number"
-            },
-            {
-                name: "Ubuntu Entity with String",
-                code: `ubuntu_entity MySystem {
-    wisdom: 0.7;
-    consciousness: "emergent";
-}`,
-                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'STRING', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test ubuntu_entity with properties and string values"
-            },
-            {
-                name: "Will-to-Transform",
-                code: `will_to_transform(dilemma) {
-    overcome: transcend_binary();
-    remain: embrace_paradox();
-    transcend: emerge_synthesis();
-}`,
-                expectedTokens: ['WILL_TO_TRANSFORM', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'LBRACE', 'OVERCOME', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'REMAIN', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'TRANSCEND', 'COLON', 'IDENTIFIER', 'LPAREN', 'RPAREN', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test three-way decision construct"
-            },
-            {
-                name: "Cosmic Sync",
-                code: `cosmic_sync lunar_ai {
-    moon_phase: "waxing_gibbous";
-    solar_activity: 847.3;
-}`,
-                expectedTokens: ['COSMIC_SYNC', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'STRING', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test cosmic synchronization with moon phases"
-            },
-            {
-                name: "Depends On & Emerges From",
-                code: `ubuntu_entity mind {
-    exists: depends_on(community);
-    wisdom: emerges_from(interaction);
-}`,
-                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'DEPENDS_ON', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'EMERGES_FROM', 'LPAREN', 'IDENTIFIER', 'RPAREN', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test philosophical relationship operators"
-            },
-            {
-                name: "Comments & Whitespace",
-                code: `// This is a comment
-ubuntu_entity /* inline */ system {
-    /* Block comment */
-    value: 42;
-}`,
-                expectedTokens: ['COMMENT', 'UBUNTU_ENTITY', 'COMMENT', 'IDENTIFIER', 'LBRACE', 'COMMENT', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test line comments, block comments, and whitespace handling"
-            },
-            {
-                name: "Keywords Test",
-                code: `when eternal_recurrence { symbiotic_consciousness: transient; }`,
-                expectedTokens: ['WHEN', 'ETERNAL_RECURRENCE', 'LBRACE', 'SYMBIOTIC_CONSCIOUSNESS', 'COLON', 'TRANSIENT', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test all philosophical keywords"
-            },
-            {
-                name: "Numbers & Booleans",
-                code: `ubuntu_entity vals { a: 42; b: 3.14; c: true; d: false; }`,
-                expectedTokens: ['UBUNTU_ENTITY', 'IDENTIFIER', 'LBRACE', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'NUMBER', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'BOOLEAN', 'SEMICOLON', 'IDENTIFIER', 'COLON', 'BOOLEAN', 'SEMICOLON', 'RBRACE', 'EOF'],
-                description: "Test number parsing (integers, floats) and booleans"
-            }
-        ];
+        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        const testCases = makeHostCases({ PhiloScriptLexer }).lexer;
 
         function runAllTests() {
             consoleLogs.length = 0;
@@ -379,7 +314,7 @@ ubuntu_entity /* inline */ system {
             let total = testCases.length;
 
             testCases.forEach((testCase, index) => {
-                const result = runTest(testCase);
+                const result = testCase.run();
                 const testElement = createTestElement(testCase, result, index + 1);
                 testGrid.appendChild(testElement);
 
@@ -393,33 +328,6 @@ ubuntu_entity /* inline */ system {
             // Show summary
             showSummary(passed, failed, total);
             showConsole();
-        }
-
-        function runTest(testCase) {
-            try {
-                const lexer = new PhiloScriptLexer();
-                const tokens = lexer.tokenize(testCase.code);
-
-                // Get actual token types
-                const actualTypes = tokens.map(t => t.type);
-
-                // Compare
-                const passed = JSON.stringify(actualTypes) === JSON.stringify(testCase.expectedTokens);
-
-                return {
-                    passed,
-                    tokens,
-                    actualTypes,
-                    error: null
-                };
-            } catch (error) {
-                return {
-                    passed: false,
-                    tokens: [],
-                    actualTypes: [],
-                    error: error.message
-                };
-            }
         }
 
         function createTestElement(testCase, result, number) {
@@ -436,49 +344,10 @@ ubuntu_entity /* inline */ system {
                 </h3>
                 <p style="color: #999; margin-bottom: 10px; font-size: 0.9em;">${testCase.description}</p>
                 <textarea class="code-input" readonly>${testCase.code}</textarea>
+                <div class="output ${result.passed ? 'success' : 'error'}">
+                    ${escapeHtml(result.detail)}
+                </div>
             `;
-
-            if (result.error) {
-                content += `
-                    <div class="output error">
-                        <strong>Error:</strong> ${result.error}
-                    </div>
-                `;
-            } else {
-                const tokenCount = result.tokens.length;
-                const philosophicalCount = result.tokens.filter(t =>
-                    ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND', 'COSMIC_SYNC'].includes(t.type)
-                ).length;
-
-                content += `
-                    <div class="output ${result.passed ? 'success' : 'error'}">
-                        <strong>Tokens Generated: ${tokenCount}</strong><br>
-                        <strong>Philosophical Constructs: ${philosophicalCount}</strong><br>
-                `;
-
-                if (!result.passed) {
-                    content += `
-                        <strong style="color: #ff4444; display: block; margin-top: 10px;">Expected:</strong>
-                        ${testCase.expectedTokens.join(' → ')}<br>
-                        <strong style="color: #ffaa00; display: block; margin-top: 10px;">Got:</strong>
-                        ${result.actualTypes.join(' → ')}
-                    `;
-                }
-
-                content += `<ul class="token-list">`;
-                result.tokens.slice(0, 8).forEach(token => {
-                    content += `
-                        <li class="token-item">
-                            <span class="token-type">${token.type}</span>:
-                            <span class="token-value">"${token.value}"</span>
-                        </li>
-                    `;
-                });
-                if (result.tokens.length > 8) {
-                    content += `<li class="token-item" style="text-align: center; color: #888;">... and ${result.tokens.length - 8} more tokens</li>`;
-                }
-                content += `</ul></div>`;
-            }
 
             div.innerHTML = content;
             return div;
