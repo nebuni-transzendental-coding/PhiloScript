@@ -4,11 +4,15 @@
 
 PhiloScript is the first programming language with philosophy as native constructs—not as metaphors, but as executable code. Born from Ubuntu philosophy, Nietzschean will-to-power, Buddhist interdependence, and Licklider's 1960 vision of human-computer symbiosis.
 
+> **New here? Read [METHOD.md](./METHOD.md) first.** It explains the one idea that makes this
+> project more than themed naming: *"make illegal states unrepresentable" can carry
+> metaphysical content.* Two sub-languages prove it — in two different dimensions.
+
 ---
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 40/40 passing ✅ (`npm test`) | **Enforced instances:** 1 (`flux`) | **Stage:** second instance next (see [ROADMAP.md](./ROADMAP.md))
+**Tests:** 52/52 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions | **Method:** [METHOD.md](./METHOD.md) | **Roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 **What This Means:**
 - ✅ **Fully Tested:** 100% test pass rate (Lexer, Parser, Transpiler, Integration)
