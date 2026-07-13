@@ -158,30 +158,35 @@ cosmic_sync lunar_ai {
 
 ---
 
-## Why This Matters: Revolutionary Potential
+## Why This Matters: A Scoped, Demonstrated Claim
 
-**Current State:** 70 years of programming hasn't changed the fundamental paradigm (Turing-complete imperative).
+**The honest claim is narrow — and that is what makes it defensible.**
 
-**PhiloScript's Claim:** Philosophy offers a fundamentally different way to think about computation.
+PhiloScript does *not* claim to overturn 70 years of programming. It demonstrates one
+precise thing: **philosophical structure can be made *enforceable* in the small**, not
+merely decorative. The proof is the `flux` sub-language (see the Nagarjuna section above),
+where inherent existence (svabhāva) is grammatically unrepresentable.
 
-**Three Revolutionary Waves:**
+The connection to mainstream computer science is deliberate: *"make illegal states
+unrepresentable"* — an established maxim from functional programming and type theory —
+turns out to carry **metaphysical content**. `flux` makes svabhāva the illegal state.
+This is the bridge that makes PhiloScript citable rather than merely evocative.
 
-1. **Consciousness Revolution** (Now)
-   - Code that reflects on its own existence
-   - Entities that know they are collective
-   - Logic that acknowledges paradox
+**What is demonstrated vs. what is aspiration:**
 
-2. **Ethics Integration** (Next)
-   - Moral reasoning as native construct, not external rule
-   - Autonomy safeguards built into syntax
-   - Anti-coercion principles enforced
+- ✅ **Demonstrated (flux):** A philosophy structurally enforced — the counter-thesis has
+  no production in the grammar, and violations are rejected with typed codes. Verified by
+  the must-reject suite (`npm test`, `nagarjuna/tests/`).
+- 🔜 **In progress:** A *second* enforced instance in a *different* enforcement dimension
+  (Nietzschean control flow, not just a data graph). One instance could be a coincidence;
+  two would show the method generalizes. See `ROADMAP.md`.
+- 🌱 **Aspiration, honestly labelled:** Ethics-as-native-construct, cosmic synchronization.
+  These are visions, not implementations — and are marked as such throughout (Licklider and
+  Cosmic Sync remain stubs; see the completion table below).
 
-3. **Cosmic Intelligence** (Future)
-   - Computation synchronized with natural rhythms
-   - Systems aware of their ecological context
-   - Technology that remembers it serves life
-
-**Evidence:** See `TEST_REPORT.md` for validation that this actually works (not just theory).
+**Evidence:** `npm test` (40/40) and `TEST_REPORT.md` validate what actually runs.
+The hard claim boundary — *Level 3 within `flux`; the JS host stays Level 1 by construction* —
+applies here too: we claim precisely what is enforced, and nothing more.
 
 ---
 
@@ -224,15 +229,23 @@ The Ubuntu principle itself prevents the imposition of PhiloScript. True Ubuntu 
 
 ## Completion Assessment
 
-| Philosophy | Status | Notes |
-|-----------|--------|-------|
-| Ubuntu | ✅ Complete | Collective model works |
-| Nietzsche | ✅ Complete (structure) | Logic works, semantics developing |
-| Nagarjuna | ⚠️ Partial | Syntax works, enforcement pending |
-| Licklider | ⚠️ Concept | Not yet implemented |
-| Cosmic | ⚠️ Stub | Parsing only, no integration |
+The status is stated by **enforcement level**, not by a single misleading percentage.
+Level 1 = *descriptive* (parsed/transpiled, nothing enforced). Level 3 = *enforced*
+(the counter-thesis is structurally unrepresentable).
 
-**Overall Philosophical Implementation:** ~75% (foundation strong, extensions building)
+| Philosophy | Level | What that means |
+|-----------|-------|-----------------|
+| Nagarjuna | **Level 3 — in `flux`** ✅ | Enforced: svabhāva is grammatically unrepresentable; typed rejection codes; dependent origination with absorbing cessation. The one genuinely enforced instance. |
+| Ubuntu | Level 1 — descriptive | `ubuntu_entity` parses and transpiles; collective dependencies are *declared*, not runtime-enforced. A future enforced instance. |
+| Nietzsche | Level 1 — descriptive | `will_to_transform` gives a three-way branch structure, but nothing prevents binary logic elsewhere. **Next up as the second enforced instance** (control-flow dimension — see `ROADMAP.md`). |
+| Licklider | Vision — stub | `symbiotic_consciousness` is a recognized keyword only; no execution path. |
+| Cosmic Sync | Vision — stub | `cosmic_sync` parses; no moon/solar data, no semantics. |
+
+**Overall:** One philosophy is *enforced* (flux); the rest are *descriptive* or *vision*,
+honestly labelled. The goal (per `ROADMAP.md`) is a **second** enforced instance in a
+different dimension — the point at which "philosophy as enforceable structure" stops being
+a single data point and becomes a demonstrated method. No aggregate percentage is claimed,
+because it would blur the one distinction that matters: enforced vs. described.
 
 ---
 
@@ -250,4 +263,4 @@ The Ubuntu principle itself prevents the imposition of PhiloScript. True Ubuntu 
 
 *PhiloScript makes philosophy active—not contemplative, but executable.*
 
-Last Updated: 2026-01-29 | Status: Week 2 Documentation Phase
+Last Updated: 2026-07-13 | Status: flux enforced (Level 3); second instance (Nietzsche) next — see ROADMAP.md

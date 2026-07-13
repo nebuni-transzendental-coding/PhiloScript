@@ -8,7 +8,7 @@ PhiloScript is the first programming language with philosophy as native construc
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 20/20 passing ✅ | **Completion:** ~55% | **Stage:** Week 2 Documentation
+**Tests:** 40/40 passing ✅ (`npm test`) | **Enforced instances:** 1 (`flux`) | **Stage:** second instance next (see [ROADMAP.md](./ROADMAP.md))
 
 **What This Means:**
 - ✅ **Fully Tested:** 100% test pass rate (Lexer, Parser, Transpiler, Integration)
@@ -111,11 +111,16 @@ ubuntu_entity TestSystem { value: 42; }
 
 ### Run Tests
 ```bash
-# Open in browser:
+# Node (headless, all 40 cases: host 20 + flux svabhāva 13 + flux interpreter 7):
+npm test
+
+# Or open the visual harnesses in a browser (same test cases, from tests/cases/):
 tests/lexer.test.html
 tests/parser.test.html
 tests/transpiler.test.html
 tests/integration.test.html
+nagarjuna/tests/svabhava.test.html      # the flux Level-3 must-reject suite
+nagarjuna/tests/interpreter.test.html
 ```
 
 ### Interactive Demo
