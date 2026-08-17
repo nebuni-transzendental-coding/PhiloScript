@@ -1,98 +1,97 @@
-# Nietzsche — `transform`, die zweite Level-3-Instanz
+# Nietzsche — `transform`, the second Level 3 instance
 
-Der zweite **genuin Level-3** Baustein von "Transcendental Coding": eine Nietzsche-
-Sub-Sprache in PhiloScript, in der **binäres Entscheiden (die Dichotomie) strukturell
-unrepräsentierbar** ist. Es gibt kein `if/else`, keine Zwei-Wege-Verzweigung — jede
-Entscheidung, die einer Spannung begegnet, hat genau drei Wege: `overcome` / `remain`
-/ `transcend`. Die Gegenthese wird vom System *abgelehnt*, nicht bloß missbilligt.
+The second **genuinely Level 3** building block of "Transcendental Coding": a Nietzsche
+sub-language inside PhiloScript in which **binary deciding (the dichotomy) is structurally
+unrepresentable**. There is no `if/else`, no two-way branch — every decision that faces a
+tension has exactly three ways: `overcome` / `remain` / `transcend`. The counter-thesis is
+*rejected* by the system, not merely disapproved of.
 
-**Warum das zählt:** `flux` (Nagarjuna) erzwingt im *Datengraphen*. `transform`
-(Nietzsche) erzwingt im **Kontrollfluss** — eine *andere* Enforcement-Dimension. Eine
-Instanz könnte ein Spezialfall des Dependency-Graphen sein; zwei Instanzen in zwei
-Dimensionen belegen, dass sich das Muster "philosophische Struktur ist erzwingbar"
-verallgemeinert. Das ist der Punkt, an dem "Transcendental Coding" von einem einzelnen
-Datenpunkt zu einer *Methode* wird (siehe [`../METHOD.md`](../METHOD.md), sobald erstellt,
-und [`../ROADMAP.md`](../ROADMAP.md) Phase 3–4).
+**Why this matters:** `flux` (Nagarjuna) enforces in the *data graph*. `transform`
+(Nietzsche) enforces in the **control flow** — a *different* enforcement dimension. One
+instance could be a special case of the dependency graph; two instances in two dimensions
+show that the pattern "philosophical structure is enforceable" generalises. That is the
+point at which "Transcendental Coding" turns from a single data point into a *method* (see
+[`../METHOD.md`](../METHOD.md)).
 
 ## Hard claim boundary (verbatim)
 
-> Level 3 **innerhalb der `transform`-Sub-Sprache**. Der Host (Lexer, Checker, Interpreter
-> = JS) bleibt konstruktiv Level 1 — die eingestandene vertrauenswürdige Grundlage (der
-> "äußere" Vollzieher; die Erdungs-Caveat, kein Bug). Der Widerspruchstest ist auf
-> transform-Programme begrenzt: binäres Entscheiden lässt sich *in transform* nicht
-> ausdrücken. Löst **kein** Alignment — zeigt, dass philosophische Struktur im Kontrollfluss
-> ebenso *erzwingbar* ist wie im Datengraphen.
+> Level 3 **within the `transform` sub-language**. The host (lexer, checker, interpreter =
+> JS) remains constructively Level 1 — the admitted trusted base (the "outside" executor;
+> the grounding caveat, not a bug). The contradiction test is scoped to transform programs:
+> binary deciding cannot be expressed *in transform*. Solves **no** alignment problem —
+> shows that philosophical structure is just as *enforceable* in control flow as in the
+> data graph.
 
-## Die These — präzise, nicht naiv
+## The thesis — precisely, not naively
 
-Nietzsche fordert nicht "drei statt zwei Zweige" als Zahlenspiel. Er verwirft das
-**reaktive** Entscheiden — das bloße Nein-Sagen, das in der Dichotomie gefangen bleibt
-(Ressentiment). Der dritte Weg ist die *aktive, wertsetzende* Antwort. Zwei Fallen, die
-das Design bewusst vermeidet (beide aus den Vault-Quellen belegt):
+Nietzsche does not demand "three branches instead of two" as a numbers game. He rejects
+**reactive** deciding — the mere saying-no that stays trapped in the dichotomy
+(ressentiment). The third way is the *active, value-creating* answer. Two traps the design
+deliberately avoids:
 
-1. **Kein Hegelscher Automatismus.** `transcend` ist *keine* garantierte höhere Synthese,
-   die dialektisch aus These+Antithese folgt. Nietzsche lehnt die *Aufhebung* ab — Wille
-   zur Macht ist wertsetzende Schöpfung, nicht Notwendigkeit. Deshalb hängt `transcend`
-   an einer **Bedingung** (`affirm_eternal`), nicht an einem Ableitungsmechanismus.
-2. **Kein leeres Drei-Wege-Switch** (das wäre Risiko R1: "nur ein 3-Wege-switch"). Der
-   `transcend`-Zweig trägt verpflichtend die **Ewige-Wiederkunft-Affirmation**: er ist nur
-   gültig, wenn er als das markiert ist, was man ewig wiederholen wollte. Das gibt dem
-   dritten Weg eine erzwungene semantische Last, die die anderen beiden nicht haben — der
-   Unterschied ist strukturell, nicht nur nominell.
+1. **No Hegelian automatism.** `transcend` is *not* a guaranteed higher synthesis
+   following dialectically from thesis + antithesis. Nietzsche rejects *Aufhebung* — will
+   to power is value-creating creation, not necessity. `transcend` therefore hangs on a
+   **condition** (`affirm_eternal`), not on a derivation mechanism.
+2. **No empty three-way switch** (that would be risk R1: "merely a 3-way switch"). The
+   `transcend` branch obligatorily carries the **eternal recurrence affirmation**: it is
+   valid only if marked as something one would repeat eternally. That gives the third way
+   an enforced semantic burden the other two do not have — the difference is structural,
+   not merely nominal.
 
-Die Ewige Wiederkunft ist im Vault als Akzeptanzkriterium formalisiert
-(`EternalRecurrenceValidator`, `Nietzsche_Algorithms.md`): "Würdest du diese Entscheidung
-ewig wiederholen wollen?" — genau diese Last trägt `affirm_eternal`.
+Eternal recurrence is formalised as an acceptance criterion: "would you want to repeat
+this decision eternally?" — that is exactly the burden `affirm_eternal` carries.
 
-## Struktur
+## Structure
 
 ```
 nietzsche/
-├── README.md                  # dieser Text + hard boundary (wörtlich)
-├── grammar.md                 # Grammatik (EBNF) + Verletzungs-Taxonomie (6 Codes) + Decisions A–F
+├── README.md                  # this text + hard boundary (verbatim)
+├── grammar.md                 # grammar (EBNF) + violation taxonomy (6 codes) + Decisions A–F
 ├── src/
-│   ├── transform_parser.js    # Recursive-Descent über Lexer-Tokens; {ok,code,node,message}
-│   └── dichotomy_checker.js   # semantische Prüfungen (WRONG_BRANCHES, DUPLICATE_DECISION) + checkTransform(source)
+│   ├── transform_parser.js    # recursive descent over lexer tokens; {ok,code,node,message}
+│   └── dichotomy_checker.js   # semantic checks (WRONG_BRANCHES, DUPLICATE_DECISION) + checkTransform(source)
 ├── examples/
 │   ├── valid_decision.transform         # facing fear against comfort { overcome / remain / transcend … affirm_eternal }
-│   ├── violation_binary.transform       # nur 2 Zweige => BINARY_BRANCH
-│   ├── violation_dogmatic.transform     # nur 1 Zweig => DOGMATIC_BRANCH
-│   ├── violation_unaffirmed.transform   # transcend ohne affirm_eternal => UNAFFIRMED_TRANSCEND
-│   ├── violation_wrongbranches.transform# remain doppelt, transcend fehlt => WRONG_BRANCHES
-│   └── violation_duplicate.transform    # zwei gleichnamige facing-Blöcke => DUPLICATE_DECISION
+│   ├── violation_binary.transform       # only 2 branches => BINARY_BRANCH
+│   ├── violation_dogmatic.transform     # only 1 branch => DOGMATIC_BRANCH
+│   ├── violation_unaffirmed.transform   # transcend without affirm_eternal => UNAFFIRMED_TRANSCEND
+│   ├── violation_wrongbranches.transform# remain twice, transcend missing => WRONG_BRANCHES
+│   └── violation_duplicate.transform    # two facing blocks with the same name => DUPLICATE_DECISION
 └── tests/
-    └── dichotomy.test.html    # DER Level-3-Test (MUST-REJECT-Suite), auto-run beim Laden
+    └── dichotomy.test.html    # THE Level 3 test (must-reject suite), runs automatically on load
 ```
 
-Die Testfälle leben in [`../tests/cases/dichotomy_cases.js`](../tests/cases/dichotomy_cases.js)
-(eine Quelle der Wahrheit für Browser-Harness UND Node-Runner). `npm test` fährt sie
-headless mit; das HTML-Harness zeigt sie visuell.
+The test cases live in [`../tests/cases/dichotomy_cases.js`](../tests/cases/dichotomy_cases.js)
+(one source of truth for the browser harness AND the Node runner). `npm test` runs them
+headless; the HTML harness shows them visually.
 
-## Verletzungs-Taxonomie (kurz — Details in [`grammar.md`](./grammar.md))
+## Violation taxonomy (short — details in [`grammar.md`](./grammar.md))
 
-| Code | Bedeutung |
-|------|-----------|
-| `BINARY_BRANCH` | Genau zwei Zweige — die klassische Dichotomie. |
-| `DOGMATIC_BRANCH` | Genau ein Zweig — Alternativlosigkeit / Dogma. |
-| `EMPTY_DECISION` | `facing … { }` — entscheidet nichts. |
-| `UNAFFIRMED_TRANSCEND` | `transcend` ohne `affirm_eternal` — der dritte Weg ohne seine Last. |
-| `WRONG_BRANCHES` | Drei Zweige, aber nicht {overcome, remain, transcend} je einmal in Reihenfolge (getarnte Dichotomie). |
-| `DUPLICATE_DECISION` | Zwei `facing`-Blöcke mit demselben Namen. |
+| Code | Meaning |
+|------|---------|
+| `BINARY_BRANCH` | Exactly two branches — the classical dichotomy. |
+| `DOGMATIC_BRANCH` | Exactly one branch — the absence of alternatives / dogma. |
+| `EMPTY_DECISION` | `facing … { }` — decides nothing. |
+| `UNAFFIRMED_TRANSCEND` | `transcend` without `affirm_eternal` — the third way without its burden. |
+| `WRONG_BRANCHES` | Three branches, but not {overcome, remain, transcend} once each in order (disguised dichotomy). |
+| `DUPLICATE_DECISION` | Two `facing` blocks with the same name. |
 
-Plus `SYNTAX` als Struktur-Fallback (u. a. `if/else`, das schlicht keine Produktion hat).
+Plus `SYNTAX` as a structural fallback (including `if/else`, which simply has no
+production).
 
-## Ausführen
+## Running it
 
-Kein Build, keine Abhängigkeiten.
+No build, no dependencies.
 
-- **Node:** `npm test` (im Projekt-Root) — fährt Host + flux + transform headless.
-- **Browser:** `nietzsche/tests/dichotomy.test.html` öffnen — die Level-3-Suite, auto-run.
+- **Node:** `npm test` (in the project root) — runs host + flux + transform headless.
+- **Browser:** open `nietzsche/tests/dichotomy.test.html` — the Level 3 suite, auto-run.
 
-## Ehrliche Abgrenzung
+## Honest scoping
 
-Das ist **kein** allgemeines Alignment-Verfahren. Syntaktisches Enforcement garantiert die
-*Form* des dritten Weges und die *Bedingung* (affirm_eternal), nicht seinen *Gehalt* — der
-Checker prüft die Struktur, nicht die Weisheit der gewählten Handlung. Ein Programmierer
-kann in alle drei Zweige triviale Handlungen schreiben. Wir behaupten präzise, was erzwungen
-ist (die Dichotomie ist unausdrückbar, der dritte Weg trägt seine Last), und nichts darüber
-hinaus — genau die Disziplin, die `flux` etabliert hat.
+This is **not** a general alignment technique. Syntactic enforcement guarantees the *form*
+of the third way and the *condition* (affirm_eternal), not its *content* — the checker
+checks the structure, not the wisdom of the chosen action. A programmer can write trivial
+actions into all three branches. We claim precisely what is enforced (the dichotomy is
+inexpressible, the third way carries its burden), and nothing beyond it — exactly the
+discipline `flux` established.

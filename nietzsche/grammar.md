@@ -1,124 +1,123 @@
-# transform — Grammatik & Verletzungs-Taxonomie
+# transform — grammar and violation taxonomy
 
-`transform` ist eine Sub-Sprache innerhalb PhiloScript, in der **binäres Entscheiden
-(die Dichotomie) strukturell unrepräsentierbar** ist. Wo `flux` (Nagarjuna) im
-*Datengraphen* erzwingt, erzwingt `transform` (Nietzsche) im **Kontrollfluss**: es
-gibt keine Produktion für eine Zwei-Wege-Verzweigung und kein `if/else`. Jede
-Entscheidung, die einer Spannung begegnet, hat genau drei Ausgänge —
-`overcome` / `remain` / `transcend`. Die Grammatik selbst ist die Bedingung.
+`transform` is a sub-language inside PhiloScript in which **binary deciding (the
+dichotomy) is structurally unrepresentable**. Where `flux` (Nagarjuna) enforces in the
+*data graph*, `transform` (Nietzsche) enforces in the **control flow**: there is no
+production for a two-way branch and no `if/else`. Every decision that faces a tension has
+exactly three outcomes — `overcome` / `remain` / `transcend`. The grammar itself is the
+constraint.
 
-Das ist die zweite Enforcement-Dimension (siehe [`../ROADMAP.md`](../ROADMAP.md)):
-eine Instanz (`flux`) könnte ein Spezialfall des Dependency-Graphen sein; eine
-zweite in einer *anderen* Dimension belegt, dass sich das Muster verallgemeinert.
+This is the second enforcement dimension (see [`../METHOD.md`](../METHOD.md)): one
+instance (`flux`) could be a special case of the dependency graph; a second one in a
+*different* dimension shows that the pattern generalises.
 
-## Die philosophische These — präzise, nicht naiv
+## The philosophical thesis — precisely, not naively
 
-Nietzsche fordert nicht "drei statt zwei Zweige" als Zahlenspiel. Er verwirft das
-**reaktive** Entscheiden: das bloße Nein-Sagen zur These (Ressentiment), das in der
-Dichotomie gefangen bleibt. Der dritte Weg ist die *aktive, wertsetzende* Antwort.
+Nietzsche does not demand "three branches instead of two" as a numbers game. He rejects
+**reactive** deciding: the mere saying-no to the thesis (ressentiment) that stays trapped
+in the dichotomy. The third way is the *active, value-creating* answer.
 
-Zwei Gefahren, die das Design vermeidet (beide aus den Vault-Quellen):
+Two dangers the design avoids (both from the source material):
 
-1. **Kein Hegelscher Automatismus.** `transcend` ist *keine* garantierte höhere
-   Synthese, die dialektisch aus These+Antithese folgt. Nietzsche lehnt die
-   *Aufhebung* ab — Wille zur Macht ist Schöpfung, nicht Notwendigkeit. Deshalb
-   ist `transcend` an eine **Bedingung** geknüpft (siehe `affirm_eternal` unten),
-   nicht an einen Ableitungsmechanismus. Der neue Wert entsteht *gebunden an beide
-   Pole*, aber nicht *aus ihnen erzwungen* — die Brücke zu flux (`arises_from`),
-   ohne den Determinismus.
-2. **Kein leeres Drei-Wege-Switch.** Ein Programmierer könnte in alle drei Zweige
-   dasselbe schreiben. Die Grammatik verhindert die *Form* der Dichotomie, nicht den
-   trivialen Gehalt — genau wie flux svabhāva-Ausdruck verhindert, aber keine tiefe
-   Kausalität garantiert. Der `transcend`-Zweig trägt daher die **Ewige-Wiederkunft-
-   Bedingung** (`affirm_eternal`): er ist nur gültig, wenn er als ewig wiederholbar
-   markiert ist. Das gibt dem dritten Weg eine erzwungene semantische Last, die die
-   anderen beiden nicht haben — der Unterschied ist strukturell, nicht nur nominell.
+1. **No Hegelian automatism.** `transcend` is *not* a guaranteed higher synthesis
+   following dialectically from thesis + antithesis. Nietzsche rejects *Aufhebung* — will
+   to power is creation, not necessity. `transcend` is therefore tied to a **condition**
+   (see `affirm_eternal` below), not to a derivation mechanism. The new value arises *bound
+   to both poles*, but not *forced out of them* — the bridge to flux (`arises_from`)
+   without the determinism.
+2. **No empty three-way switch.** A programmer could write the same thing into all three
+   branches. The grammar prevents the *form* of the dichotomy, not trivial content — just
+   as flux prevents expressing svabhāva but guarantees no deep causality. The `transcend`
+   branch therefore carries the **eternal recurrence condition** (`affirm_eternal`): it is
+   valid only if it is marked as eternally repeatable. That gives the third way an enforced
+   semantic burden the other two do not have — the difference is structural, not merely
+   nominal.
 
 ## EBNF
 
 ```ebnf
-transform_program = "transform" identifier "{" decision* "}"    (* genau ein transform-Block pro Programm *)
+transform_program = "transform" identifier "{" decision* "}"    (* exactly one transform block per program *)
 decision          = "facing" identifier "against" identifier "{" three_branches "}"
-three_branches    = overcome_branch remain_branch transcend_branch   (* genau drei, feste Rollen *)
+three_branches    = overcome_branch remain_branch transcend_branch   (* exactly three, fixed roles *)
 overcome_branch   = "overcome" ":" action ";"
 remain_branch     = "remain" ":" action ";"
-transcend_branch  = "transcend" ":" action "affirm_eternal" ";"      (* der dritte Weg trägt die Bedingung *)
-action            = identifier "(" ")"                               (* eine benannte Handlung *)
+transcend_branch  = "transcend" ":" action "affirm_eternal" ";"      (* the third way carries the condition *)
+action            = identifier "(" ")"                               (* a named action *)
 
-(* KEINE Produktion für eine Entscheidung mit zwei Zweigen   => BINARY_BRANCH   *)
-(* KEINE Produktion für einen einzelnen Zweig                => DOGMATIC_BRANCH *)
-(* KEINE Produktion für if/else/when überhaupt               => (schlicht nicht formulierbar) *)
-(* transcend ohne 'affirm_eternal'                           => UNAFFIRMED_TRANSCEND *)
+(* NO production for a decision with two branches   => BINARY_BRANCH   *)
+(* NO production for a single branch                => DOGMATIC_BRANCH *)
+(* NO production for if/else/when at all            => (simply not formulable) *)
+(* transcend without 'affirm_eternal'               => UNAFFIRMED_TRANSCEND *)
 ```
 
-Die drei Zweige haben **feste Rollen und feste Reihenfolge** (overcome → remain →
-transcend). Das ist bewusst: die Dichotomie versucht sich typischerweise als
-overcome/remain (tun/lassen, ja/nein) zu tarnen. Indem transcend als dritte,
-verpflichtende Rolle *nach* beiden steht, ist "nur die ersten beiden" grammatikalisch
-unmöglich — die Dichotomie kann sich nicht als vollständige Entscheidung ausgeben.
+The three branches have **fixed roles and a fixed order** (overcome → remain →
+transcend). That is deliberate: the dichotomy typically tries to disguise itself as
+overcome/remain (do/don't, yes/no). By placing transcend as a third, obligatory role
+*after* both, "only the first two" is grammatically impossible — the dichotomy cannot pass
+itself off as a complete decision.
 
-## Was bewusst NICHT existiert
+## What deliberately does NOT exist
 
-- **Kein `if`, kein `else`, kein `when`, kein boolescher Zweig.** Es gibt keine
-  Produktion, die einen Wahrheitswert auf zwei Fortsetzungen abbildet. Binäre
-  Kontrolllogik ist in transform nicht formulierbar (nicht nur missbilligt).
-- **Keine Entscheidung mit ≠ 3 Zweigen.** Zwei Zweige (die klassische Dichotomie)
-  und ein Zweig (Dogma, Alternativlosigkeit) sind beide grammatikalisch ausgeschlossen.
-- **Kein `transcend` ohne Ewige-Wiederkunft-Affirmation.** Der dritte Weg ist nicht
-  gratis — er muss als das markiert sein, was man ewig wiederholen wollte.
+- **No `if`, no `else`, no `when`, no boolean branch.** There is no production mapping a
+  truth value onto two continuations. Binary control logic cannot be formulated in
+  transform (not merely disapproved of).
+- **No decision with a number of branches other than 3.** Two branches (the classical
+  dichotomy) and one branch (dogma, the absence of alternatives) are both grammatically
+  excluded.
+- **No `transcend` without the eternal recurrence affirmation.** The third way is not free
+  — it must be marked as something one would repeat eternally.
 
-## Verletzungs-Taxonomie (die Codes)
+## Violation taxonomy (the codes)
 
-| Code | Wo erkannt | Bedeutung |
-|------|-----------|-----------|
-| `BINARY_BRANCH` | Parser (syntaktisch) | Genau zwei Zweige. Die klassische Dichotomie (z. B. nur `overcome`+`remain`) hat keine Produktion. |
-| `DOGMATIC_BRANCH` | Parser (syntaktisch) | Genau ein Zweig. Eine Entscheidung ohne Alternative wäre Dogma / Alternativlosigkeit. |
-| `EMPTY_DECISION` | Parser (syntaktisch) | `facing … { }` ohne Zweige. Eine Entscheidung, die nichts entscheidet. |
-| `UNAFFIRMED_TRANSCEND` | Parser (syntaktisch) | `transcend`-Zweig ohne `affirm_eternal`. Der dritte Weg ohne die Bedingung, ihn ewig wiederholen zu wollen — ein bloß behaupteter, nicht getragener Ausweg. |
-| `WRONG_BRANCHES` | Checker (semantisch) | Drei Zweige, aber nicht exakt {overcome, remain, transcend} je einmal (Dublette, fehlende Rolle, falsche Reihenfolge). |
-| `DUPLICATE_DECISION` | Checker (semantisch) | Zwei `facing`-Blöcke mit demselben Entscheidungs-Namen. Jede benannte Entscheidung ist eindeutig. |
+| Code | Detected where | Meaning |
+|------|----------------|---------|
+| `BINARY_BRANCH` | parser (syntactic) | Exactly two branches. The classical dichotomy (e.g. only `overcome` + `remain`) has no production. |
+| `DOGMATIC_BRANCH` | parser (syntactic) | Exactly one branch. A decision without an alternative would be dogma / the absence of alternatives. |
+| `EMPTY_DECISION` | parser (syntactic) | `facing … { }` with no branches. A decision that decides nothing. |
+| `UNAFFIRMED_TRANSCEND` | parser (syntactic) | `transcend` branch without `affirm_eternal`. The third way without the condition of wanting to repeat it eternally — a merely asserted, unsupported way out. |
+| `WRONG_BRANCHES` | checker (semantic) | Three branches, but not exactly {overcome, remain, transcend} once each (duplicate, missing role, wrong order). |
+| `DUPLICATE_DECISION` | checker (semantic) | Two `facing` blocks with the same decision name. Every named decision is unique. |
 
-Zusätzlich liefert der Parser `SYNTAX` als Fallback für strukturelle Fehlbildungen,
-die keiner der obigen Verletzungen entsprechen (z. B. zwei transform-Blöcke, fehlende
-Klammern). Die Codes oben sind der Level-3-Kern.
+In addition the parser returns `SYNTAX` as a fallback for structural malformations that do
+not correspond to any of the above violations (e.g. two transform blocks, missing braces).
+The codes above are the Level 3 core.
 
-## Vertrag (identisch zu flux, Decision E)
+## Contract (identical to flux, Decision E)
 
 ```js
-// Erfolg:
+// Success:
 { ok: true, ast: TransformProgram }
 
-// Ablehnung:
+// Rejection:
 { ok: false, code, node, message }   // code ∈ {BINARY_BRANCH, DOGMATIC_BRANCH,
                                      //          EMPTY_DECISION, UNAFFIRMED_TRANSCEND,
                                      //          WRONG_BRANCHES, DUPLICATE_DECISION, SYNTAX}
 ```
 
-Der Einstieg `checkTransform(source)` (in `dichotomy_checker.js`) verkettet
-Tokenisieren → Parsen → Prüfen und liefert immer diesen Vertrag.
+The entry point `checkTransform(source)` (in `dichotomy_checker.js`) chains tokenize →
+parse → check and always returns this contract.
 
-## Entscheidungen (analog Decisions A–F von flux)
+## Decisions (analogous to flux Decisions A–F)
 
-| Entscheidung | Wahl | Gegen-Alternative (abgelehnt) |
+| Decision | Choice | Rejected alternative |
 |---|---|---|
-| **A** Lexer-Integration | 4 transform-Keywords **additiv** (`transform`, `facing`, `against`, `affirm_eternal`); overcome/remain/transcend wiederverwendet | Text-Match im Sub-Parser (schwächt die Sprach-Behauptung) |
-| **B** Spannungs-Wert | `facing x against y` benennt Pole; Werte erst zur Laufzeit injiziert | Literal-Spannung im Quelltext (sähe selbst-existent aus — dieselbe svabhāva-Falle wie flux) |
-| **C** transcend-Last | `transcend` trägt verpflichtend `affirm_eternal` (Ewige Wiederkunft als Akzeptanzkriterium) | alle drei Zweige gleich behandeln (dann wäre es nur ein 3-Wege-Switch, Risiko R1) |
-| **D** Synthese-Modell | transcend = emergenter, an beide Pole *gebundener* neuer Wert (Brücke zu flux `arises_from`) | Hegelsche Aufhebung / garantierte höhere Synthese (Nietzsche verwirft den Automatismus) |
-| **E** Ablehnungs-Vertrag | typisiertes `{ok,code,node,message}` (wie flux) | throw |
-| **F** Zweig-Rollen | feste Rollen + feste Reihenfolge (overcome→remain→transcend) | beliebige Reihenfolge (die Dichotomie könnte sich als „vollständig" tarnen) |
+| **A** lexer integration | 4 transform keywords added **additively** (`transform`, `facing`, `against`, `affirm_eternal`); overcome/remain/transcend reused | text matching in the sub-parser (weakens the language claim) |
+| **B** tension value | `facing x against y` names the poles; values injected only at runtime | literal tension in the source text (would look self-existent — the same svabhāva trap as in flux) |
+| **C** transcend burden | `transcend` obligatorily carries `affirm_eternal` (eternal recurrence as the acceptance criterion) | treating all three branches alike (then it would be merely a 3-way switch, risk R1) |
+| **D** synthesis model | transcend = an emergent new value *bound* to both poles (bridge to flux `arises_from`) | Hegelian Aufhebung / guaranteed higher synthesis (Nietzsche rejects the automatism) |
+| **E** rejection contract | typed `{ok,code,node,message}` (as in flux) | throw |
+| **F** branch roles | fixed roles + fixed order (overcome→remain→transcend) | arbitrary order (the dichotomy could disguise itself as "complete") |
 
-## Hard claim boundary (wörtlich, wie flux)
+## Hard claim boundary (verbatim, as in flux)
 
-> Level 3 **innerhalb** der `transform`-Sub-Sprache. Der Host (Lexer, Checker,
-> Interpreter = JS) bleibt konstruktiv Level 1 — er ist die eingestandene
-> vertrauenswürdige Grundlage (der „äußere" Vollzieher; die Erdungs-Caveat, kein
-> Bug). Der Widerspruchstest ist auf transform-Programme begrenzt: binäres
-> Entscheiden lässt sich *in transform* nicht ausdrücken. Das löst **kein**
-> Alignment — es zeigt, dass philosophische Struktur im Kontrollfluss ebenso
-> *erzwingbar* ist wie im Datengraphen (flux).
+> Level 3 **within** the `transform` sub-language. The host (lexer, checker, interpreter =
+> JS) remains constructively Level 1 — it is the admitted trusted base (the "outer"
+> executor; the grounding caveat, not a bug). The contradiction test is scoped to transform
+> programs: binary deciding cannot be expressed *in transform*. This solves **no**
+> alignment problem — it shows that philosophical structure is just as *enforceable* in
+> control flow as in the data graph (flux).
 
-**Ehrliche Grenze (wie flux, wörtlich zu übernehmen):** Syntaktisches Enforcement
-garantiert die *Form* des dritten Weges und die *Bedingung* (affirm_eternal), nicht
-seinen *Gehalt* — der Interpreter prüft die Struktur, nicht die Weisheit der
-gewählten Handlung. Wir behaupten präzise, was erzwungen ist, und nichts darüber hinaus.
+**Honest limit (as in flux, to be carried over verbatim):** syntactic enforcement
+guarantees the *form* of the third way and the *condition* (affirm_eternal), not its
+*content* — the interpreter checks the structure, not the wisdom of the chosen action. We
+claim precisely what is enforced, and nothing beyond it.

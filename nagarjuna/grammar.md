@@ -1,73 +1,72 @@
-# flux — Grammatik & Verletzungs-Taxonomie
+# flux — grammar and violation taxonomy
 
-`flux` ist eine Sub-Sprache innerhalb PhiloScript, in der **inhärente Existenz
-(svabhāva) strukturell unrepräsentierbar** ist. Die Grammatik selbst ist die
-Bedingung: wer svabhāva ausdrücken will, kann es in flux schlicht nicht formulieren.
-Der SvabhavaChecker vollzieht diese Ablehnung mit typisierten Codes.
+`flux` is a sub-language inside PhiloScript in which **inherent existence (svabhāva) is
+structurally unrepresentable**. The grammar itself is the constraint: anyone who wants to
+express svabhāva simply cannot formulate it in flux. The SvabhavaChecker carries out that
+rejection with typed codes.
 
 ## EBNF
 
 ```ebnf
-flux_program = "flux" identifier "{" declaration* "}"        (* genau ein flux-Block pro Programm *)
+flux_program = "flux" identifier "{" declaration* "}"        (* exactly one flux block per program *)
 declaration  = root_decl | arises_decl
-root_decl    = "root" identifier "given_from" "world" ";"     (* Wert wird erst zur Laufzeit injiziert *)
+root_decl    = "root" identifier "given_from" "world" ";"     (* the value is injected only at runtime *)
 arises_decl  = identifier "arises_from" "{" id_list "}" ("via" combiner)? ";"
-id_list      = identifier ("," identifier)*                   (* ≥ 1 Quelle; leer => EMPTY_SOURCE *)
-combiner     = "identity" | "sum" | "mirror"                  (* läuft nur auf vollständig lebendigen Quellen;
-                                                                  identity verlangt genau EINE Quelle *)
+id_list      = identifier ("," identifier)*                   (* >= 1 source; empty => EMPTY_SOURCE *)
+combiner     = "identity" | "sum" | "mirror"                  (* runs only on fully living sources;
+                                                                  identity requires exactly ONE source *)
 
-(* KEINE Produktion für:  identifier (":" | "=") literal ";"
-   => SVABHAVA_INHERENT (grammatikalisch ausgeschlossen) *)
+(* NO production for:  identifier (":" | "=") literal ";"
+   => SVABHAVA_INHERENT (grammatically excluded) *)
 ```
 
-## Was bewusst NICHT existiert
+## What deliberately does NOT exist
 
-- Kein Literal für Roots im Quelltext. Roots erhalten Werte **nur zur Laufzeit** via
-  `interp.setRoot('id', value)`. `given_from world` bedeutet buchstäblich: die Welt
-  injiziert es. Damit bleibt die Grammatik svabhāva-frei (Decision B).
-- Keine Produktion `identifier (":"|"=") literal`. Ein " nackter" selbst-existenter
-  Wert ist nicht formulierbar (Decision: svabhāva ausschließen, nicht nur missbilligen).
+- No literal for roots in the source text. Roots receive values **only at runtime** via
+  `interp.setRoot('id', value)`. `given_from world` means literally that: the world injects
+  it. This keeps the grammar free of svabhāva (Decision B).
+- No production `identifier (":"|"=") literal`. A bare self-existent value cannot be
+  formulated (decision: exclude svabhāva, do not merely disapprove of it).
 
-## Verletzungs-Taxonomie (die 6 Codes)
+## Violation taxonomy (the 6 codes)
 
-| Code | Wo erkannt | Bedeutung |
-|------|-----------|-----------|
-| `SVABHAVA_INHERENT` | Parser (syntaktisch) | Barer selbst-existenter Wert: `x: 42` / `x = 42`. Grammatik hat keine Produktion dafür. |
-| `SVABHAVA_SELF_CAUSED` | Parser (syntaktisch) | `root x;` ohne `given_from world`, oder `given_from <nicht world>`. Eine Wurzel, die sich nicht aus der Welt speist, wäre selbst-ursächlich. |
-| `EMPTY_SOURCE` | Parser (syntaktisch) | `x arises_from {}`. Aus nichts entsteht nichts. |
-| `SVABHAVA_CYCLIC` | Checker (semantisch) | Zyklus im `arises_from`-Graph, inkl. Selbst-Schleife `a arises_from { a }`. Wer aus sich selbst entsteht, wäre selbst-ursächlich. |
-| `UNDEFINED_SOURCE` | Checker (semantisch) | `x arises_from { y }`, wobei `y` weder Root noch abhängiger Knoten ist. Jede Quelle muss geerdet sein. |
-| `DUPLICATE_ROOT` | Checker (semantisch) | Zwei `root x`. Jede Wurzel muss eindeutig sein. |
+| Code | Detected where | Meaning |
+|------|----------------|---------|
+| `SVABHAVA_INHERENT` | parser (syntactic) | Bare self-existent value: `x: 42` / `x = 42`. The grammar has no production for it. |
+| `SVABHAVA_SELF_CAUSED` | parser (syntactic) | `root x;` without `given_from world`, or `given_from <not world>`. A root that does not draw on the world would be self-caused. |
+| `EMPTY_SOURCE` | parser (syntactic) | `x arises_from {}`. Nothing arises from nothing. |
+| `SVABHAVA_CYCLIC` | checker (semantic) | Cycle in the `arises_from` graph, including the self-loop `a arises_from { a }`. Whatever arises from itself would be self-caused. |
+| `UNDEFINED_SOURCE` | checker (semantic) | `x arises_from { y }` where `y` is neither a root nor a dependent node. Every source must be grounded. |
+| `DUPLICATE_ROOT` | checker (semantic) | Two `root x`. Every root must be unique. |
 
-Zusätzlich liefert der Parser `SYNTAX` als Fallback für strukturelle Fehlbildungen,
-die keiner der sechs philosophischen Verletzungen entsprechen (z. B. zwei flux-Blöcke,
-fehlende Klammern). Die sechs oben sind der Level-3-Kern.
+In addition the parser returns `SYNTAX` as a fallback for structural malformations that do
+not correspond to any of the six philosophical violations (e.g. two flux blocks, missing
+braces). The six above are the Level 3 core.
 
-## Vertrag
+## Contract
 
 ```js
-// Erfolg:
+// Success:
 { ok: true, ast: FluxProgram }
 
-// Ablehnung:
+// Rejection:
 { ok: false, code, node, message }   // code ∈ {SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
                                      //          SVABHAVA_CYCLIC, EMPTY_SOURCE,
                                      //          UNDEFINED_SOURCE, DUPLICATE_ROOT, SYNTAX}
 ```
 
-Der Einstieg `checkFlux(source)` (in `svabhava_checker.js`) verkettet
-Tokenisieren → Parsen → Prüfen und liefert immer diesen Vertrag. Tests asserten
-auf `code` bzw. `ok`.
+The entry point `checkFlux(source)` (in `svabhava_checker.js`) chains tokenize → parse →
+check and always returns this contract. Tests assert on `code` or `ok`.
 
-## Kombinatoren (erst im Interpreter, Phase 2)
+## Combinators (only in the interpreter, Phase 2)
 
-`identity | sum | mirror` werden **nur auf einer vollständigen, vollständig
-lebendigen Quellmenge** ausgewertet (Decision C: śūnya ist absorbierend). Fehlt
-auch nur eine Quelle (śūnya), ist der abhängige Knoten śūnya — der Kombinator
-sieht dann keine unvollständige Eingabe. `identity` verlangt genau eine Quelle
-(mehr wäre stilles Verwerfen; der Parser lehnt mit `SYNTAX` ab).
+`identity | sum | mirror` are evaluated **only on a complete, fully living set of
+sources** (Decision C: śūnya is absorbing). If even one source is missing (śūnya), the
+dependent node is śūnya — the combinator then never sees incomplete input. `identity`
+requires exactly one source (more would mean silently dropping them; the parser rejects
+with `SYNTAX`).
 
-**`withdraw()` gilt nur für Roots.** Ein abhängiger Knoten kann nicht aufhören,
-solange seine Bedingungen fortbestehen — die Fixpunkt-Auswertung ließe ihn sofort
-wieder entstehen. Cessation eines abhängigen Phänomens geschieht über seine
-Quellen; `withdraw` auf einem abhängigen Knoten wirft daher einen Fehler.
+**`withdraw()` applies to roots only.** A dependent node cannot cease while its conditions
+persist — the fixpoint evaluation would let it arise again immediately. Cessation of a
+dependent phenomenon happens through its sources; `withdraw` on a dependent node therefore
+throws an error.

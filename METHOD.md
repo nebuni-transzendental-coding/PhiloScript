@@ -1,197 +1,192 @@
-# Transcendental Coding — die Methode
+# Transcendental Coding — the method
 
-**Wie man eine philosophische These *erzwingbar* macht, statt sie nur zu beschreiben.**
+**How to make a philosophical thesis *enforceable* instead of merely describing it.**
 
-Dieses Dokument destilliert das Muster, das PhiloScript in zwei Sub-Sprachen belegt hat
-(`flux` und `transform`). Es ist die Antwort auf die Frage, die jedes „philosophische"
-Softwareprojekt beantworten muss und fast keines beantwortet: *Woran erkennt man, dass
-die Philosophie im Code wirklich etwas tut — und nicht bloß in den Namen steckt?*
-
----
-
-## Der eine Satz
-
-> **„Make illegal states unrepresentable"** — die etablierte Maxime aus funktionaler
-> Programmierung und Typtheorie — kann **metaphysischen Gehalt** tragen.
-
-In der FP/Typtheorie heißt die Maxime: Konstruiere deine Typen so, dass ein ungültiger
-Zustand gar nicht erst als Wert existieren kann (statt ihn zur Laufzeit zu prüfen). Ein
-klassisches Beispiel: keine `null`-Referenz, sondern ein `Option`-Typ — der „fehlende
-Wert" ist dann kein Fehler, den man vergessen kann, sondern eine Form, die der Compiler
-erzwingt.
-
-Transcendental Coding wendet genau diese Maxime auf **philosophische** Gegenthesen an.
-Die „illegal states" sind dann nicht Programmierfehler, sondern philosophische Positionen,
-die die These verneinen:
-
-- `flux` (Nagarjuna): der illegal state ist **svabhāva** — inhärente, bedingungslose Existenz.
-- `transform` (Nietzsche): der illegal state ist die **Dichotomie** — das binäre Entweder-Oder.
-
-Das macht das Projekt anschlussfähig an den Mainstream-CS-Diskurs: Ein Informatiker
-versteht „make illegal states unrepresentable" sofort. Die Pointe ist, dass „illegal"
-hier eine *philosophische* Bedeutung annimmt — und dass sie sich mit denselben Mitteln
-(Grammatik, Typen, Ablehnung) durchsetzen lässt wie ein technischer Constraint.
+This document distils the pattern that PhiloScript has demonstrated in two sub-languages
+(`flux` and `transform`). It answers the question every "philosophical" software project
+has to answer and almost none does: *how can you tell that the philosophy in the code
+actually does something — rather than merely sitting in the names?*
 
 ---
 
-## Das Rezept (6 Schritte)
+## The one sentence
 
-Jede Instanz von Transcendental Coding folgt demselben Ablauf. Wer eine neue Philosophie
-erzwingen will, arbeitet diese sechs Schritte ab.
+> **"Make illegal states unrepresentable"** — the established maxim from functional
+> programming and type theory — can carry **metaphysical content**.
 
-1. **These wählen.** Eine philosophische Aussage, die eine *Struktur* impliziert — nicht
-   nur eine Haltung. (Nagarjuna: „nichts existiert aus sich selbst." Nietzsche: „jede
-   Entscheidung braucht den dritten, wertsetzenden Weg.")
+In FP and type theory the maxim means: construct your types so that an invalid state
+cannot exist as a value in the first place (instead of checking for it at runtime). A
+classic example: no `null` reference, but an `Option` type — the "missing value" is then
+not an error you can forget about, but a shape the compiler enforces.
 
-2. **Gegenthese als illegal state identifizieren.** Was genau verneint die These? Das ist
-   der Zustand, der unrepräsentierbar werden muss. (svabhāva; die Zwei-Wege-Entscheidung.)
-   Dieser Schritt ist der schwierigste — die Gegenthese muss *präzise* und *strukturell*
-   fassbar sein, nicht nur „schlechtes Verhalten".
+Transcendental Coding applies exactly this maxim to **philosophical** counter-theses. The
+"illegal states" are then not programming mistakes, but philosophical positions that
+negate the thesis:
 
-3. **Grammatik ohne Produktion für die Gegenthese.** Die Sprache wird so entworfen, dass
-   es *keine syntaktische Regel* gibt, mit der man die Gegenthese hinschreiben könnte. Die
-   Grammatik selbst ist die Bedingung — nicht eine nachgelagerte Prüfung. (In `flux` gibt es
-   keine Produktion für `identifier : literal`; in `transform` keine für eine Entscheidung
-   mit zwei Zweigen und kein `if/else`.)
+- `flux` (Nagarjuna): the illegal state is **svabhāva** — inherent, unconditioned existence.
+- `transform` (Nietzsche): the illegal state is the **dichotomy** — the binary either/or.
 
-4. **Typisierte Ablehnung.** Wo die Gegenthese sich dennoch einschleicht (auf semantischer
-   Ebene, z. B. über einen Graphen-Zyklus oder getarnte Rollen), lehnt ein Checker mit einem
-   *exakten, benannten Code* ab — nicht mit einer generischen Fehlermeldung. Der Code sagt
-   *welche* philosophische Verletzung vorliegt. Vertrag: `{ ok, code, node, message }`.
-
-5. **MUST-REJECT-Suite als Beweis.** Der Nachweis, dass Level 3 erreicht ist, ist eine
-   Testsuite, die für *jede* Verletzungsart zeigt: sie wird mit genau dem erwarteten Code
-   abgelehnt — *und* gültige Programme werden angenommen. Erst wenn alle roten Fälle rot und
-   alle grünen grün sind, ist die These erzwungen. Der Widerspruchstest, nicht das Feature,
-   ist das Artefakt.
-
-   > **Ergänzung 2026-08-09 — die Suite muss die *Einbettung* mitprüfen, nicht nur die Sprache.**
-   > Erfahrung aus einem Nachfolgeprojekt (ANANKE): dort war die MUST-REJECT-Suite vollständig
-   > grün, während die tragende These **falsch** war. Der Grund: die Suite prüfte ausschließlich
-   > *Programme* gegen den Instruktionssatz. Die These fiel aber über die **Konfiguration** —
-   > eine Verdrahtung der Maschine, die kein Testfall je herstellte, und die den Schutz
-   > aushebelte, ohne eine einzige Regel zu verletzen.
-   >
-   > Die Lehre ist allgemein: *Ein Widerspruchstest, der nur die Sprache prüft, belegt nur die
-   > Sprache.* Jede These hängt zusätzlich an Annahmen über ihren Kontext — wie der Checker
-   > aufgerufen wird, was der Host vorher tut, welche Parameter erlaubt sind. Diese Annahmen
-   > gehören in die Suite, sonst ist grün kein Beweis.
-   >
-   > Für PhiloScript konkret: die flux/transform-Suiten prüfen Quelltexte. Sie prüfen *nicht*,
-   > ob der Host-Dispatch einen Sub-Block auch tatsächlich immer an den Checker gibt (Phase 5)
-   > — das tut nur die `native`-Gruppe, mit drei Fällen. Das ist die dünnste Stelle des
-   > Beweises und hier ehrlich benannt.
-   >
-   > **Nachtrag 2026-08-17 — geprüft und zwei Lücken behoben.** Eine eigenständige
-   > Zusatzsuite (`tests/falsify_dispatch.js`, 7 Fälle + 2 Negativkontrollen, unabhängig von
-   > `tests/run_node.js`) hat genau diese Stelle geprüft und zwei Lücken gefunden:
-   > (1) `transpile()` prüfte `ast.metadata.parseErrors` nie — ein Programm mit einer
-   > abgelehnten svabhāva-/Dichotomie-Verletzung erzeugte klagloses, lauffähiges JavaScript,
-   > der abgelehnte Teil fehlte spurlos. (2) ein `flux`-/`transform`-Block, der nicht auf
-   > Top-Level steht, scheiterte mit einem generischen Syntaxfehler statt einem typisierten
-   > Code — von einem Tippfehler nicht unterscheidbar. Beide sind behoben: `transpile()` wirft
-   > jetzt bei nichtleeren `parseErrors` (Wächter in `src/transpiler.js`), und ein
-   > verschachtelter Sub-Block wird mit dem typisierten Code `NESTED_SUBLANG` abgelehnt
-   > (`src/parser.js`, `parseUbuntuEntity`). Der Top-Level-only-Dispatch selbst bleibt
-   > unverändert — das ist eine Designentscheidung, keine Lücke. Details:
-   > `REVIEW_Einbettung_von_OPUS5.md`. `tests/run_node.js` blieb dabei unverändert und läuft
-   > weiterhin 55/55 — die Reparatur betraf ausschließlich die Verdrahtung.
-
-6. **Hard claim boundary.** Man behauptet *präzise, was erzwungen ist, und nichts darüber
-   hinaus.* Enforcement geschieht *innerhalb* der Sub-Sprache; der Host (der JS-Interpreter,
-   der sie ausführt) bleibt konstruktiv die vertrauenswürdige Grundlage (Level 1). Das ist
-   die eingestandene Erdungs-Caveat, kein Bug. Und: syntaktisches Enforcement garantiert die
-   *Form*, nicht den *Gehalt* — ein Programmierer kann triviale Handlungen in gültige Formen
-   füllen. Diese Grenze wird wörtlich in jedes Artefakt geschrieben.
-
-Die Reihenfolge ist keine Empfehlung, sondern Disziplin: Schritt 5 kommt *vor* dem
-Ausbau. Erst wenn der Widerspruchstest steht, wird an Interpreter, Demo oder Integration
-gearbeitet.
+That makes the project legible to mainstream CS discourse: a computer scientist
+understands "make illegal states unrepresentable" immediately. The point is that "illegal"
+here takes on a *philosophical* meaning — and that it can be enforced with the same means
+(grammar, types, rejection) as a technical constraint.
 
 ---
 
-## Die zwei Belege
+## The recipe (6 steps)
 
-Was das Muster von einem Einzelfall unterscheidet: Es ist in **zwei verschiedenen
-Enforcement-Dimensionen** durchgezogen. Eine Instanz könnte ein Spezialfall sein — etwa
-dass sich zufällig *ein* philosophischer Gedanke als Dependency-Graph modellieren lässt.
-Zwei Instanzen in zwei Dimensionen zeigen, dass die *Methode* generalisiert, nicht der
-Zufall.
+Every instance of Transcendental Coding follows the same sequence. Anyone who wants to
+enforce a new philosophy works through these six steps.
+
+1. **Choose a thesis.** A philosophical statement that implies a *structure* — not merely
+   an attitude. (Nagarjuna: "nothing exists out of itself." Nietzsche: "every decision
+   needs the third, value-creating way.")
+
+2. **Identify the counter-thesis as an illegal state.** What exactly negates the thesis?
+   That is the state that has to become unrepresentable. (svabhāva; the two-way decision.)
+   This step is the hardest — the counter-thesis has to be graspable *precisely* and
+   *structurally*, not merely as "bad behaviour".
+
+3. **A grammar with no production for the counter-thesis.** The language is designed so
+   that there is *no syntactic rule* by which the counter-thesis could be written down.
+   The grammar itself is the constraint — not a downstream check. (In `flux` there is no
+   production for `identifier : literal`; in `transform` none for a decision with two
+   branches, and no `if/else`.)
+
+4. **Typed rejection.** Where the counter-thesis creeps in anyway (at the semantic level,
+   e.g. via a graph cycle or disguised roles), a checker rejects it with an *exact, named
+   code* — not with a generic error message. The code says *which* philosophical violation
+   occurred. Contract: `{ ok, code, node, message }`.
+
+5. **A must-reject suite as the proof.** The evidence that Level 3 has been reached is a
+   test suite that shows, for *every* kind of violation: it is rejected with exactly the
+   expected code — *and* valid programs are accepted. Only when all the red cases are red
+   and all the green ones green is the thesis enforced. The contradiction test, not the
+   feature, is the artifact.
+
+   > **Addendum 2026-08-09 — the suite has to check the *embedding*, not just the language.**
+   > Experience from a successor project (ANANKE): there the must-reject suite was
+   > completely green while the load-bearing thesis was **false**. The reason: the suite
+   > checked only *programs* against the instruction set. The thesis fell over the
+   > **configuration** — a wiring of the machine that no test case ever produced, and that
+   > defeated the protection without violating a single rule.
+   >
+   > The lesson is general: *a contradiction test that checks only the language proves only
+   > the language.* Every thesis additionally hangs on assumptions about its context — how
+   > the checker is called, what the host does beforehand, which parameters are allowed.
+   > Those assumptions belong in the suite; otherwise green is not proof.
+   >
+   > For PhiloScript concretely: the flux/transform suites check source texts. They do
+   > *not* check whether the host dispatch actually always hands a sub-block to the checker
+   > (Phase 5) — only the `native` group does that, with three cases. That is the thinnest
+   > point of the proof and it is named honestly here.
+   >
+   > **Follow-up 2026-08-17 — checked, and two gaps closed.** A standalone additional suite
+   > (`tests/falsify_dispatch.js`, 7 cases + 2 negative controls, independent of
+   > `tests/run_node.js`) examined exactly this point and found two gaps:
+   > (1) `transpile()` never inspected `ast.metadata.parseErrors` — a program containing a
+   > rejected svabhāva or dichotomy violation produced perfectly runnable JavaScript
+   > without complaint, with the rejected part missing without a trace. (2) a `flux` or
+   > `transform` block that was not at the top level failed with a generic syntax error
+   > instead of a typed code — indistinguishable from a typo. Both are fixed: `transpile()`
+   > now throws on non-empty `parseErrors` (guard in `src/transpiler.js`), and a nested
+   > sub-block is rejected with the typed code `NESTED_SUBLANG` (`src/parser.js`,
+   > `parseUbuntuEntity`). The top-level-only dispatch itself remains unchanged — that is a
+   > design decision, not a gap. Details: `REVIEW_embedding.md`. `tests/run_node.js` was
+   > left untouched and still runs 55/55 — the repair concerned the wiring only.
+
+6. **Hard claim boundary.** You claim *precisely what is enforced, and nothing beyond it.*
+   Enforcement happens *inside* the sub-language; the host (the JS interpreter that runs
+   it) remains constructively the trusted base (Level 1). That is the admitted grounding
+   caveat, not a bug. And: syntactic enforcement guarantees the *form*, not the *content* —
+   a programmer can fill valid forms with trivial actions. This limit is written verbatim
+   into every artifact.
+
+The order is not a recommendation but a discipline: step 5 comes *before* the build-out.
+Only once the contradiction test stands is work done on interpreter, demo or integration.
+
+---
+
+## The two pieces of evidence
+
+What distinguishes the pattern from a one-off: it has been carried through in **two
+different enforcement dimensions**. One instance could be a special case — for example
+that *one* philosophical idea happens to be modellable as a dependency graph. Two
+instances in two dimensions show that the *method* generalises, not the coincidence.
 
 | | `flux` (Nagarjuna) | `transform` (Nietzsche) |
 |---|---|---|
-| **These** | Nichts existiert aus sich selbst; alles entsteht aus Bedingungen (*pratītyasamutpāda*). | Jede Entscheidung braucht den dritten, wertsetzenden Weg; das reaktive Entweder-Oder ist unzureichend. |
-| **Illegal state** | svabhāva — inhärente Existenz (`x: 42`, self-caused root, Zyklus). | die Dichotomie — Zwei-Wege-Entscheidung, `if/else`. |
-| **Enforcement-Dimension** | **Datengraph** (was entsteht woraus). | **Kontrollfluss** (wie entschieden wird). |
-| **Grammatik-Verbot** | keine Produktion für `id : literal`; roots nur `given_from world`. | keine Produktion für 2 Zweige; kein `if/else`; drei feste Rollen. |
-| **Typisierte Codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
-| **Besondere Last** | śūnya ist *absorbierend*: eine fehlende Quelle macht den Knoten leer (Cessation ist transitiv). | `transcend` trägt verpflichtend `affirm_eternal` (Ewige Wiederkunft als Akzeptanzkriterium) — der dritte Weg ist nicht gratis. |
-| **Beweis-Suite** | `nagarjuna/tests/svabhava.test.html` (13 Fälle). | `nietzsche/tests/dichotomy.test.html` (12 Fälle). |
-| **Ehrliche Grenze** | Kombinator-Semantik ist simpel; Enforcement betrifft die Ausdrückbarkeit, nicht die Tiefe der Kausalität. | Enforcement garantiert Form + Bedingung, nicht die Weisheit der Handlung. |
+| **Thesis** | Nothing exists out of itself; everything arises from conditions (*pratītyasamutpāda*). | Every decision needs the third, value-creating way; the reactive either/or is insufficient. |
+| **Illegal state** | svabhāva — inherent existence (`x: 42`, self-caused root, cycle). | the dichotomy — two-way decision, `if/else`. |
+| **Enforcement dimension** | **data graph** (what arises from what). | **control flow** (how a decision is made). |
+| **Grammatical prohibition** | no production for `id : literal`; roots only `given_from world`. | no production for 2 branches; no `if/else`; three fixed roles. |
+| **Typed codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
+| **Particular burden** | śūnya is *absorbing*: one missing source empties the node (cessation is transitive). | `transcend` obligatorily carries `affirm_eternal` (eternal recurrence as the acceptance criterion) — the third way is not free. |
+| **Proof suite** | `nagarjuna/tests/svabhava.test.html` (13 cases). | `nietzsche/tests/dichotomy.test.html` (12 cases). |
+| **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. | Enforcement guarantees form and condition, not the wisdom of the action. |
 
-Alle Fälle laufen headless über `npm test` (aktuell **52/52**: Host 20 + flux 20 +
-transform 12) und visuell in den Browser-Harnesses.
-
----
-
-## Was diese Methode NICHT ist
-
-Die Glaubwürdigkeit des Ansatzes hängt daran, dass die Grenzen genauso klar benannt sind
-wie die Erfolge.
-
-- **Kein Alignment-Verfahren.** Transcendental Coding löst nicht das Problem, KI-Systeme an
-  menschliche Werte zu binden. Es zeigt etwas viel Kleineres und Präziseres: dass
-  philosophische Struktur *im Kleinen erzwingbar* ist. Der Sprung von „im Kleinen erzwingbar"
-  zu „in einem echten System garantiert" ist nicht gemacht und wird nicht behauptet.
-- **Kein Level-3-Compiler-Stack.** Der Host (Lexer, Checker, Interpreter) ist gewöhnliches
-  JavaScript und bleibt Level 1. Die erzwungene Ebene ist ausschließlich die Sub-Sprache.
-- **Keine Garantie des Gehalts.** Die Grammatik verhindert die *Form* der Gegenthese. Sie
-  kann nicht verhindern, dass jemand die gültige Form mit trivialem oder unehrlichem Inhalt
-  füllt. Erzwungen ist die Struktur, nicht die Weisheit.
-- **Keine Gebrauchssprache.** Niemand wird produktiv in `flux` oder `transform` programmieren.
-  Der Wert liegt im Beleg, nicht in der Nutzung — als Lehrmaterial, als zitierbares Artefakt,
-  als konkretes Beispiel für die Behauptung, Philosophie könne exekutierbar werden.
+All cases run headless via `npm test` (currently **55/55**: host 23 + flux svabhāva 13 +
+flux interpreter 7 + transform dichotomy 12) and visually in the browser harnesses.
 
 ---
 
-## Verortung im größeren Argument
+## What this method is NOT
 
-Für ein unveroeffentlichtes Manuskript ist dieses Dokument der
-konkrete Beleg für die zentrale These *Philosophy → Math → Code → Reality*:
+The credibility of the approach depends on naming the limits as clearly as the successes.
 
-- **Kapitel 4 („The Secret Layer"):** Die Behauptung, zwischen Philosophie und Code liege
-  eine übersetzbare Struktur, ist hier nicht mehr abstrakt. `flux` und `transform` *sind*
-  diese Schicht — die philosophische These wird zur Grammatik, die Grammatik zur Ablehnung,
-  die Ablehnung zum bestandenen Widerspruchstest.
-- **Kapitel 7 („First Practical Implementation"):** Die zwei Sub-Sprachen sind zwei
-  vorführbare Implementierungen — vollständig, getestet, in zwei Dimensionen. Nicht als
-  „Revolution" verkauft, sondern als *scoped, demonstrated claim*. Genau diese Bescheidenheit
-  macht sie im Buch belastbar.
-
-Der nächste Schritt, der das Argument stärkt, ist **nicht** eine dritte Philosophie (das
-verzögert nur), sondern die Publikation: die Suiten als CI-Badge nachprüfbar machen, das
-Repo öffentlich, und dieses METHOD.md als Einstieg für Außenstehende (siehe `ROADMAP.md`
-Phase 5–6).
+- **Not an alignment technique.** Transcendental Coding does not solve the problem of
+  binding AI systems to human values. It shows something much smaller and more precise:
+  that philosophical structure is *enforceable in the small*. The leap from "enforceable in
+  the small" to "guaranteed in a real system" has not been made and is not claimed.
+- **Not a Level 3 compiler stack.** The host (lexer, checker, interpreter) is ordinary
+  JavaScript and stays Level 1. The enforced layer is exclusively the sub-language.
+- **No guarantee of content.** The grammar prevents the *form* of the counter-thesis. It
+  cannot prevent someone filling the valid form with trivial or dishonest content. What is
+  enforced is the structure, not the wisdom.
+- **Not a usable language.** Nobody will program productively in `flux` or `transform`. The
+  value lies in the evidence, not in the use — as teaching material, as a citable artifact,
+  as a concrete example for the claim that philosophy can become executable.
 
 ---
 
-## Kandidaten für weitere Instanzen (Ausblick, kein Versprechen)
+## Position in the larger argument
 
-Wenn das Muster nach der Publikation fortgeführt wird, wäre die Leitfrage jeweils: *welche
-neue Enforcement-Dimension?* — denn nur eine neue Dimension trägt bei, nicht eine neue
-Philosophie in einer schon belegten Dimension.
+This artifact exists to support a larger, still unpublished manuscript on mathematization,
+whose central thesis is *philosophy → math → code → reality*. This document is the
+concrete evidence for it. Since that manuscript is not public, nothing here depends on it:
 
-- **Ubuntu** („Existenz braucht Gemeinschaft"): läge nahe am Datengraphen und liefe damit
-  Gefahr, ein Re-Skin von `flux` zu werden. Nur lohnend, wenn eine eigene Dimension gefunden
-  wird — etwa *Sichtbarkeit/Zugehörigkeit* als erzwungene Eigenschaft (ein Knoten, der von
-  keinem anderen anerkannt wird, ist unrepräsentierbar).
-- **Wu Wei** („Handeln durch Nicht-Erzwingen"): könnte eine *temporale* oder
-  *Ressourcen*-Dimension erschließen — etwa: kein Konstrukt darf einen Zustand gegen seinen
-  natürlichen Verlauf forcieren. Das wäre eine dritte, genuin neue Dimension.
+- **Chapter 4 ("The Secret Layer"):** the claim that a translatable structure lies between
+  philosophy and code is no longer abstract here. `flux` and `transform` *are* that layer —
+  the philosophical thesis becomes grammar, the grammar becomes rejection, the rejection
+  becomes a passed contradiction test.
+- **Chapter 7 ("First Practical Implementation"):** the two sub-languages are two
+  demonstrable implementations — complete, tested, in two dimensions. Not sold as a
+  breakthrough but as a *scoped, demonstrated claim*. That modesty is exactly what makes
+  them load-bearing in the book.
 
-Beide sind Ausblick. Die Methode steht mit zwei Instanzen; alles Weitere ist optional.
+The next step that strengthens the argument is **not** a third philosophy (that only
+delays), but publication: making the suites verifiable via a CI badge, the repository
+public, and this METHOD.md the entry point for outsiders.
 
 ---
 
-**Version:** 1.0 (nach Phase 3a) · **Stand:** 2026-07-13
-*Zwei erzwungene Instanzen, zwei Dimensionen. Die Methode ist belegt.*
+## Candidates for further instances (outlook, not a promise)
+
+If the pattern is continued after publication, the guiding question each time would be:
+*which new enforcement dimension?* — because only a new dimension contributes, not a new
+philosophy in a dimension that is already covered.
+
+- **Ubuntu** ("existence requires community"): would sit close to the data graph and would
+  therefore risk becoming a reskin of `flux`. Only worthwhile if a dimension of its own is
+  found — for instance *visibility/belonging* as an enforced property (a node that no other
+  node acknowledges is unrepresentable).
+- **Wu wei** ("action through non-forcing"): could open up a *temporal* or *resource*
+  dimension — for example: no construct may force a state against its natural course. That
+  would be a third, genuinely new dimension.
+
+Both are outlook. The method stands with two instances; everything further is optional.
+
+---
+
+**Version:** 1.0 (after Phase 3a) · **Last updated:** 2026-08-17
+*Two enforced instances, two dimensions. The method is demonstrated.*

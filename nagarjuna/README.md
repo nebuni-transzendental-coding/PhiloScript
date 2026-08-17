@@ -1,92 +1,90 @@
-# Nagarjuna — `flux`, die erste Level-3-Instanz
+# Nagarjuna — `flux`, the first Level 3 instance
 
-Der erste **genuin Level-3** Baustein von "Transcendental Coding": eine Nagarjuna-
-Sub-Sprache in PhiloScript, in der **inhärente Existenz (svabhāva) strukturell
-unrepräsentierbar** ist. Die Gegenthese wird vom System *abgelehnt*, nicht bloß
-missbilligt. Das ist das ausgearbeitete Beispiel, das "Transcendental Coding" von
-einem Namen zu einem zitierbaren Artefakt macht — und es schließt die Lücke, die
-PhiloScripts eigenes `PHILOSOPHY.md` eingesteht (Nagarjuna-Enforcement stand aus).
+The first **genuinely Level 3** building block of "Transcendental Coding": a Nagarjuna
+sub-language inside PhiloScript in which **inherent existence (svabhāva) is structurally
+unrepresentable**. The counter-thesis is *rejected* by the system, not merely disapproved
+of. This is the worked example that turns "Transcendental Coding" from a name into a
+citable artifact — and it closes the gap that PhiloScript's own `PHILOSOPHY.md` admits
+(Nagarjuna enforcement was outstanding).
 
 ## Hard claim boundary (verbatim)
 
-> Level 3 **within the `flux` sub-language**. The host (lexer, checker, interpreter = JS) remains
-> Level 1 by construction — it is the acknowledged trusted computing base (the "outside" enforcer;
-> the grounding caveat, not a bug). The Widerspruchstest is scoped to flux programs: inherent
-> existence cannot be expressed *in flux*.
+> Level 3 **within the `flux` sub-language**. The host (lexer, checker, interpreter = JS)
+> remains Level 1 by construction — it is the acknowledged trusted computing base (the
+> "outside" enforcer; the grounding caveat, not a bug). The contradiction test is scoped to
+> flux programs: inherent existence cannot be expressed *in flux*.
 
-One philosophy only (Nagarjuna). Ubuntu/Nietzsche/Wu Wei = future instances. Does NOT solve
-alignment — it demonstrates structural alignment is *enforceable in the small*.
+One philosophy only (Nagarjuna). Ubuntu/Nietzsche/Wu wei = future instances. Does NOT
+solve alignment — it demonstrates that structural alignment is *enforceable in the small*.
 
-## Was Level 3 hier bedeutet
+## What Level 3 means here
 
-Der **Widerspruchstest**: jeder Versuch, in flux inhärente Existenz auszudrücken,
-wird mit einem exakten, typisierten Code abgelehnt. Die Grammatik selbst ist die
-Bedingung (siehe [`grammar.md`](./grammar.md)) — es gibt schlicht keine Produktion,
-um svabhāva zu formulieren. Gültige Programme (abhängiges Entstehen,
-*pratītyasamutpāda*) werden angenommen.
+The **contradiction test**: every attempt to express inherent existence in flux is
+rejected with an exact, typed code. The grammar itself is the constraint (see
+[`grammar.md`](./grammar.md)) — there is simply no production for formulating svabhāva.
+Valid programs (dependent arising, *pratītyasamutpāda*) are accepted.
 
-Der Beweis ist die Suite [`tests/svabhava.test.html`](./tests/svabhava.test.html):
-wenn jeder Verletzungsfall mit dem exakten Code abgelehnt wird und die gültigen
-Fälle angenommen werden, ist Level 3 (in flux) erreicht.
+The proof is the suite [`tests/svabhava.test.html`](./tests/svabhava.test.html): when
+every violation case is rejected with the exact code and the valid cases are accepted,
+Level 3 (in flux) has been reached.
 
-## Struktur
+## Structure
 
 ```
 nagarjuna/
-├── README.md                  # dieser Text + hard boundary (wörtlich)
-├── grammar.md                 # Grammatik (EBNF) + Verletzungs-Taxonomie (6 Codes)
+├── README.md                  # this text + hard boundary (verbatim)
+├── grammar.md                 # grammar (EBNF) + violation taxonomy (6 codes)
 ├── src/
-│   ├── flux_parser.js         # Recursive-Descent über Lexer-Tokens; {ok,code,node,message}
-│   ├── svabhava_checker.js    # semantische Prüfungen + checkFlux(source)
-│   └── nagarjuna_interpreter.js   # Phase 2: DAG, SUNYA-Sentinel, setRoot, absorbierendes withdraw
+│   ├── flux_parser.js         # recursive descent over lexer tokens; {ok,code,node,message}
+│   ├── svabhava_checker.js    # semantic checks + checkFlux(source)
+│   └── nagarjuna_interpreter.js   # Phase 2: DAG, SUNYA sentinel, setRoot, absorbing withdraw
 ├── examples/
 │   ├── valid_network.flux     # sunlight(root) → petals arise_from {sunlight, water} via mirror
 │   ├── violation_inherent.flux     # x: 42
 │   ├── violation_selfcaused.flux   # root x;
 │   ├── violation_cycle.flux        # a <-> b
 │   ├── violation_empty.flux        # arises_from {}
-│   └── cessation.flux              # für withdraw()-Demo (Phase 2)
+│   └── cessation.flux              # for the withdraw() demo (Phase 2)
 ├── tests/
-│   ├── svabhava.test.html     # DER Level-3-Test (MUST-REJECT-Suite)
-│   ├── interpreter.test.html  # Phase 2: eval + transitives śūnya bei withdraw
-│   └── regression.test.html   # Guardrail: bestehende PhiloScript-Suites bleiben grün
-└── demo.html                  # Phase 3: SVG-Graph, lebendig vs. śūnya, withdraw-Buttons
+│   ├── svabhava.test.html     # THE Level 3 test (must-reject suite)
+│   ├── interpreter.test.html  # Phase 2: eval + transitive śūnya on withdraw
+│   └── regression.test.html   # guardrail: the existing PhiloScript suites stay green
+└── demo.html                  # Phase 3: SVG graph, living vs. śūnya, withdraw buttons
 ```
 
-## Ausführen
+## Running it
 
-Kein Build, keine Abhängigkeiten. Die `.html`-Dateien in einem Browser öffnen
-(genau wie die bestehenden PhiloScript-Harnesses — alles sind `<script>`-Globals,
-kein ESM):
+No build, no dependencies. Open the `.html` files in a browser (exactly like the existing
+PhiloScript harnesses — everything is `<script>` globals, no ESM):
 
-- `nagarjuna/tests/svabhava.test.html` — die Level-3-Suite (auto-run beim Laden).
-- `nagarjuna/tests/regression.test.html` — Guardrail: Lexer (8) · Parser (5) ·
-  Transpiler (4) · Integration (1) bleiben nach der flux-Keyword-Erweiterung grün.
+- `nagarjuna/tests/svabhava.test.html` — the Level 3 suite (runs automatically on load).
+- `nagarjuna/tests/regression.test.html` — guardrail: lexer (8) · parser (5) ·
+  transpiler (4) · integration (1) stay green after the flux keyword extension.
 
-## Entscheidungen (resolviert)
+## Decisions (resolved)
 
-| Entscheidung | Wahl | Gegen-Alternative (abgelehnt) |
+| Decision | Choice | Rejected alternative |
 |---|---|---|
-| **A** Lexer-Integration | 6 flux-Keywords **additiv** hinzufügen | Text-Match im Sub-Parser (schwächt die Sprach-Behauptung) |
-| **B** Root-Werte | nur Laufzeit-Injektion via `setRoot` | Literal `as 1.0` im Quelltext (sieht selbst-existent aus) |
-| **C** Cessation-Strenge | **śūnya ist absorbierend** | śūnya-neutral (halbierte Nagarjuna-Lesart) |
-| **D** śūnya-Repräsentation | ein**gefrorener Sentinel** `SUNYA` | `null`/`undefined` (mehrdeutig) |
-| **E** Ablehnungs-Vertrag | typisiertes `{ok,code,node,message}` | throw |
-| **F** Cessation-Adressat | `withdraw()` **nur auf Roots** (abhängige Phänomene enden über ihre Bedingungen) | withdraw auf beliebigen Knoten (würde vom Fixpunkt-Eval sofort rückgängig gemacht — stilles No-op) |
+| **A** lexer integration | add 6 flux keywords **additively** | text matching in the sub-parser (weakens the language claim) |
+| **B** root values | runtime injection via `setRoot` only | literal `as 1.0` in the source text (looks self-existent) |
+| **C** strictness of cessation | **śūnya is absorbing** | śūnya-neutral (a halved reading of Nagarjuna) |
+| **D** representation of śūnya | a **frozen sentinel** `SUNYA` | `null`/`undefined` (ambiguous) |
+| **E** rejection contract | typed `{ok,code,node,message}` | throw |
+| **F** target of cessation | `withdraw()` **on roots only** (dependent phenomena end through their conditions) | withdraw on arbitrary nodes (would be undone immediately by the fixpoint evaluation — a silent no-op) |
 
 ## Status
 
-- **Phase 1 (Level-3-Beweis):** ✅ Lexer-Keywords, `flux_parser.js`, `svabhava_checker.js`,
-  Beispiele, `svabhava.test.html`, `regression.test.html`.
-- **Phase 2 (abhängiges Entstehen + Cessation):** Interpreter mit absorbierendem śūnya
-  und transitivem `withdraw()`.
-- **Phase 3:** visuelle Demo (`demo.html`).
-- **Phase 4:** Korrektur der übergeordneten Doku (PhiloScript war Level 1; flux ist die
-  erste Level-3-Fähigkeit *in der flux-Sub-Sprache*).
+- **Phase 1 (Level 3 proof):** ✅ lexer keywords, `flux_parser.js`, `svabhava_checker.js`,
+  examples, `svabhava.test.html`, `regression.test.html`.
+- **Phase 2 (dependent arising + cessation):** interpreter with absorbing śūnya and
+  transitive `withdraw()`.
+- **Phase 3:** visual demo (`demo.html`).
+- **Phase 4:** correction of the higher-level documentation (PhiloScript was Level 1; flux
+  is the first Level 3 capability *within the flux sub-language*).
 
-## Ehrliche Abgrenzung
+## Honest scoping
 
-Das ist **kein** allgemeines Alignment-Verfahren und **kein** Level-3-Compiler-Stack.
-Es ist ein minimaler, in sich stimmiger Beweis, dass philosophische Struktur im Kleinen
-*erzwingbar* ist — innerhalb genau begrenzter Sub-Sprache, auf einem eingestandenen
-Level-1-Host. Der Host bleibt bewusst der "äußere" Vollzieher.
+This is **not** a general alignment technique and **not** a Level 3 compiler stack. It is
+a minimal, internally consistent demonstration that philosophical structure is
+*enforceable in the small* — inside a precisely bounded sub-language, on an admitted
+Level 1 host. The host deliberately remains the "outside" executor.
