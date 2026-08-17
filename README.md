@@ -21,7 +21,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 55/55 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md) | **Roadmap:** [ROADMAP.md](./ROADMAP.md)
+**Tests:** 55/55 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
 
 **What This Means:**
 - ✅ **Tested & CI-verified:** `npm test` is green headless (host + both enforced sub-languages) and runs in GitHub Actions on every push
@@ -33,7 +33,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## What Actually Works
 
-Based on comprehensive testing (see [TEST_REPORT.md](./TEST_REPORT.md)):
+Based on the headless suite (`npm test`, 55/55):
 
 ### ✅ Core Language Constructs
 ```philoscript
@@ -80,7 +80,7 @@ the host toy language and is deliberately not the project's point (see [METHOD.m
 ### See the Claim, Not Just the Test Output
 
 **[poc/playground.html](./poc/playground.html)** — open it in any browser. Write `flux` or
-`transform` code yourself (or pick a preset), hit "Prüfen", and watch the real checker from
+`transform` code yourself (or pick a preset), hit "Check", and watch the real checker from
 `nagarjuna/` or `nietzsche/` accept or reject it live, with its typed code and message. This is
 the fastest way to *feel* what "illegal states unrepresentable" means before reading a line of
 the method — no server, no build, the actual project code running in your browser.
@@ -95,8 +95,7 @@ ubuntu_entity TestSystem { value: 42; }
 **Try It Yourself:**
 1. Open [poc/playground.html](./poc/playground.html) to try flux/transform yourself and see live accept/reject
 2. Open `tests/lexer.test.html` in browser to see tests running
-3. Open `poc/interactive_demo.html` for the host-language (Level 1) demo
-4. Check [TEST_REPORT.md](./TEST_REPORT.md) for detailed results
+3. Run `npm test` for the full headless suite (55/55)
 
 ---
 
@@ -106,12 +105,11 @@ ubuntu_entity TestSystem { value: 42; }
 |----------|---------|
 | **[poc/playground.html](./poc/playground.html)** | **Try it live.** Write flux/transform code, see the real checker accept or reject it in your browser |
 | **[METHOD.md](./METHOD.md)** | **Start here.** The pattern: how a philosophical thesis is made *enforceable*, with the two proofs |
-| **[ROADMAP.md](./ROADMAP.md)** | Phases 0–6, acceptance criteria, what is deliberately *not* done |
+| **[REVIEW_embedding.md](./REVIEW_embedding.md)** | A review that attacked this project's own weakest point, found two gaps, and records how they were closed |
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)** | Pipeline, native `flux`/`transform` dispatch, module responsibilities |
+| **[LANGUAGE_SPEC.md](./LANGUAGE_SPEC.md)** | Formal grammar of the host language (Level 1) |
 | **[nagarjuna/README.md](./nagarjuna/README.md)** · **[nietzsche/README.md](./nietzsche/README.md)** | The two enforced sub-languages in depth |
-| **[TEST_REPORT.md](./TEST_REPORT.md)** | Historical Jan-2026 host snapshot (superseded by `npm test`) |
-| **[research/](./research/)** | Academic context (Licklider, compiler theory) |
-| **[ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/)** | Historical concept notes & philosophy |
+| **[PHILOSOPHY.md](./PHILOSOPHY.md)** | The philosophical background of the host constructs |
 
 ---
 
@@ -122,7 +120,7 @@ ubuntu_entity TestSystem { value: 42; }
 - Proof-of-concepts and demonstrations
 - Teaching language design and philosophy
 - Exploring philosophical computing
-- ecosystem integration
+- Reading the source of a must-reject suite
 
 ### ❌ Not (Yet) For
 - Production systems
@@ -157,8 +155,11 @@ nietzsche/tests/dichotomy.test.html     # the transform Level-3 must-reject suit
 
 ### Interactive Demo
 ```bash
-# Open in browser:
-poc/interactive_demo.html
+# Open in a browser — write flux/transform yourself and watch the real checker respond:
+poc/playground.html
+
+# The flux data graph as a live picture (withdraw a root, watch cessation propagate):
+nagarjuna/demo.html
 ```
 
 ---
@@ -246,7 +247,9 @@ truth for every case is `tests/cases/`; the browser harnesses and the Node runne
 
 ## Project Context
 
-PhiloScript is project **PhiloScript** within the research series—exploring philosophy, AI, and human-computer symbiosis.
+PhiloScript is one artifact in a series of small, self-contained experiments on whether
+philosophical structure can be enforced rather than merely named. The method it
+demonstrates is written up in [METHOD.md](./METHOD.md).
 
 **References:**
 - Ubuntu philosophy: "I am because we are"
@@ -267,16 +270,14 @@ PhiloScript is project **PhiloScript** within the research series—exploring ph
 (Nietzsche, control flow); [METHOD.md](./METHOD.md) distilling the pattern; native integration of
 both into the host dispatch (Phase 5); `npm test` = 55/55, CI-verified
 **Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics — *not* new
-enforced instances before publishing (see [ROADMAP.md](./ROADMAP.md))
+enforced instances before publishing
 
 ---
 
-## Resources
+## Citation
 
-- [research/licklider_1960_theory.md](./research/licklider_1960_theory.md) - Historical context
-- [research/compiler_crashkurs.md](./research/compiler_crashkurs.md) - Compiler fundamentals
-- [research/philoscript_autonomy_safeguards.md](./research/philoscript_autonomy_safeguards.md) - Safety principles
-- [ARCHIVE_2025_GENESIS/](./ARCHIVE_2025_GENESIS/) - Historical concept notes and philosophy
+If you refer to this work, see [CITATION.cff](./CITATION.cff) — GitHub renders it as a
+"Cite this repository" button.
 
 ---
 

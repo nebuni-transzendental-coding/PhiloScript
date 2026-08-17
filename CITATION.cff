@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "PhiloScript: enforcing philosophical theses in a grammar"
+message: "If you refer to this work, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Landeck
+    given-names: Jonas
+repository-code: "https://github.com/nebuni-transzendental-coding/PhiloScript"
+abstract: >-
+  A research artifact testing whether the maxim "make illegal states
+  unrepresentable" can carry metaphysical content. Two sub-languages make a
+  philosophical counter-thesis structurally inexpressible: flux (Nagarjuna)
+  forbids inherent existence in the data graph, transform (Nietzsche) forbids
+  binary deciding in control flow. Each violation is rejected with a typed code,
+  and the proof is a must-reject suite rather than a feature. Deliberately not a
+  usable language: it contains no arithmetic, nested constructs, type system or
+  module system, and the host interpreter is an admitted Level 1 trusted base.
+keywords:
+  - research-artifact
+  - programming-language
+  - philosophy
+  - language-design
+  - transpiler
+license: MIT
+version: 0.1-test
+date-released: "2026-08-17"

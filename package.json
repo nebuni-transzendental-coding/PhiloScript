@@ -5,7 +5,7 @@
   "main": "src/transpiler.js",
   "scripts": {
     "test": "node tests/run_node.js",
-    "demo": "echo \"Open poc/interactive_demo.html in browser\""
+    "demo": "echo \"Open poc/playground.html in a browser\""
   },
   "keywords": [
     "philosophy",

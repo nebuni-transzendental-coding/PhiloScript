@@ -391,11 +391,10 @@ if (/* overcome chosen */) {
   **rejected** by the svabhāva checker with typed codes (see `nagarjuna/grammar.md`). Enforcement
   exists in flux; the host remains descriptive (Level 1).
 
-**Note:** Production-grade error handling (v0.2+) will include:
-- Helpful error messages with context
-- Suggestions for fixes
-- Detailed stack traces
-- Philosophical interpretation of errors
+**Not present in the host language:** error messages carrying source context, suggested
+fixes, or stack traces. Host errors are bare. The typed rejection codes of the two
+sub-languages are the exception, and they are the point — see `nagarjuna/grammar.md` and
+`nietzsche/grammar.md`.
 
 ---
 
@@ -454,7 +453,7 @@ Full Pipeline: <5ms end-to-end for typical programs
 
 **See Also:**
 - [PHILOSOPHY.md](./PHILOSOPHY.md) - Semantic meaning
-- [TEST_REPORT.md](./TEST_REPORT.md) - Validation results
+- [METHOD.md](./METHOD.md) - The demonstrated method
 - [README.md](./README.md) - Project overview
 
 ---

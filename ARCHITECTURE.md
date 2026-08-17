@@ -42,7 +42,7 @@ Source Code (.philo)
 > shared Lexer → `transform_parser.js` → `dichotomy_checker.js` (rejects binary deciding with
 > typed codes). Level 3 within transform; host remains Level 1. Enforcement dimension:
 > **control flow** — the second dimension that turns the approach from a single instance into a
-> demonstrated method (see `../ROADMAP.md` and `../METHOD.md`).
+> demonstrated method (see `../METHOD.md`).
 >
 > **Native integration (Phase 5, done):** `flux` and `transform` are now **native top-level
 > statements** in the host `parser.js` dispatch. When the parser meets a `flux`/`transform`
@@ -195,7 +195,7 @@ Source Code (.philo)
   ],
   philosophical: {
     principle: "ubuntu",
-    meaning: "ich bin, weil wir sind"
+    meaning: "I am because we are"
   },
   location: {
     line: 1,
@@ -219,7 +219,7 @@ Source Code (.philo)
   },
   philosophical: {
     principle: "will-to-power",
-    meaning: "Nietzscheanische Überwindung binärer Logik"
+    meaning: "Nietzschean overcoming of binary logic"
   }
 }
 ```
@@ -291,16 +291,9 @@ PhiloScript/
 │   ├── transpiler.test.html
 │   └── integration.test.html
 ├── poc/
-│   └── interactive_demo.html
 ├── examples/
 │   └── (future example programs)
-├── research/
-│   ├── compiler_crashkurs.md
-│   ├── licklider_1960_theory.md
 │   └── philoscript_autonomy_safeguards.md
-└── ARCHIVE_2025_GENESIS/
-    └── (historical documents)
-```
 
 ---
 
@@ -437,7 +430,7 @@ Pure JavaScript implementation with no external libraries.
 
 - [LANGUAGE_SPEC.md](./LANGUAGE_SPEC.md) - Formal grammar
 - [PHILOSOPHY.md](./PHILOSOPHY.md) - Philosophical basis
-- [TEST_REPORT.md](./TEST_REPORT.md) - Test results
+- [METHOD.md](./METHOD.md) - The demonstrated method
 - [README.md](./README.md) - Project overview
 
 ---

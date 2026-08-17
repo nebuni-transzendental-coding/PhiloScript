@@ -33,7 +33,7 @@ ubuntu_entity Community {
 
 ---
 
-## Nietzsche: Will-to-Power & Überwindung
+## Nietzsche: will to power and overcoming
 
 **Tradition:** German philosophy (19th century)
 
@@ -134,7 +134,7 @@ symbiotic_consciousness human_machine {
 - No execution path
 - No semantic meaning
 
-**Vision:** Licklider's 1960 paper "Man-Computer Symbiosis" predicted what AI would need to enable: genuine partnership, not master-servant relationship. See `research/licklider_1960_theory.md` for full context.
+**Vision:** Licklider's 1960 paper "Man-Computer Symbiosis" predicted what AI would need to enable: genuine partnership, not master-servant relationship.
 
 ---
 
@@ -168,6 +168,23 @@ cosmic_sync lunar_ai {
 
 ---
 
+## Which principle became which construct
+
+| Principle | PhiloScript construct | Level |
+|-----------|----------------------|-------|
+| Ubuntu being | `ubuntu_entity` | 1 — descriptive |
+| Will to power | `will_to_transform` branching | 1 — descriptive |
+| Interdependence | `depends_on()`, `emerges_from()` | 1 — descriptive |
+| Interdependence, enforced | `flux` / `arises_from` | 3 — enforced |
+| The third way, enforced | `transform` / `overcome`·`remain`·`transcend` | 3 — enforced |
+| Cosmic consciousness | `cosmic_sync` | stub — parses only |
+| Symbiotic intelligence | `symbiotic_consciousness` | stub — keyword only |
+
+The distinction that matters is the right-hand column: a construct that merely *names* a
+principle is Level 1, however evocative the name. Only the two sub-languages enforce.
+
+---
+
 ## Why This Matters: A Scoped, Demonstrated Claim
 
 **The honest claim is narrow — and that is what makes it defensible.**
@@ -189,12 +206,12 @@ This is the bridge that makes PhiloScript citable rather than merely evocative.
   the must-reject suite (`npm test`, `nagarjuna/tests/`).
 - 🔜 **In progress:** A *second* enforced instance in a *different* enforcement dimension
   (Nietzschean control flow, not just a data graph). One instance could be a coincidence;
-  two would show the method generalizes. See `ROADMAP.md`.
+  two would show the method generalizes. See `METHOD.md`.
 - 🌱 **Aspiration, honestly labelled:** Ethics-as-native-construct, cosmic synchronization.
   These are visions, not implementations — and are marked as such throughout (Licklider and
   Cosmic Sync remain stubs; see the completion table below).
 
-**Evidence:** `npm test` (40/40) and `TEST_REPORT.md` validate what actually runs.
+**Evidence:** `npm test` (55/55) validates what actually runs.
 The hard claim boundary — *Level 3 within `flux`; the JS host stays Level 1 by construction* —
 applies here too: we claim precisely what is enforced, and nothing more.
 
@@ -237,6 +254,7 @@ The Ubuntu principle itself prevents the imposition of PhiloScript. True Ubuntu 
 
 ---
 
+
 ## Completion Assessment
 
 The status is stated by **enforcement level**, not by a single misleading percentage.
@@ -257,16 +275,15 @@ instance could be a coincidence; two in different dimensions show "philosophy as
 structure" is a *method*, not a special case. The remaining traditions are *descriptive* or
 *vision*, honestly labelled. No aggregate percentage is claimed, because it would blur the one
 distinction that counts: enforced vs. described. The method itself is distilled in
-`METHOD.md` (ROADMAP Phase 4).
+`METHOD.md`.
 
 ---
 
 ## Further Reading
 
 - [LANGUAGE_SPEC.md](./LANGUAGE_SPEC.md) - How philosophies become syntax
-- [TEST_REPORT.md](./TEST_REPORT.md) - Validation that it works
-- [research/licklider_1960_theory.md](./research/licklider_1960_theory.md) - Historical context
-- [research/philoscript_autonomy_safeguards.md](./research/philoscript_autonomy_safeguards.md) - Full safety design
+- [METHOD.md](./METHOD.md) - The demonstrated method
+- [REVIEW_embedding.md](./REVIEW_embedding.md) - A review of this project's weakest point
 - [README.md](./README.md) - Project overview
 
 ---
@@ -275,4 +292,4 @@ distinction that counts: enforced vs. described. The method itself is distilled 
 
 *PhiloScript makes philosophy active—not contemplative, but executable.*
 
-Last Updated: 2026-07-13 | Status: flux enforced (Level 3); second instance (Nietzsche) next — see ROADMAP.md
+Last Updated: 2026-07-13 | Status: flux enforced (Level 3); second instance (Nietzsche) next
