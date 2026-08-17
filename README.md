@@ -1,5 +1,12 @@
 # PhiloScript
 
+**Type:** Language experiment · not a usable language
+**Status:** 55/55 tests green (`node tests/run_node.js`, 2026-08-17)
+**Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
+**Not included:** arithmetic, nested constructs, type system, module system
+
+Nobody will write real programs in this. The value is in the evidence, not in the use.
+
 [![test](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml/badge.svg)](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml)
 
 **A philosophical programming language that thinks differently.**
@@ -291,8 +298,14 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 
 ---
 
+## License
+
+MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Jonas Landeck.
+
+---
+
 **"I am because we are." — Ubuntu Principle**
 
 *A programming language that remembers philosophy is not decoration—it's the foundation.*
 
-Version 0.1-test | Last Updated: 2026-07-13 | Status: Research prototype (2 enforced instances, CI-verified)
+Version 0.1-test | Last Updated: 2026-08-17 | Status: Research prototype (2 enforced instances, CI-verified)
