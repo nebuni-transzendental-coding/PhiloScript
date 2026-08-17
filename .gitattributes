@@ -1,0 +1,11 @@
+# GitHub's language bar is produced by Linguist, which only knows a fixed list of
+# languages. PhiloScript is not on it - and the extension .flux collides with an
+# unrelated language of the same name, so the example programs in nagarjuna/ were
+# being attributed to a language they have nothing to do with. .transform has no
+# entry at all and was silently ignored.
+#
+# Turning detection off for both is the honest option: the bar then reports only
+# what is actually there (JavaScript and the browser test harnesses in HTML),
+# rather than a language this repository does not contain.
+*.flux       linguist-detectable=false
+*.transform  linguist-detectable=false
