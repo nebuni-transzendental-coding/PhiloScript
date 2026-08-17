@@ -65,6 +65,38 @@ erzwingen will, arbeitet diese sechs Schritte ab.
    alle grünen grün sind, ist die These erzwungen. Der Widerspruchstest, nicht das Feature,
    ist das Artefakt.
 
+   > **Ergänzung 2026-08-09 — die Suite muss die *Einbettung* mitprüfen, nicht nur die Sprache.**
+   > Erfahrung aus einem Nachfolgeprojekt (ANANKE): dort war die MUST-REJECT-Suite vollständig
+   > grün, während die tragende These **falsch** war. Der Grund: die Suite prüfte ausschließlich
+   > *Programme* gegen den Instruktionssatz. Die These fiel aber über die **Konfiguration** —
+   > eine Verdrahtung der Maschine, die kein Testfall je herstellte, und die den Schutz
+   > aushebelte, ohne eine einzige Regel zu verletzen.
+   >
+   > Die Lehre ist allgemein: *Ein Widerspruchstest, der nur die Sprache prüft, belegt nur die
+   > Sprache.* Jede These hängt zusätzlich an Annahmen über ihren Kontext — wie der Checker
+   > aufgerufen wird, was der Host vorher tut, welche Parameter erlaubt sind. Diese Annahmen
+   > gehören in die Suite, sonst ist grün kein Beweis.
+   >
+   > Für PhiloScript konkret: die flux/transform-Suiten prüfen Quelltexte. Sie prüfen *nicht*,
+   > ob der Host-Dispatch einen Sub-Block auch tatsächlich immer an den Checker gibt (Phase 5)
+   > — das tut nur die `native`-Gruppe, mit drei Fällen. Das ist die dünnste Stelle des
+   > Beweises und hier ehrlich benannt.
+   >
+   > **Nachtrag 2026-08-17 — geprüft und zwei Lücken behoben.** Eine eigenständige
+   > Zusatzsuite (`tests/falsify_dispatch.js`, 7 Fälle + 2 Negativkontrollen, unabhängig von
+   > `tests/run_node.js`) hat genau diese Stelle geprüft und zwei Lücken gefunden:
+   > (1) `transpile()` prüfte `ast.metadata.parseErrors` nie — ein Programm mit einer
+   > abgelehnten svabhāva-/Dichotomie-Verletzung erzeugte klagloses, lauffähiges JavaScript,
+   > der abgelehnte Teil fehlte spurlos. (2) ein `flux`-/`transform`-Block, der nicht auf
+   > Top-Level steht, scheiterte mit einem generischen Syntaxfehler statt einem typisierten
+   > Code — von einem Tippfehler nicht unterscheidbar. Beide sind behoben: `transpile()` wirft
+   > jetzt bei nichtleeren `parseErrors` (Wächter in `src/transpiler.js`), und ein
+   > verschachtelter Sub-Block wird mit dem typisierten Code `NESTED_SUBLANG` abgelehnt
+   > (`src/parser.js`, `parseUbuntuEntity`). Der Top-Level-only-Dispatch selbst bleibt
+   > unverändert — das ist eine Designentscheidung, keine Lücke. Details:
+   > `REVIEW_Einbettung_von_OPUS5.md`. `tests/run_node.js` blieb dabei unverändert und läuft
+   > weiterhin 55/55 — die Reparatur betraf ausschließlich die Verdrahtung.
+
 6. **Hard claim boundary.** Man behauptet *präzise, was erzwungen ist, und nichts darüber
    hinaus.* Enforcement geschieht *innerhalb* der Sub-Sprache; der Host (der JS-Interpreter,
    der sie ausführt) bleibt konstruktiv die vertrauenswürdige Grundlage (Level 1). Das ist

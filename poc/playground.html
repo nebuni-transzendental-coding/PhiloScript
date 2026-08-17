@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhiloScript Playground — der Widerspruchstest, live</title>
+<style>
+    @font-face {
+        font-family: 'JetBrains Mono';
+        font-weight: 400 700;
+        src: local('JetBrains Mono');
+    }
+
+    :root {
+        --bg: #0e0e1a;
+        --bg-panel: #15152a;
+        --bg-well: #0a0a16;
+        --border: #2a2a44;
+        --border-soft: #21213a;
+        --text: #dcdce6;
+        --text-dim: #8888a8;
+        --text-faint: #5c5c78;
+        --accent: #4ecdc4;
+        --accent-dim: #2d7d78;
+        --ok: #4ecdc4;
+        --ok-bg: rgba(78, 205, 196, 0.1);
+        --reject: #e8615a;
+        --reject-bg: rgba(232, 97, 90, 0.1);
+        --warn: #ffaa00;
+        --code-bg: #1a1a30;
+    }
+    :root[data-theme="light"] {
+        --bg: #f6f5f0;
+        --bg-panel: #ffffff;
+        --bg-well: #ede9de;
+        --border: #d8d3c4;
+        --border-soft: #e4e0d3;
+        --text: #262336;
+        --text-dim: #635f78;
+        --text-faint: #96916e;
+        --accent: #0f7d74;
+        --accent-dim: #b4e8e2;
+        --ok: #0f7d74;
+        --ok-bg: rgba(15, 125, 116, 0.08);
+        --reject: #b8332b;
+        --reject-bg: rgba(184, 51, 43, 0.08);
+        --warn: #92600a;
+        --code-bg: #efe9d8;
+    }
+    @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+            --bg: #f6f5f0;
+            --bg-panel: #ffffff;
+            --bg-well: #ede9de;
+            --border: #d8d3c4;
+            --border-soft: #e4e0d3;
+            --text: #262336;
+            --text-dim: #635f78;
+            --text-faint: #96916e;
+            --accent: #0f7d74;
+            --accent-dim: #b4e8e2;
+            --ok: #0f7d74;
+            --ok-bg: rgba(15, 125, 116, 0.08);
+            --reject: #b8332b;
+            --reject-bg: rgba(184, 51, 43, 0.08);
+            --warn: #92600a;
+            --code-bg: #efe9d8;
+        }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', monospace;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding: 28px 20px 60px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    header { margin-bottom: 26px; }
+    .kicker {
+        font-size: 0.72em;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 10px;
+    }
+    h1 {
+        font-size: 1.65em;
+        font-weight: 700;
+        color: var(--text);
+        text-wrap: balance;
+        margin-bottom: 8px;
+    }
+    h1 span { color: var(--accent); }
+    .lede {
+        color: var(--text-dim);
+        max-width: 62ch;
+        font-size: 0.94em;
+    }
+    .boundary {
+        margin-top: 16px;
+        border-left: 3px solid var(--warn);
+        background: var(--bg-well);
+        padding: 12px 16px;
+        border-radius: 0 6px 6px 0;
+        font-size: 0.82em;
+        color: var(--text-dim);
+        max-width: 68ch;
+    }
+    .boundary b { color: var(--warn); }
+    .boundary code { color: var(--text); }
+
+    .tabs {
+        display: flex;
+        gap: 4px;
+        margin: 28px 0 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .tab {
+        appearance: none;
+        border: none;
+        background: none;
+        font-family: inherit;
+        font-size: 0.9em;
+        color: var(--text-faint);
+        padding: 10px 18px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transform: translateY(1px);
+    }
+    .tab:hover { color: var(--text-dim); }
+    .tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+    }
+    .tab .dim { color: var(--text-faint); font-size: 0.85em; }
+    .tab.active .dim { color: var(--accent-dim); }
+
+    .thesis {
+        font-size: 0.86em;
+        color: var(--text-dim);
+        padding: 14px 0 0;
+        max-width: 70ch;
+    }
+    .thesis b { color: var(--text); }
+    .thesis .illegal { color: var(--reject); }
+
+    .bench {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+        margin-top: 18px;
+    }
+    @media (max-width: 820px) { .bench { grid-template-columns: 1fr; } }
+
+    .panel {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        padding: 16px;
+    }
+    .panel-label {
+        font-size: 0.72em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 10px;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 220px;
+        resize: vertical;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.88em;
+        line-height: 1.55;
+        padding: 12px 14px;
+        tab-size: 4;
+    }
+    textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+    }
+
+    .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+    }
+    .chip {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--bg-well);
+        color: var(--text-dim);
+        font-family: inherit;
+        font-size: 0.76em;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.reject-chip:hover { border-color: var(--reject); }
+    .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .run-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+    }
+    button.run {
+        appearance: none;
+        border: none;
+        background: var(--accent);
+        color: var(--bg);
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 0.88em;
+        padding: 10px 20px;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+    button.run:hover { filter: brightness(1.08); }
+    button.run:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .run-hint { font-size: 0.76em; color: var(--text-faint); }
+
+    .verdict {
+        border-radius: 8px;
+        border: 1px solid var(--border-soft);
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+    }
+    .verdict-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .verdict-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--text-faint);
+        flex: 0 0 auto;
+    }
+    .verdict.ok .verdict-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .verdict.reject .verdict-dot { background: var(--reject); box-shadow: 0 0 8px var(--reject); }
+    .verdict-title {
+        font-size: 0.95em;
+        font-weight: 700;
+        color: var(--text-faint);
+    }
+    .verdict.ok .verdict-title { color: var(--ok); }
+    .verdict.reject .verdict-title { color: var(--reject); }
+
+    .verdict-body { padding: 16px; font-size: 0.88em; flex: 1; }
+    .verdict-idle { color: var(--text-faint); font-size: 0.86em; }
+
+    .code-pill {
+        display: inline-block;
+        font-weight: 700;
+        font-size: 0.92em;
+        padding: 3px 10px;
+        border-radius: 5px;
+        margin-bottom: 12px;
+        background: var(--reject-bg);
+        color: var(--reject);
+    }
+    .verdict.ok .code-pill { background: var(--ok-bg); color: var(--ok); }
+
+    .verdict-message { color: var(--text); margin-bottom: 12px; }
+    .verdict-explain {
+        color: var(--text-dim);
+        font-size: 0.92em;
+        border-top: 1px solid var(--border-soft);
+        padding-top: 12px;
+        margin-top: 12px;
+    }
+    .verdict-explain b { color: var(--text); }
+
+    footer {
+        margin-top: 40px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-soft);
+        font-size: 0.78em;
+        color: var(--text-faint);
+    }
+    footer a { color: var(--text-dim); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .verdict { transition: border-color 0.15s ease; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+    <header>
+        <div class="kicker">PhiloScript · Widerspruchstest</div>
+        <h1>Schreib die <span>Gegenthese</span>. Sieh zu, wie sie abgelehnt wird.</h1>
+        <p class="lede">
+            Jede Suite in diesem Projekt beweist headless, dass illegale Zustände abgelehnt werden.
+            Hier kannst du selbst einen schreiben. Ändere ein Preset, entferne einen Zweig, füge
+            einen Zyklus ein — der echte Checker aus <code>nagarjuna/</code> bzw. <code>nietzsche/</code>
+            läuft direkt in diesem Browser, kein Server, keine Simulation.
+        </p>
+        <div class="boundary">
+            <b>Hard claim boundary:</b> Level 3 <b>innerhalb</b> der jeweiligen Sub-Sprache. Der Host
+            (Lexer, Checker = dieses JavaScript) bleibt Level 1 — die eingestandene vertrauenswürdige
+            Grundlage. Erzwungen ist die <b>Form</b> der Gegenthese, nicht die Weisheit des Inhalts.
+            Mehr dazu: <code>METHOD.md</code>.
+        </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sub-Sprache wählen">
+        <button class="tab active" id="tab-flux" role="tab" aria-selected="true" aria-controls="panel-flux" onclick="switchLang('flux')">
+            flux <span class="dim">· Nagarjuna</span>
+        </button>
+        <button class="tab" id="tab-transform" role="tab" aria-selected="false" aria-controls="panel-transform" onclick="switchLang('transform')">
+            transform <span class="dim">· Nietzsche</span>
+        </button>
+    </nav>
+
+    <p class="thesis" id="thesis"></p>
+
+    <main class="bench" id="panel-flux" role="tabpanel" aria-labelledby="tab-flux">
+        <section class="panel">
+            <div class="panel-label">Quelltext</div>
+            <textarea id="source" spellcheck="false"></textarea>
+            <div class="presets" id="presets"></div>
+            <div class="run-row">
+                <button class="run" onclick="runCheck()">Prüfen →</button>
+                <span class="run-hint" id="run-hint">Strg/Cmd+Enter im Textfeld</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-label">Urteil</div>
+            <div class="verdict" id="verdict">
+                <div class="verdict-body">
+                    <p class="verdict-idle">Noch nichts geprüft. Wähle ein Preset oder schreib eigenen Code, dann „Prüfen".</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Läuft vollständig im Browser gegen den echten Checker-Code dieses Repos
+        (<code>nagarjuna/src/svabhava_checker.js</code>, <code>nietzsche/src/dichotomy_checker.js</code>).
+        Kein Netzwerk, keine Ausführung serverseitig. Siehe <code>METHOD.md</code> für das Muster
+        hinter beiden Sub-Sprachen und <code>ROADMAP.md</code> für den Projektstand.
+    </footer>
+</div>
+
+<script src="../src/lexer.js"></script>
+<script src="../nagarjuna/src/flux_parser.js"></script>
+<script src="../nagarjuna/src/svabhava_checker.js"></script>
+<script src="../nietzsche/src/transform_parser.js"></script>
+<script src="../nietzsche/src/dichotomy_checker.js"></script>
+
+<script>
+    const THESIS = {
+        flux: 'These (Nagarjuna): nichts existiert aus sich selbst — alles entsteht aus Bedingungen. ' +
+              'Illegal state: <span class="illegal">svabhāva</span>, inhärente Existenz (ein Literalwert, ' +
+              'eine Wurzel ohne <code>given_from world</code>, ein Zyklus).',
+        transform: 'These (Nietzsche): jede Entscheidung braucht den dritten, wertsetzenden Weg. ' +
+              'Illegal state: die <span class="illegal">Dichotomie</span> — eine Zwei-Wege-Entscheidung, ' +
+              '<code>if/else</code>, ein <code>transcend</code> ohne <code>affirm_eternal</code>.'
+    };
+
+    const PRESETS = {
+        flux: [
+            { label: 'gültig: Netzwerk', reject: false, source:
+`flux flower {
+    root sunlight given_from world;
+    root water given_from world;
+    petals arises_from { sunlight, water } via mirror;
+}` },
+            { label: 'SVABHAVA_INHERENT', reject: true, source:
+`flux bad {
+    x: 42;
+}` },
+            { label: 'SVABHAVA_SELF_CAUSED', reject: true, source:
+`flux bad {
+    root x;
+}` },
+            { label: 'SVABHAVA_CYCLIC', reject: true, source:
+`flux bad {
+    a arises_from { b };
+    b arises_from { a };
+}` },
+            { label: 'EMPTY_SOURCE', reject: true, source:
+`flux bad {
+    x arises_from {};
+}` },
+            { label: 'UNDEFINED_SOURCE', reject: true, source:
+`flux bad {
+    root sunlight given_from world;
+    petals arises_from { moonlight } via mirror;
+}` }
+        ],
+        transform: [
+            { label: 'gültig: Drei-Wege', reject: false, source:
+`transform courage {
+    facing fear against comfort {
+        overcome: push_through();
+        remain: sit_with_it();
+        transcend: create_new_relation() affirm_eternal;
+    }
+}` },
+            { label: 'BINARY_BRANCH', reject: true, source:
+`transform stuck {
+    facing pressure against ease {
+        overcome: force_it();
+        remain: give_up();
+    }
+}` },
+            { label: 'DOGMATIC_BRANCH', reject: true, source:
+`transform dogma {
+    facing doubt against certainty {
+        overcome: obey();
+    }
+}` },
+            { label: 'UNAFFIRMED_TRANSCEND', reject: true, source:
+`transform hollow {
+    facing loss against gain {
+        overcome: replace_it();
+        remain: mourn();
+        transcend: pretend_growth();
+    }
+}` },
+            { label: 'WRONG_BRANCHES', reject: true, source:
+`transform disguised {
+    facing anger against calm {
+        overcome: lash_out();
+        remain: suppress();
+        remain: suppress_again();
+    }
+}` },
+            { label: 'DUPLICATE_DECISION', reject: true, source:
+`transform muddled {
+    facing crossroads against drift {
+        overcome: choose_path();
+        remain: wait();
+        transcend: make_new_path() affirm_eternal;
+    }
+    facing crossroads against drift {
+        overcome: choose_again();
+        remain: wait_again();
+        transcend: another_path() affirm_eternal;
+    }
+}` }
+        ]
+    };
+
+    const EXPLAIN = {
+        // flux
+        SVABHAVA_INHERENT: 'Die flux-Grammatik hat schlicht keine Produktion für <code>identifier : literal</code>. Das ist kein Laufzeit-Check — der Parser kennt diese Form gar nicht.',
+        SVABHAVA_SELF_CAUSED: 'Eine <code>root</code> ohne <code>given_from world</code> würde ihren Wert aus sich selbst beziehen. Roots dürfen Werte nur zur Laufzeit über <code>setRoot()</code> erhalten.',
+        SVABHAVA_CYCLIC: 'Der Checker durchläuft den Entstehungs-Graphen (DFS mit Farbmarkierung). Ein Knoten, der direkt oder transitiv aus sich selbst entsteht, wäre selbst-ursächlich.',
+        EMPTY_SOURCE: 'Im abhängigen Entstehen gibt es kein Erstes aus dem Nichts. <code>arises_from {}</code> ohne jede Quelle ist strukturell verboten.',
+        UNDEFINED_SOURCE: 'Jede Quelle muss geerdet sein — entweder eine deklarierte <code>root</code> oder ein anderer <code>arises_from</code>-Knoten. Ungeerdete Quellen wären eine versteckte Form von svabhāva.',
+        DUPLICATE_ROOT: 'Zwei Wurzeln mit demselben Namen wären mehrdeutig, welche Bedingung tatsächlich gemeint ist.',
+        // transform
+        BINARY_BRANCH: 'Es gibt keine Produktion für eine Entscheidung mit genau zwei Zweigen. Die klassische Dichotomie (entweder/oder) ist syntaktisch unrepräsentierbar — kein <code>if/else</code>.',
+        DOGMATIC_BRANCH: 'Ein einziger Zweig wäre Alternativlosigkeit — Dogma, keine Entscheidung. Mindestens die Spannung zwischen zwei Polen muss stehen.',
+        EMPTY_DECISION: 'Eine <code>facing</code>-Entscheidung ohne jeden Zweig entscheidet nichts.',
+        UNAFFIRMED_TRANSCEND: 'Der dritte Weg ist nicht gratis: <code>transcend</code> muss als das markiert sein, was man ewig wiederholen wollte (<code>affirm_eternal</code>). Sonst ist er nur ein behaupteter Ausweg.',
+        WRONG_BRANCHES: 'Drei Zweige reichen nicht, wenn ihre Rollen nicht exakt {overcome, remain, transcend} sind. Eine doppelte Rolle ist eine getarnte Zwei-Wege-Entscheidung im Drei-Zweig-Gewand.',
+        DUPLICATE_DECISION: 'Zwei Entscheidungen mit demselben Namen wären mehrdeutig — welche Antwort auf die Spannung gilt tatsächlich?',
+        SYNTAX: 'Genereller struktureller Fallback: die Eingabe passt in keine gültige Produktion der Grammatik.'
+    };
+
+    let currentLang = 'flux';
+
+    function switchLang(lang) {
+        currentLang = lang;
+        document.getElementById('tab-flux').classList.toggle('active', lang === 'flux');
+        document.getElementById('tab-flux').setAttribute('aria-selected', lang === 'flux');
+        document.getElementById('tab-transform').classList.toggle('active', lang === 'transform');
+        document.getElementById('tab-transform').setAttribute('aria-selected', lang === 'transform');
+        document.getElementById('thesis').innerHTML = THESIS[lang];
+        renderPresets();
+        loadPreset(0);
+    }
+
+    function renderPresets() {
+        const wrap = document.getElementById('presets');
+        wrap.innerHTML = '';
+        PRESETS[currentLang].forEach((p, i) => {
+            const b = document.createElement('button');
+            b.className = 'chip' + (p.reject ? ' reject-chip' : '');
+            b.textContent = p.label;
+            b.onclick = () => loadPreset(i);
+            wrap.appendChild(b);
+        });
+    }
+
+    function loadPreset(i) {
+        document.getElementById('source').value = PRESETS[currentLang][i].source;
+        resetVerdict();
+    }
+
+    function resetVerdict() {
+        const v = document.getElementById('verdict');
+        v.className = 'verdict';
+        v.innerHTML = '<div class="verdict-body"><p class="verdict-idle">Noch nichts geprüft. Ändere den Code, dann „Prüfen".</p></div>';
+    }
+
+    function runCheck() {
+        const source = document.getElementById('source').value;
+        const result = currentLang === 'flux' ? checkFlux(source) : checkTransform(source);
+        const v = document.getElementById('verdict');
+
+        if (result.ok) {
+            v.className = 'verdict ok';
+            v.innerHTML =
+                '<div class="verdict-head"><span class="verdict-dot"></span>' +
+                '<span class="verdict-title">Angenommen</span></div>' +
+                '<div class="verdict-body">' +
+                '<span class="code-pill">ok: true</span>' +
+                '<p class="verdict-message">Das Programm enthält keine Gegenthese. Struktur akzeptiert.</p>' +
+                '</div>';
+        } else {
+            const explain = EXPLAIN[result.code] || 'Struktureller Fallback ohne spezifischen philosophischen Code.';
+            v.className = 'verdict reject';
+            v.innerHTML =
+                '<div class="verdict-head"><span class="verdict-dot"></span>' +
+                '<span class="verdict-title">Abgelehnt</span></div>' +
+                '<div class="verdict-body">' +
+                '<span class="code-pill">' + result.code + '</span>' +
+                '<p class="verdict-message">' + escapeHtml(result.message) + '</p>' +
+                '<div class="verdict-explain">' + explain + '</div>' +
+                '</div>';
+        }
+    }
+
+    function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = String(s);
+        return d.innerHTML;
+    }
+
+    document.getElementById('source').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') runCheck();
+    });
+
+    switchLang('flux');
+</script>
+</body>
+</html>

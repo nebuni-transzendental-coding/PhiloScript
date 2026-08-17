@@ -10,7 +10,33 @@ class PhiloScriptTranspiler {
     }
     
     // Hauptmethode: AST → JavaScript
+    //
+    // Wächter (2026-08-17): parse() fängt Ablehnungen der nativen Sub-Sprachen
+    // (flux/transform) und sammelt sie in ast.metadata.parseErrors, statt sie
+    // zu werfen - synchronize() setzt danach am nächsten Statement fort. Ohne
+    // diesen Wächter transpiliert ein Programm mit einer abgelehnten
+    // svabhāva-/Dichotomie-Verletzung klaglos zu lauffähigem JS: der legale
+    // Teil steht im Output, der abgelehnte fehlt spurlos, ohne jeden Hinweis.
+    // Das widersprach dem Kommentar weiter unten in parseFluxProgram/
+    // parseTransformProgram ("der Transpiler produziert dann kein gültiges
+    // JS") - der Kommentar war seit Phase 5 falsch. Siehe
+    // REVIEW_Einbettung_von_OPUS5.md, Befund 1.
     transpile(ast) {
+        const errs = (ast.metadata && ast.metadata.parseErrors) || [];
+        if (errs.length > 0) {
+            const rejections = errs
+                .map(function (e) { return e.philoRejection; })
+                .filter(Boolean);
+            const err = new Error(
+                'Transpilation abgelehnt: ' + errs.length + ' Parse-Fehler in ast.metadata.parseErrors ' +
+                '(' + rejections.length + ' davon typisierte philoRejection). ' +
+                'Ein AST mit Fehlern wird nicht transpiliert - siehe METHOD.md, Schritt 6 (hard claim boundary).'
+            );
+            err.parseErrors = errs;
+            err.philoRejections = rejections;
+            throw err;
+        }
+
         console.log('🔄 PhiloScript Transpiler startet...');
         console.log(`📥 Input: AST mit ${ast.body.length} Statements`);
         console.log('─'.repeat(60));

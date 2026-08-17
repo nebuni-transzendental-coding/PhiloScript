@@ -91,11 +91,30 @@ class PhiloScriptParser {
         
         while (!this.checkToken('RBRACE') && !this.isAtEnd()) {
             try {
+                // Wächter (2026-08-17): FLUX/TRANSFORM sind nur auf Top-Level
+                // verdrahtet (parseStatement()). Ohne diese Prüfung landet ein
+                // verschachtelter flux-/transform-Block in parseProperty(), das
+                // ein IDENTIFIER erwartet - der Fehlschlag sieht dann aus wie ein
+                // gewöhnlicher Tippfehler ("Unexpected token: SEMICOLON"), nicht
+                // wie eine philosophische Ablehnung. Siehe
+                // REVIEW_Einbettung_von_OPUS5.md, Befund 2.
+                const current = this.getCurrentToken();
+                if (current && (current.type === 'FLUX' || current.type === 'TRANSFORM')) {
+                    const lang = current.type === 'FLUX' ? 'flux' : 'transform';
+                    const err = new Error(
+                        `${lang}-Ablehnung [NESTED_SUBLANG] bei Zeile ${current.line}: ` +
+                        `${lang}-Blöcke sind nur als Top-Level-Statement erlaubt, nicht verschachtelt in ${entityName}.`
+                    );
+                    err.philoRejection = { lang: lang, code: 'NESTED_SUBLANG', message: err.message };
+                    throw err;
+                }
+
                 const property = this.parseProperty();
                 properties.push(property);
                 console.log(`   🏷️  Property: ${property.key} = ${property.value.type}`);
             } catch (error) {
                 console.error(`   ❌ Property parse error: ${error.message}`);
+                this.errors.push(error);
                 this.skipToNextProperty();
             }
         }
@@ -300,7 +319,9 @@ class PhiloScriptParser {
         if (!result.ok) {
             // Harte Ablehnung: der typisierte Code ist der Beweis, keine Warnung.
             // Er wird als Parse-Fehler nach oben gereicht (parse() sammelt ihn in
-            // metadata.parseErrors, der Transpiler produziert dann kein gültiges JS).
+            // metadata.parseErrors); transpile() wirft bei nichtleeren parseErrors
+            // (Wächter seit 2026-08-17, siehe transpiler.js) und produziert dann
+            // kein JS.
             const err = new Error(
                 `flux-Ablehnung [${result.code}] bei Zeile ${startTok.line}: ${result.message}`
             );

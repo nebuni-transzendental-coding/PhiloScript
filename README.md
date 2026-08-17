@@ -70,6 +70,14 @@ the host toy language and is deliberately not the project's point (see [METHOD.m
 
 ## Quick Start
 
+### See the Claim, Not Just the Test Output
+
+**[poc/playground.html](./poc/playground.html)** — open it in any browser. Write `flux` or
+`transform` code yourself (or pick a preset), hit "Prüfen", and watch the real checker from
+`nagarjuna/` or `nietzsche/` accept or reject it live, with its typed code and message. This is
+the fastest way to *feel* what "illegal states unrepresentable" means before reading a line of
+the method — no server, no build, the actual project code running in your browser.
+
 ### Minimal Working Example
 
 **PhiloScript:**
@@ -78,9 +86,10 @@ ubuntu_entity TestSystem { value: 42; }
 ```
 
 **Try It Yourself:**
-1. Open `tests/lexer.test.html` in browser to see tests running
-2. Open `poc/interactive_demo.html` for interactive demo
-3. Check [TEST_REPORT.md](./TEST_REPORT.md) for detailed results
+1. Open [poc/playground.html](./poc/playground.html) to try flux/transform yourself and see live accept/reject
+2. Open `tests/lexer.test.html` in browser to see tests running
+3. Open `poc/interactive_demo.html` for the host-language (Level 1) demo
+4. Check [TEST_REPORT.md](./TEST_REPORT.md) for detailed results
 
 ---
 
@@ -88,6 +97,7 @@ ubuntu_entity TestSystem { value: 42; }
 
 | Document | Purpose |
 |----------|---------|
+| **[poc/playground.html](./poc/playground.html)** | **Try it live.** Write flux/transform code, see the real checker accept or reject it in your browser |
 | **[METHOD.md](./METHOD.md)** | **Start here.** The pattern: how a philosophical thesis is made *enforceable*, with the two proofs |
 | **[ROADMAP.md](./ROADMAP.md)** | Phases 0–6, acceptance criteria, what is deliberately *not* done |
 | **[ARCHITECTURE.md](./ARCHITECTURE.md)** | Pipeline, native `flux`/`transform` dispatch, module responsibilities |
