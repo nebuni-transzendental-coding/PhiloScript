@@ -288,7 +288,7 @@
         </div>
     </div>
 
-    <!-- PhiloScript Lexer + gemeinsame Host-Testfälle -->
+    <!-- PhiloScript lexer + shared host test cases -->
     <script src="../src/lexer.js"></script>
     <script src="cases/host_cases.js"></script>
 
@@ -301,7 +301,7 @@
             consoleLogs.push(args.join(' '));
         };
 
-        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        // Test cases from the shared data file (browser + Node).
         const testCases = makeHostCases({ PhiloScriptLexer }).lexer;
 
         function runAllTests() {

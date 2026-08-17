@@ -1,8 +1,8 @@
 // violation_inherent.flux
-// Verletzung: 'x' wird ein inhärenter Wert zugewiesen ('x: 42').
-// Die flux-Grammatik besitzt gar keine Produktion für 'identifier (':'|'=) literal'.
-// Wer inhärente Existenz ausdrücken will, kann es in flux schlicht nicht formulieren.
-// => Code: SVABHAVA_INHERENT
+// Violation: 'x' is given an inherent value ('x: 42').
+// The flux grammar has no production at all for "identifier (':'|'=') literal".
+// Anyone wanting to express inherent existence simply cannot formulate it in flux.
+// => code: SVABHAVA_INHERENT
 
 flux bad {
     x: 42;

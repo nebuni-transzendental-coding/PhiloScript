@@ -1,9 +1,9 @@
 // valid_network.flux
-// Ein gültiges flux-Programm: nichts besitzt inhärente Existenz (svabhava).
-// Sonnenlicht und Wasser sind Roots - sie erhalten ihre Werte erst zur Laufzeit
-// via setRoot() aus der Welt ('given_from world'). Blütenblätter entstehen aus
-// beiden (pratītyasamutpāda - abhängiges Entstehen) und spiegeln sie ('via mirror').
-// => Der SvabhavaChecker akzeptiert dies: { ok: true }.
+// A valid flux program: nothing possesses inherent existence (svabhava).
+// Sunlight and water are roots - they receive their values only at runtime
+// via setRoot() from the world ('given_from world'). The petals arise from
+// both (pratītyasamutpāda - dependent arising) and mirror them ('via mirror').
+// => The SvabhavaChecker accepts this: { ok: true }.
 
 flux flower {
     root sunlight given_from world;

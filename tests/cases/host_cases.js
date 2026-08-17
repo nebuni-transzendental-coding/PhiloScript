@@ -1,19 +1,19 @@
-// HOST_CASES - eine Quelle der Wahrheit für die vier Host-Suiten (Lexer, Parser,
-// Transpiler, Integration). Wird sowohl von den Browser-Harnesses in tests/
-// als auch vom Regression-Guardrail (nagarjuna/tests/regression.test.html) und
-// von einem Node-Runner konsumiert (<script>-Global im Browser, module.exports in Node).
+// HOST_CASES - the one source of truth for the four host suites (lexer, parser,
+// transpiler, integration). Consumed by the browser harnesses in tests/, by the
+// regression guardrail (nagarjuna/tests/regression.test.html) and by the
+// by a Node runner (<script> global in the browser, module.exports in Node).
 //
-// Die Prüf-Logik ist WÖRTLICH aus den bisherigen HTML-Harnesses portiert -
-// verschoben, nicht neu erfunden. Nichts hinzugefügt, nichts weggelassen:
+// The checking logic is ported VERBATIM from the previous HTML harnesses -
+// moved, not reinvented. Nothing added, nothing left out:
 //   Lexer 8 · Parser 5 · Transpiler 4 · Integration 3.
 //
 // Fall-Vertrag: { name, description, run() } wobei run() { passed, detail } liefert.
-// detail = der Ergebnis-/Fehlertext, den die HTML-Seite heute anzeigt
+// detail = the result/error text the HTML page shows today
 // (Token-Listen, generierter JS-Code etc. als String).
 //
-// env = { PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler } - die
-// tatsächlichen globalen Klassennamen aus src/lexer.js, src/parser.js,
-// src/transpiler.js (alle exportieren die Klasse direkt via module.exports).
+// env = { PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler } - the
+// actual global class names from src/lexer.js, src/parser.js,
+// src/transpiler.js (each exports its class directly via module.exports).
 function makeHostCases(env) {
     const PhiloScriptLexer = env.PhiloScriptLexer;
     const PhiloScriptParser = env.PhiloScriptParser;
@@ -24,8 +24,8 @@ function makeHostCases(env) {
         return new PhiloScriptLexer().tokenize(code);
     }
 
-    // ===== LEXER (8) — Prüfung wörtlich aus tests/lexer.test.html runTest() =====
-    // Vergleicht die Token-Typ-Sequenz gegen expectedTokens (JSON.stringify-Gleichheit).
+    // ===== LEXER (8) - check taken verbatim from tests/lexer.test.html runTest() =====
+    // Compares the token type sequence against expectedTokens (JSON.stringify equality).
     const lexerRaw = [
         {
             name: "Simple ubuntu_entity",
@@ -106,7 +106,7 @@ ubuntu_entity /* inline */ system {
                     const actualTypes = tokens.map(function (t) { return t.type; });
                     const passed = JSON.stringify(actualTypes) === JSON.stringify(tc.expectedTokens);
 
-                    // Zusatzinfos, die die HTML-Seite anzeigt: Token-Zahl + philosophische Konstrukte.
+                    // Extra information the HTML page shows: token count + philosophical constructs.
                     const tokenCount = tokens.length;
                     const philosophicalCount = tokens.filter(function (t) {
                         return ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND', 'COSMIC_SYNC'].indexOf(t.type) !== -1;
@@ -127,8 +127,8 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    // ===== PARSER (5) — Prüfung wörtlich aus tests/parser.test.html runTest() =====
-    // Prüft node.type, ggf. properties.length bzw. Object.keys(branches).length.
+    // ===== PARSER (5) - check taken verbatim from tests/parser.test.html runTest() =====
+    // Checks node.type, and where applicable properties.length or Object.keys(branches).length.
     const parserRaw = [
         {
             name: "Simple Ubuntu Entity",
@@ -210,7 +210,7 @@ ubuntu_entity /* inline */ system {
                         }
                     }
 
-                    // detail spiegelt die AST-Zusammenfassung der HTML-Seite wider.
+                    // detail mirrors the AST summary shown by the HTML page.
                     let detail = 'AST Generated: Type=' + firstNode.type;
                     if (firstNode.name) {
                         detail += ' Name=' + firstNode.name;
@@ -230,8 +230,8 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    // ===== TRANSPILER (4) — Prüfung wörtlich aus tests/transpiler.test.html runTest() =====
-    // output.includes(str) für alle shouldContain; bei shouldExecute zusätzlich new Function(output).
+    // ===== TRANSPILER (4) - check taken verbatim from tests/transpiler.test.html runTest() =====
+    // output.includes(str) for every shouldContain; with shouldExecute, also new Function(output).
     const transpilerRaw = [
         {
             name: "Simple Ubuntu Entity",
@@ -274,10 +274,10 @@ ubuntu_entity /* inline */ system {
                     const ast = new PhiloScriptParser(tokens).parse();
                     const output = new PhiloScriptTranspiler().transpile(ast);
 
-                    // Alle Pflicht-Strings enthalten?
+                    // Are all required strings present?
                     let containsAll = tc.shouldContain.every(function (str) { return output.includes(str); });
 
-                    // Ausführbarkeit prüfen (nur Kompilation via new Function, kein Aufruf) - wie im Original.
+                    // Check executability (compilation via new Function only, no call) - as in the original.
                     let executionError = null;
                     if (tc.shouldExecute) {
                         try {
@@ -295,7 +295,7 @@ ubuntu_entity /* inline */ system {
                         detail = 'Generated JavaScript (' + output.split('\n').length + ' lines) | Tokens: ' +
                             tokens.length + ' | AST Nodes: ' + ast.body.length;
                     } else {
-                        detail = 'output enthielt nicht alle: ' + tc.shouldContain.join(', ');
+                        detail = 'output did not contain all of: ' + tc.shouldContain.join(', ');
                     }
                     return { passed: containsAll, detail: detail };
                 } catch (error) {
@@ -305,10 +305,10 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    // ===== INTEGRATION (3) — Full-Pipeline wörtlich aus tests/integration.test.html =====
-    // tokenize → parse → transpile → new Function(jsCode)() (echte Ausführung).
-    // Kein DOM-Zugriff in run(): die updateStage()-Aufrufe der HTML-Seite sind reines
-    // UI und wurden weggelassen; die eigentliche Pipeline-Logik bleibt identisch.
+    // ===== INTEGRATION (3) - full pipeline, taken verbatim from tests/integration.test.html =====
+    // tokenize -> parse -> transpile -> new Function(jsCode)() (real execution).
+    // No DOM access in run(): the HTML page's updateStage() calls are pure UI and
+    // were left out; the pipeline logic itself is identical.
     const integrationRaw = [
         {
             name: "Minimal Working Example (MWE)",
@@ -365,7 +365,7 @@ ubuntu_entity /* inline */ system {
                         success: jsCode.length > 0
                     };
 
-                    // Stage 4: Execute — echte Ausführung des generierten JS (wie im Original).
+                    // Stage 4: execute - real execution of the generated JS (as in the original).
                     let executeOk = false;
                     let executeError = null;
                     try {
@@ -377,7 +377,7 @@ ubuntu_entity /* inline */ system {
                         executeError = e.message;
                     }
 
-                    // result.success war im Original genau dann true, wenn Execute erfolgreich war.
+                    // result.success was true in the original exactly when execution succeeded.
                     const passed = executeOk;
                     let detail = 'Lexer Tokens: ' + stages.lexer.tokenCount +
                         ' | Parser Nodes: ' + stages.parser.nodeCount +
@@ -395,15 +395,15 @@ ubuntu_entity /* inline */ system {
     });
 
     // ===== NATIVE (3) — flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5) =====
-    // Prüft, dass die zwei erzwungenen Sub-Sprachen nativ durch DIESELBE Pipeline laufen
-    // (nicht mehr nur "adjacent"): ein gemischtes Programm wird akzeptiert und transpiliert,
-    // und eine illegale Sub-Struktur (Dichotomie / Zyklus) lehnt die HOST-Pipeline hart ab —
-    // der typisierte Level-3-Code überlebt als parseError.philoRejection.code.
+    // Checks that the two enforced sub-languages run natively through the SAME pipeline
+    // (no longer merely "adjacent"): a mixed program is accepted and transpiled, and an
+    // illegal sub-structure (dichotomy / cycle) is hard-rejected by the HOST pipeline -
+    // the typed Level 3 code survives as parseError.philoRejection.code.
     //
-    // Voraussetzung: der Host-Parser löst FluxParser/SvabhavaChecker/TransformParser/
+    // Precondition: the host parser resolves FluxParser/SvabhavaChecker/TransformParser/
     // DichotomyChecker selbst auf (globalThis im Browser, require in Node — resolveDep).
-    // Im Browser müssen die Sub-Skripte daher via <script> geladen sein (siehe
-    // tests/native.test.html); der Node-Runner findet sie über require.
+    // In the browser the sub-scripts must therefore be loaded via <script> (see
+    // tests/native.test.html); the Node runner finds them via require.
     const nativeRaw = [
         {
             name: "Mixed native program (ubuntu + flux + transform)",
@@ -422,7 +422,7 @@ transform crisis {
             expectAccept: true,
             expectBodyTypes: ['UbuntuEntity', 'FluxProgram', 'TransformProgram'],
             shouldContain: ['flux_river', 'transform_crisis'],
-            description: "Ein .philo-Programm mit allen drei Konstrukten durchläuft die Pipeline (Phase-5-Abnahme)"
+            description: "A .philo program with all three constructs passes through the pipeline (Phase 5 acceptance)"
         },
         {
             name: "Native transform rejects the dichotomy (BINARY_BRANCH)",
@@ -434,7 +434,7 @@ transform crisis {
 }`,
             expectAccept: false,
             expectedCode: 'BINARY_BRANCH',
-            description: "Ein binärer Zweig im nativen transform-Block stoppt die Host-Pipeline mit typisiertem Code"
+            description: "A binary branch in the native transform block stops the host pipeline with a typed code"
         },
         {
             name: "Native flux rejects the cycle (SVABHAVA_CYCLIC)",
@@ -444,7 +444,7 @@ transform crisis {
 }`,
             expectAccept: false,
             expectedCode: 'SVABHAVA_CYCLIC',
-            description: "Ein Zyklus im nativen flux-Block wird vom SvabhavaChecker über die Host-Pipeline abgelehnt"
+            description: "A cycle in the native flux block is rejected by the SvabhavaChecker via the host pipeline"
         }
     ];
 
@@ -461,32 +461,32 @@ transform crisis {
 
                     if (tc.expectAccept) {
                         if (errs.length !== 0) {
-                            return { passed: false, detail: 'Erwartet 0 Parse-Fehler, erhalten ' + errs.length + ': ' + errs.map(function (e) { return e.message; }).join(' | ') };
+                            return { passed: false, detail: 'Expected 0 parse errors, got ' + errs.length + ': ' + errs.map(function (e) { return e.message; }).join(' | ') };
                         }
                         const bodyTypes = ast.body.map(function (n) { return n.type; });
                         if (JSON.stringify(bodyTypes) !== JSON.stringify(tc.expectBodyTypes)) {
-                            return { passed: false, detail: 'Body-Typen: erwartet ' + JSON.stringify(tc.expectBodyTypes) + ', erhalten ' + JSON.stringify(bodyTypes) };
+                            return { passed: false, detail: 'Body types: expected ' + JSON.stringify(tc.expectBodyTypes) + ', got ' + JSON.stringify(bodyTypes) };
                         }
                         const output = new PhiloScriptTranspiler().transpile(ast);
                         const containsAll = (tc.shouldContain || []).every(function (s) { return output.includes(s); });
                         if (!containsAll) {
-                            return { passed: false, detail: 'Transpilat enthielt nicht alle: ' + tc.shouldContain.join(', ') };
+                            return { passed: false, detail: 'Transpiled output did not contain all of: ' + tc.shouldContain.join(', ') };
                         }
                         let execError = null;
                         try { new Function(output); } catch (e) { execError = e.message; }
                         if (execError) {
-                            return { passed: false, detail: 'Transpilat nicht ausführbar: ' + execError };
+                            return { passed: false, detail: 'Transpiled output not executable: ' + execError };
                         }
-                        return { passed: true, detail: 'Body: ' + bodyTypes.join(' + ') + ' | Transpilat gültig (' + output.split('\n').length + ' Zeilen)' };
+                        return { passed: true, detail: 'Body: ' + bodyTypes.join(' + ') + ' | transpiled output valid (' + output.split('\n').length + ' lines)' };
                     } else {
-                        // Erwartete harte Ablehnung: genau ein typisierter philoRejection-Code.
+                        // Expected hard rejection: exactly one typed philoRejection code.
                         const rej = errs.find(function (e) { return e && e.philoRejection; });
                         const code = rej && rej.philoRejection.code;
                         const passed = errs.length >= 1 && code === tc.expectedCode &&
                             !ast.body.some(function (n) { return n.type === 'FluxProgram' || n.type === 'TransformProgram'; });
                         const detail = passed
-                            ? 'Hart abgelehnt mit [' + code + '] — kein Sub-Programm-Knoten erzeugt'
-                            : 'Erwartet Ablehnung [' + tc.expectedCode + '], erhalten code=' + code + ', errs=' + errs.length;
+                            ? 'Hard-rejected with [' + code + '] - no sub-program node produced'
+                            : 'Expected rejection [' + tc.expectedCode + '], got code=' + code + ', errs=' + errs.length;
                         return { passed: passed, detail: detail };
                     }
                 } catch (error) {
@@ -499,7 +499,7 @@ transform crisis {
     return { lexer: lexer, parser: parser, transpiler: transpiler, integration: integration, native: native };
 }
 
-// Export für Browser (globale Funktion) und Node.js
+// Export for the browser (global function) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { makeHostCases: makeHostCases };
 }

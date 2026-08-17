@@ -1,28 +1,28 @@
-// FluxParser - Recursive-Descent-Parser für die flux-Sub-Sprache (Nagarjuna / Level-3)
-// Baut auf den Tokens des gemeinsamen PhiloScript-Lexers auf. Erzeugt einen AST
-// oder lehnt syntaktisch ab. Die Ablehnung ist philosophisch, nicht willkürlich:
-// wer inherent existence (svabhava) ausdrücken will, kann es in flux gar nicht erst
-// formulieren - die Grammatik selbst ist die Bedingung.
+// FluxParser - recursive-descent parser for the flux sub-language (Nagarjuna / Level 3)
+// Built on the tokens of the shared PhiloScript lexer. Produces an AST or rejects on
+// syntax. The rejection is philosophical, not arbitrary: anyone wanting to express
+// inherent existence (svabhava) cannot even formulate it in flux - the grammar itself
+// is the constraint.
 //
-// Vertrag (shared mit svabhava_checker.js):
-//   Erfolg:    { ok: true,  ast: FluxProgram }
-//   Ablehnung: { ok: false, code, node, message }
-//   code (syntaktisch, dieser Datei): SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
-//                                     EMPTY_SOURCE, SYNTAX (Struktur-Fallback)
-//   code (semantisch, svabhava_checker.js): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT
+// Contract (shared with svabhava_checker.js):
+//   Success:   { ok: true,  ast: FluxProgram }
+//   Rejection: { ok: false, code, node, message }
+//   code (syntactic, this file): SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
+//                                EMPTY_SOURCE, SYNTAX (structural fallback)
+//   code (semantic, svabhava_checker.js): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT
 //
 // Grammar (EBNF):
-//   flux_program = "flux" identifier "{" declaration* "}"      (* genau ein flux-Block *)
+//   flux_program = "flux" identifier "{" declaration* "}"      (* exactly one flux block *)
 //   declaration  = root_decl | arises_decl
-//   root_decl    = "root" identifier "given_from" "world" ";"  (* Wert erst zur Laufzeit *)
+//   root_decl    = "root" identifier "given_from" "world" ";"  (* value only at runtime *)
 //   arises_decl  = identifier "arises_from" "{" id_list "}" ("via" combiner)? ";"
-//   id_list      = identifier ("," identifier)*                (* >=1; leer => EMPTY_SOURCE *)
-//   combiner     = "identity" | "sum" | "mirror"               (* nur auf vollstaendig lebendigen Quellen *)
-//   (* KEINE Produktion fuer: identifier (":"|"=") literal ";"  => SVABHAVA_INHERENT *)
+//   id_list      = identifier ("," identifier)*                (* >=1; empty => EMPTY_SOURCE *)
+//   combiner     = "identity" | "sum" | "mirror"               (* only on fully living sources *)
+//   (* NO production for: identifier (":"|"=") literal ";"  => SVABHAVA_INHERENT *)
 
 class FluxParser {
     constructor(tokens) {
-        // Signifikante Tokens behalten; COMMENT/WHITESPACE/NEWLINE sind trivia.
+        // Keep significant tokens; COMMENT/WHITESPACE/NEWLINE are trivia.
         this.tokens = (tokens || []).filter(function (t) {
             return t && t.type && !['COMMENT', 'WHITESPACE', 'NEWLINE'].includes(t.type);
         });
@@ -33,39 +33,39 @@ class FluxParser {
         // flux_program = FLUX IDENTIFIER LBRACE declaration* RBRACE
         if (!this.check('FLUX')) {
             return this.reject('SYNTAX', this.peek(),
-                "Ein flux-Programm beginnt mit 'flux'.");
+                "A flux program begins with 'flux'.");
         }
         this.advance(); // FLUX
 
         const nameTok = this.peek();
         if (!this.check('IDENTIFIER')) {
             return this.reject('SYNTAX', nameTok,
-                "Nach 'flux' wird ein Programmname erwartet.");
+                "A program name is expected after 'flux'.");
         }
         const name = this.advance().value;
 
         if (!this.check('LBRACE')) {
             return this.reject('SYNTAX', this.peek(),
-                "Nach dem flux-Namen wird '{' erwartet.");
+                "'{' is expected after the flux name.");
         }
         this.advance(); // LBRACE
 
         const declarations = [];
         while (!this.check('RBRACE') && !this.atEnd()) {
             const d = this.parseDeclaration();
-            if (!d.ok) return d;          // syntaktische Verletzung nach oben reichen
+            if (!d.ok) return d;          // pass the syntactic violation upwards
             declarations.push(d.node);
         }
 
         if (!this.check('RBRACE')) {
             return this.reject('SYNTAX', this.peek(),
-                "Der flux-Block muss mit '}' geschlossen werden.");
+                "The flux block must be closed with '}'.");
         }
         this.advance(); // RBRACE
 
         if (!this.atEnd()) {
             return this.reject('SYNTAX', this.peek(),
-                "Ein flux-Programm besteht aus genau einem flux-Block.");
+                "A flux program consists of exactly one flux block.");
         }
 
         return { ok: true, ast: { type: 'FluxProgram', name: name, declarations: declarations } };
@@ -75,7 +75,7 @@ class FluxParser {
         // root_decl
         if (this.check('ROOT')) return this.parseRootDecl();
 
-        // arises_decl  ODER  inherent anti-pattern
+        // arises_decl  OR  inherent anti-pattern
         if (this.check('IDENTIFIER')) {
             const next = this.peekAt(1);
             const idTok = this.peek();
@@ -83,49 +83,49 @@ class FluxParser {
             // inherent self-existent value: identifier (':' | '=') ...
             if (next && (next.type === 'COLON' || next.type === 'ASSIGN')) {
                 return this.reject('SVABHAVA_INHERENT', idTok,
-                    "'" + idTok.value + "' wird mit einem inhärenten Wert versehen ('" +
-                    next.value + "'). In flux besitzt nichts svabhava (inhärente Existenz): " +
-                    "jeder Knoten entsteht aus erklärten Quellen ('arises_from') oder empfängt " +
-                    "seinen Wert zur Laufzeit aus der Welt ('given_from world').");
+                    "'" + idTok.value + "' is given an inherent value ('" +
+                    next.value + "'). In flux nothing possesses svabhava (inherent existence): " +
+                    "every node arises from declared sources ('arises_from') or receives its " +
+                    "value at runtime from the world ('given_from world').");
             }
 
             if (next && next.type === 'ARISES_FROM') return this.parseArisesDecl();
 
             return this.reject('SYNTAX', this.peek(),
-                "Nach '" + idTok.value + "' wird 'arises_from' erwartet.");
+                "'arises_from' is expected after '" + idTok.value + "'.");
         }
 
         return this.reject('SYNTAX', this.peek(),
-            "Deklaration erwartet: 'root <name> given_from world;' oder '<name> arises_from { ... }'.");
+            "Declaration expected: 'root <name> given_from world;' or '<name> arises_from { ... }'.");
     }
 
     parseRootDecl() {
         this.advance(); // ROOT
         const idTok = this.peek();
         if (!this.check('IDENTIFIER')) {
-            return this.reject('SYNTAX', idTok, "Nach 'root' wird ein Name erwartet.");
+            return this.reject('SYNTAX', idTok, "A name is expected after 'root'.");
         }
         const id = this.advance().value;
 
-        // Ein root ohne 'given_from world' wäre selbst-ursächlich (svabhava).
+        // A root without 'given_from world' would be self-caused (svabhava).
         if (!this.check('GIVEN_FROM')) {
             return this.reject('SVABHAVA_SELF_CAUSED', idTok,
-                "Root '" + id + "' ohne 'given_from world'. Eine Wurzel, die ihren Wert nicht " +
-                "aus der Welt empfängt, wäre selbst-ursächlich. Roots erhalten Werte erst zur " +
-                "Laufzeit über setRoot().");
+                "Root '" + id + "' without 'given_from world'. A root that does not receive its " +
+                "value from the world would be self-caused. Roots only receive values at " +
+                "runtime, via setRoot().");
         }
         this.advance(); // GIVEN_FROM
 
-        // 'given_from' von etwas anderem als 'world' ist ebenfalls nicht geerdet.
+        // 'given_from' anything other than 'world' is equally ungrounded.
         if (!this.check('WORLD')) {
             return this.reject('SVABHAVA_SELF_CAUSED', idTok,
-                "Root '" + id + "' ist 'given_from' etwas anderem als 'world'. Nur " +
-                "'given_from world' (Laufzeit-Injektion) erdet eine Wurzel ohne svabhava.");
+                "Root '" + id + "' is 'given_from' something other than 'world'. Only " +
+                "'given_from world' (runtime injection) grounds a root without svabhava.");
         }
         this.advance(); // WORLD
 
         if (!this.check('SEMICOLON')) {
-            return this.reject('SYNTAX', this.peek(), "Nach der Root-Deklaration wird ';' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "';' is expected after the root declaration.");
         }
         this.advance(); // SEMICOLON
 
@@ -133,71 +133,71 @@ class FluxParser {
     }
 
     parseArisesDecl() {
-        const idTok = this.advance(); // IDENTIFIER (der abhängige Knoten)
+        const idTok = this.advance(); // IDENTIFIER (the dependent node)
         const id = idTok.value;
 
         if (!this.check('ARISES_FROM')) {
-            return this.reject('SYNTAX', this.peek(), "Nach '" + id + "' wird 'arises_from' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "'arises_from' is expected after '" + id + "'.");
         }
         this.advance(); // ARISES_FROM
 
         if (!this.check('LBRACE')) {
-            return this.reject('SYNTAX', this.peek(), "Nach 'arises_from' wird '{' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "'{' is expected after 'arises_from'.");
         }
         this.advance(); // LBRACE
 
-        // Leere Quelle: aus nichts entsteht nichts.
+        // Empty source: nothing arises from nothing.
         if (this.check('RBRACE')) {
             return this.reject('EMPTY_SOURCE', idTok,
-                "'" + id + "' entsteht aus einer leeren Menge. Im abhängigen Entstehen gibt es " +
-                "kein Erstes aus dem Nichts; mindestens eine Quelle ist erforderlich.");
+                "'" + id + "' arises from an empty set. In dependent arising there is no first " +
+                "thing out of nothing; at least one source is required.");
         }
 
         // id_list = identifier ("," identifier)*
         const sources = [];
         if (!this.check('IDENTIFIER')) {
             return this.reject('SYNTAX', this.peek(),
-                "In '" + id + " arises_from { ... }' wird ein Quellname erwartet.");
+                "A source name is expected in '" + id + " arises_from { ... }'.");
         }
         sources.push(this.advance().value);
 
         while (this.check('COMMA')) {
             this.advance(); // COMMA
             if (!this.check('IDENTIFIER')) {
-                return this.reject('SYNTAX', this.peek(), "Nach ',' wird ein Quellname erwartet.");
+                return this.reject('SYNTAX', this.peek(), "A source name is expected after ','.");
             }
             sources.push(this.advance().value);
         }
 
         if (!this.check('RBRACE')) {
-            return this.reject('SYNTAX', this.peek(), "Nach der Quellliste wird '}' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "'}' is expected after the source list.");
         }
         this.advance(); // RBRACE
 
-        // Optionaler Kombinator (läuft erst im Interpreter auf vollständig lebendigen Quellen).
+        // Optional combiner (applied by the interpreter, on fully living sources only).
         let combiner = null;
         if (this.check('VIA')) {
             this.advance(); // VIA
             if (!this.check('IDENTIFIER')) {
-                return this.reject('SYNTAX', this.peek(), "Nach 'via' wird ein Kombinator erwartet.");
+                return this.reject('SYNTAX', this.peek(), "A combiner is expected after 'via'.");
             }
             const combTok = this.advance();
-            // Grammar: combiner = "identity" | "sum" | "mirror"  (hier durchgesetzt, nicht nur deklariert)
+            // Grammar: combiner = "identity" | "sum" | "mirror"  (enforced here, not merely declared)
             if (!['identity', 'sum', 'mirror'].includes(combTok.value)) {
                 return this.reject('SYNTAX', combTok,
-                    "Unbekannter Kombinator '" + combTok.value + "'. Erlaubt: identity | sum | mirror.");
+                    "Unknown combiner '" + combTok.value + "'. Allowed: identity | sum | mirror.");
             }
-            // identity = Durchreichung genau EINER Quelle; mehrere Quellen wären still verworfen.
+            // identity = pass through exactly ONE source; several sources would be silently dropped.
             if (combTok.value === 'identity' && sources.length !== 1) {
                 return this.reject('SYNTAX', combTok,
-                    "'via identity' verlangt genau eine Quelle; '" + id + "' hat " +
-                    sources.length + ". Für mehrere Quellen: sum | mirror.");
+                    "'via identity' requires exactly one source; '" + id + "' has " +
+                    sources.length + ". For several sources: sum | mirror.");
             }
             combiner = combTok.value;
         }
 
         if (!this.check('SEMICOLON')) {
-            return this.reject('SYNTAX', this.peek(), "Nach der Deklaration von '" + id + "' wird ';' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "';' is expected after the declaration of '" + id + "'.");
         }
         this.advance(); // SEMICOLON
 
@@ -207,7 +207,7 @@ class FluxParser {
         };
     }
 
-    // ===== Hilfsmethoden =====
+    // ===== Helpers =====
     peek() { return this.tokens[this.pos] || null; }
     peekAt(n) { return this.tokens[this.pos + n] || null; }
     check(type) { const t = this.peek(); return !!t && t.type === type; }
@@ -219,7 +219,7 @@ class FluxParser {
     }
 }
 
-// Export für Browser (globale Klasse) und Node.js
+// Export for the browser (global class) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { FluxParser: FluxParser };
 }

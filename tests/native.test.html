@@ -103,7 +103,7 @@
     <div class="container">
         <h1>🧬 PhiloScript Native Sub-Languages</h1>
         <p class="subtitle">flux &amp; transform als Top-Level-Statements im Host-Dispatch (Phase 5) —
-        gemischtes Programm akzeptiert · illegale Sub-Struktur hart abgelehnt</p>
+        mixed program accepted · illegal sub-structure hard-rejected</p>
 
         <div class="controls">
             <button onclick="runAllTests()">▶ Run All Tests</button>
@@ -121,20 +121,20 @@
     <script src="../src/lexer.js"></script>
     <script src="../src/parser.js"></script>
     <script src="../src/transpiler.js"></script>
-    <!-- Sub-Sprachen: der Host-Parser löst diese als Browser-Globals auf (resolveDep). -->
+    <!-- Sub-languages: the host parser resolves these as browser globals (resolveDep). -->
     <script src="../nagarjuna/src/flux_parser.js"></script>
     <script src="../nagarjuna/src/svabhava_checker.js"></script>
     <script src="../nietzsche/src/transform_parser.js"></script>
     <script src="../nietzsche/src/dichotomy_checker.js"></script>
-    <!-- Gemeinsame Fall-Datei (Browser + Node) -->
+    <!-- Shared case file (browser + Node) -->
     <script src="cases/host_cases.js"></script>
 
     <script>
-        // flux_parser.js/svabhava_checker.js exportieren im Browser über module.exports-Guard
-        // NICHT automatisch nach globalThis. resolveDep im Host-Parser sucht globalThis.FluxParser
-        // etc. — daher hier die geladenen Klassen/Funktionen explizit global verfügbar machen.
-        // (Die <script>-Dateien definieren die Klassen im globalen Scope; diese Zeilen sind
-        // No-ops, falls sie bereits global sind, und sichern den Zugriff über globalThis ab.)
+        // flux_parser.js / svabhava_checker.js export in the browser via a module.exports guard
+        // NOT automatically onto globalThis. resolveDep in the host parser looks for globalThis.FluxParser
+        // etc. — so the loaded classes/functions are made globally available explicitly here.
+        // (The <script> files define the classes in global scope; these lines are
+        // no-ops if they are already global, and they secure access via globalThis.)
         if (typeof FluxParser !== 'undefined') globalThis.FluxParser = FluxParser;
         if (typeof SvabhavaChecker !== 'undefined') globalThis.SvabhavaChecker = SvabhavaChecker;
         if (typeof TransformParser !== 'undefined') globalThis.TransformParser = TransformParser;
@@ -146,12 +146,12 @@
         console.log = function(...args) {
             if (!suppressConsole) originalLog.apply(console, args);
         };
-        // Ablehnungen loggen über console.error (parser.js catch) — während run() dämpfen.
+        // Rejections log via console.error (parser.js catch) - muted during run().
         console.error = function(...args) {
             if (!suppressConsole) originalError.apply(console, args);
         };
 
-        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node): Gruppe 'native'.
+        // Test cases from the shared data file (browser + Node): group 'native'.
         const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).native;
 
         function runAllTests() {

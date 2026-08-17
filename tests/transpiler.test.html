@@ -128,7 +128,7 @@
             if (!suppressConsole) originalLog.apply(console, args);
         };
 
-        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        // Test cases from the shared data file (browser + Node).
         const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).transpiler;
 
         function runAllTests() {
@@ -138,7 +138,7 @@
             let passed = 0, failed = 0;
 
             testCases.forEach((testCase, index) => {
-                // Konsole während run() stillstellen (Pipeline ist gesprächig).
+                // Mute the console during run() (the pipeline is chatty).
                 suppressConsole = true;
                 const result = testCase.run();
                 suppressConsole = false;

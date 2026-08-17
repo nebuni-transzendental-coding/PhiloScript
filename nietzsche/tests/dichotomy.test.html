@@ -70,20 +70,20 @@
 <body>
     <div class="container">
         <h1>⚡ transform · Dichotomy-Checker</h1>
-        <p class="subtitle">Der Widerspruchstest: binäres Entscheiden lässt sich IN TRANSFORM nicht ausdrücken.</p>
+        <p class="subtitle">The contradiction test: binary deciding cannot be expressed IN TRANSFORM.</p>
 
         <div class="boundary">
-            <b>Hard claim boundary (wörtlich):</b> Level 3 <b>innerhalb</b> der <code>transform</code>-Sub-Sprache.
-            Der Host (Lexer, Checker, Interpreter = JS) bleibt konstruktiv Level 1 - er ist die eingestandene
-            vertrauenswürdige Grundlage (der "äußere" Vollzieher; die Erdungs-Caveat, kein Bug). Der Widerspruchstest
-            ist auf transform-Programme begrenzt: binäres Entscheiden lässt sich <i>in transform</i> nicht ausdrücken.
+            <b>Hard claim boundary (verbatim):</b> Level 3 <b>within</b> the <code>transform</code> sub-language.
+            The host (lexer, checker, interpreter = JS) remains constructively Level 1 - it is the admitted
+            trusted base (the "outside" executor; the grounding caveat, not a bug). The contradiction test
+            is scoped to transform programs: binary deciding cannot be expressed <i>in transform</i>.
             <br><br>
-            <b>Level 3 ist erreicht</b> genau dann, wenn jeder Versuch, eine Dichotomie zu formulieren, mit dem exakten
-            Code abgelehnt wird <i>und</i> gültige Drei-Wege-Entscheidungen angenommen werden. Diese Suite ist der Beweis.
+            <b>Level 3 is reached</b> exactly when every attempt to formulate a dichotomy is rejected with the exact
+            code <i>and</i> valid three-way decisions are accepted. This suite is the proof.
         </div>
 
         <div class="controls">
-            <button onclick="runAllTests()">▶ Suite ausführen</button>
+            <button onclick="runAllTests()">▶ Run suite</button>
             <button onclick="location.reload()">↻ Neu laden</button>
         </div>
 
@@ -96,15 +96,15 @@
         </div>
     </div>
 
-    <!-- Gemeinsamer PhiloScript-Lexer + transform-Parser + Dichotomy-Checker (alles <script>-Globals) -->
+    <!-- Shared PhiloScript lexer + transform parser + dichotomy checker (all <script> globals) -->
     <script src="../../src/lexer.js"></script>
     <script src="../src/transform_parser.js"></script>
     <script src="../src/dichotomy_checker.js"></script>
     <script src="../../tests/cases/dichotomy_cases.js"></script>
 
     <script>
-        // Die Testfälle (DICHOTOMY_CASES) sind ausgelagert in tests/cases/dichotomy_cases.js -
-        // eine Quelle der Wahrheit für dieses Browser-Harness UND einen Node-Runner.
+        // The test cases (DICHOTOMY_CASES) live in tests/cases/dichotomy_cases.js -
+        // one source of truth for this browser harness AND a Node runner.
         function runTest(tc) {
             let r;
             try {
@@ -136,10 +136,10 @@
             const verdict = document.getElementById('verdict');
             if (failed === 0) {
                 verdict.className = 'verdict attained';
-                verdict.textContent = '✓ LEVEL 3 (in transform) ATTAINED — binäres Entscheiden ist unausdrückbar; gültige Drei-Wege-Entscheidungen werden angenommen.';
+                verdict.textContent = '✓ LEVEL 3 (in transform) ATTAINED — binary deciding is inexpressible; valid three-way decisions are accepted.';
             } else {
                 verdict.className = 'verdict failed';
-                verdict.textContent = '✗ Level 3 NICHT erreicht — ' + failed + ' Fall/Fälle rot. Siehe Details.';
+                verdict.textContent = '✗ Level 3 NOT reached — ' + failed + ' case(s) red. See details.';
             }
 
             // Summary
@@ -147,7 +147,7 @@
             const stats = document.getElementById('stats');
             const rate = total ? Math.round((passed / total) * 100) : 0;
             stats.innerHTML =
-                stat(passed, 'Tests bestanden', false) +
+                stat(passed, 'tests passed', false) +
                 stat(failed, 'Tests rot', failed > 0) +
                 stat(total, 'Gesamt', false) +
                 stat(rate + '%', 'Quote', failed > 0);
@@ -171,7 +171,7 @@
                 '<h3>' + icon + ' Test ' + n + ': ' + escapeHtml(tc.name) + ' <span style="opacity:.6;font-size:.8em">[' + kind + ']</span></h3>' +
                 '<div class="desc">' + escapeHtml(tc.description) + '</div>' +
                 '<textarea class="code-input" readonly>' + escapeHtml(tc.source) + '</textarea>' +
-                '<div class="row"><span>erwartet: ' + expected + '</span><span>got: ' + got + '</span></div>' +
+                '<div class="row"><span>expected: ' + expected + '</span><span>got: ' + got + '</span></div>' +
                 (res.message ? '<div class="row"><span style="color:#aaa"><b>Nachricht:</b> ' + escapeHtml(res.message) + '</span></div>' : '');
             return div;
         }

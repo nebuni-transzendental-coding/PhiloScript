@@ -1,8 +1,8 @@
 // violation_cycle.flux
-// Verletzung: zyklisches Entstehen (a entsteht aus b, b entsteht aus a).
-// Ein Knoten, der (direkt oder transitiv) aus sich selbst entsteht, wäre
-// selbst-ursächlich. Auch die Selbst-Schleife 'a arises_from { a }' ist zyklisch.
-// => Code: SVABHAVA_CYCLIC
+// Violation: cyclic arising (a arises from b, b arises from a).
+// A node that arises (directly or transitively) from itself would be
+// self-caused. The self-loop 'a arises_from { a }' is cyclic too.
+// => code: SVABHAVA_CYCLIC
 
 flux bad {
     a arises_from { b };

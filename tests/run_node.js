@@ -1,10 +1,10 @@
-// run_node.js - reiner Node.js-Testrunner für PhiloScript.
-// Lädt dieselben Fall-Dateien (tests/cases/*.js), die auch die Browser-Harnesses
-// konsumieren, und führt sie ohne DOM / ohne Framework aus. Kein Hinzufügen,
-// kein Weglassen von Fällen - nur Ausführung + Report.
+// run_node.js - a plain Node.js test runner for PhiloScript.
+// Loads the same case files (tests/cases/*.js) that the browser harnesses consume
+// and runs them without a DOM and without a framework. No cases added,
+// none left out - just execution plus a report.
 //
 // Aufruf: node tests/run_node.js  (bzw. npm test)
-// Exit-Code: 0 wenn alles grün, sonst 1.
+// Exit code: 0 if everything is green, otherwise 1.
 
 'use strict';
 
@@ -32,9 +32,9 @@ let totalPassed = 0;
 let totalFailed = 0;
 const suiteSummaries = [];
 
-// parser.js/transpiler.js loggen beim Lauf Debug-Ausgaben. Während der
-// Fall-Ausführung wird console.log gedämpft - genau wie in den Browser-
-// Harnesses (regression.test.html); der Report selbst nutzt das Original.
+// parser.js and transpiler.js emit debug output while running. During case
+// execution console.log is muted - exactly as in the browser harnesses
+// (regression.test.html); the report itself uses the original.
 const _origLog = console.log;
 function quiet(fn) {
     console.log = function () {};
@@ -70,7 +70,7 @@ function runHostSuite() {
 
     // Reihenfolge: lexer, parser, transpiler, integration, native.
     // 'native' = flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5);
-    // der Host-Parser löst die Sub-Parser/Checker via require selbst auf.
+    // the host parser resolves the sub-parsers and checkers via require itself.
     ['lexer', 'parser', 'transpiler', 'integration', 'native'].forEach(function (groupKey) {
         const cases = groups[groupKey];
         cases.forEach(function (tc) {
@@ -100,10 +100,10 @@ function runSvabhavaSuite() {
             const r = quiet(function () { return checkFlux(tc.source, PhiloScriptLexer, FluxParser); });
             if (tc.expectOk) {
                 ok = !!r.ok;
-                detail = ok ? undefined : 'Erwartet ok:true, erhalten: ' + JSON.stringify(r);
+                detail = ok ? undefined : 'Expected ok:true, got: ' + JSON.stringify(r);
             } else {
                 ok = !r.ok && r.code === tc.expectedCode;
-                detail = ok ? undefined : 'Erwartet code=' + tc.expectedCode + ', erhalten: ' + JSON.stringify(r);
+                detail = ok ? undefined : 'Expected code=' + tc.expectedCode + ', got: ' + JSON.stringify(r);
             }
         } catch (e) {
             ok = false;
@@ -152,7 +152,7 @@ function runInterpreterSuite() {
     return { passed: passed, failed: failed };
 }
 
-// ===== Suite 4: transform · dichotomy (12 Fälle) =====
+// ===== Suite 4: transform · dichotomy (12 cases) =====
 function runDichotomySuite() {
     console.log('=== Suite: transform · dichotomy ===');
     let passed = 0, failed = 0;
@@ -163,10 +163,10 @@ function runDichotomySuite() {
             const r = quiet(function () { return checkTransform(tc.source, PhiloScriptLexer, TransformParser); });
             if (tc.expectOk) {
                 ok = !!r.ok;
-                detail = ok ? undefined : 'Erwartet ok:true, erhalten: ' + JSON.stringify(r);
+                detail = ok ? undefined : 'Expected ok:true, got: ' + JSON.stringify(r);
             } else {
                 ok = !r.ok && r.code === tc.expectedCode;
-                detail = ok ? undefined : 'Erwartet code=' + tc.expectedCode + ', erhalten: ' + JSON.stringify(r);
+                detail = ok ? undefined : 'Expected code=' + tc.expectedCode + ', got: ' + JSON.stringify(r);
             }
         } catch (e) {
             ok = false;
@@ -180,13 +180,13 @@ function runDichotomySuite() {
     return { passed: passed, failed: failed };
 }
 
-// ===== Alles ausführen =====
+// ===== Run everything =====
 const host = runHostSuite();
 const svabhava = runSvabhavaSuite();
 const interpreter = runInterpreterSuite();
 const dichotomy = runDichotomySuite();
 
-console.log('=== Zusammenfassung ===');
+console.log('=== Summary ===');
 suiteSummaries.forEach(function (line) { console.log(line); });
 console.log(totalPassed + ' passed, ' + totalFailed + ' failed, ' + (totalPassed + totalFailed) + ' total');
 

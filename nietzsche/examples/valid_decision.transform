@@ -1,9 +1,9 @@
 // valid_decision.transform
-// Ein gültiges transform-Programm: eine Entscheidung, die einer Spannung begegnet,
-// mit genau drei Wegen. overcome und remain sind die beiden Pole der Dichotomie;
-// transcend ist der dritte, wertsetzende Weg - und trägt 'affirm_eternal', ist also
-// als das markiert, was man ewig wiederholen wollte (Ewige Wiederkunft).
-// => Der DichotomyChecker akzeptiert dies: { ok: true }.
+// A valid transform program: a decision that faces a tension,
+// with exactly three ways. overcome and remain are the two poles of the dichotomy;
+// transcend is the third, value-creating way - and carries 'affirm_eternal', so it is
+// marked as something one would repeat eternally (eternal recurrence).
+// => The DichotomyChecker accepts this: { ok: true }.
 
 transform courage {
     facing fear against comfort {

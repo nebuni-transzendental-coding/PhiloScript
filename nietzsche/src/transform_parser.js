@@ -1,30 +1,30 @@
-// TransformParser - Recursive-Descent-Parser für die transform-Sub-Sprache (Nietzsche / Level-3)
-// Baut auf den Tokens des gemeinsamen PhiloScript-Lexers auf. Erzeugt einen AST
-// oder lehnt syntaktisch ab. Die Ablehnung ist philosophisch, nicht willkürlich:
-// wer binäres Entscheiden (die Dichotomie) ausdrücken will, kann es in transform gar
-// nicht erst formulieren - die Grammatik selbst ist die Bedingung. Wo flux im
-// Datengraphen erzwingt, erzwingt transform im Kontrollfluss.
+// TransformParser - recursive-descent parser for the transform sub-language (Nietzsche / Level 3)
+// Built on the tokens of the shared PhiloScript lexer. Produces an AST or rejects on
+// syntax. The rejection is philosophical, not arbitrary: anyone wanting to express
+// binary deciding (the dichotomy) cannot even formulate it in transform - the grammar
+// itself is the constraint. Where flux enforces in the data graph, transform enforces
+// in control flow.
 //
-// Vertrag (shared mit dichotomy_checker.js):
-//   Erfolg:    { ok: true,  ast: TransformProgram }
-//   Ablehnung: { ok: false, code, node, message }
-//   code (syntaktisch, diese Datei): BINARY_BRANCH, DOGMATIC_BRANCH, EMPTY_DECISION,
-//                                    UNAFFIRMED_TRANSCEND, SYNTAX (Struktur-Fallback)
-//   code (semantisch, dichotomy_checker.js): WRONG_BRANCHES, DUPLICATE_DECISION
+// Contract (shared with dichotomy_checker.js):
+//   Success:   { ok: true,  ast: TransformProgram }
+//   Rejection: { ok: false, code, node, message }
+//   code (syntactic, this file): BINARY_BRANCH, DOGMATIC_BRANCH, EMPTY_DECISION,
+//                                UNAFFIRMED_TRANSCEND, SYNTAX (structural fallback)
+//   code (semantic, dichotomy_checker.js): WRONG_BRANCHES, DUPLICATE_DECISION
 //
-// Grammar (EBNF, siehe grammar.md):
+// Grammar (EBNF, see grammar.md):
 //   transform_program = "transform" identifier "{" decision* "}"
 //   decision          = "facing" identifier "against" identifier "{" three_branches "}"
-//   three_branches    = overcome_branch remain_branch transcend_branch  (* genau drei, feste Rollen *)
+//   three_branches    = overcome_branch remain_branch transcend_branch  (* exactly three, fixed roles *)
 //   overcome_branch   = "overcome"  ":" action ";"
 //   remain_branch     = "remain"    ":" action ";"
-//   transcend_branch  = "transcend" ":" action "affirm_eternal" ";"  (* der dritte Weg trägt die Bedingung *)
+//   transcend_branch  = "transcend" ":" action "affirm_eternal" ";"  (* the third way carries the condition *)
 //   action            = identifier "(" ")"
-//   (* KEINE Produktion für 2 Zweige => BINARY_BRANCH; 1 Zweig => DOGMATIC_BRANCH *)
+//   (* NO production for 2 branches => BINARY_BRANCH; 1 branch => DOGMATIC_BRANCH *)
 
 class TransformParser {
     constructor(tokens) {
-        // Signifikante Tokens behalten; COMMENT/WHITESPACE/NEWLINE sind trivia.
+        // Keep significant tokens; COMMENT/WHITESPACE/NEWLINE are trivia.
         this.tokens = (tokens || []).filter(function (t) {
             return t && t.type && !['COMMENT', 'WHITESPACE', 'NEWLINE'].includes(t.type);
         });
@@ -35,39 +35,39 @@ class TransformParser {
         // transform_program = TRANSFORM IDENTIFIER LBRACE decision* RBRACE
         if (!this.check('TRANSFORM')) {
             return this.reject('SYNTAX', this.peek(),
-                "Ein transform-Programm beginnt mit 'transform'.");
+                "A transform program begins with 'transform'.");
         }
         this.advance(); // TRANSFORM
 
         const nameTok = this.peek();
         if (!this.check('IDENTIFIER')) {
             return this.reject('SYNTAX', nameTok,
-                "Nach 'transform' wird ein Programmname erwartet.");
+                "A program name is expected after 'transform'.");
         }
         const name = this.advance().value;
 
         if (!this.check('LBRACE')) {
             return this.reject('SYNTAX', this.peek(),
-                "Nach dem transform-Namen wird '{' erwartet.");
+                "'{' is expected after the transform name.");
         }
         this.advance(); // LBRACE
 
         const decisions = [];
         while (!this.check('RBRACE') && !this.atEnd()) {
             const d = this.parseDecision();
-            if (!d.ok) return d;          // syntaktische Verletzung nach oben reichen
+            if (!d.ok) return d;          // pass the syntactic violation upwards
             decisions.push(d.node);
         }
 
         if (!this.check('RBRACE')) {
             return this.reject('SYNTAX', this.peek(),
-                "Der transform-Block muss mit '}' geschlossen werden.");
+                "The transform block must be closed with '}'.");
         }
         this.advance(); // RBRACE
 
         if (!this.atEnd()) {
             return this.reject('SYNTAX', this.peek(),
-                "Ein transform-Programm besteht aus genau einem transform-Block.");
+                "A transform program consists of exactly one transform block.");
         }
 
         return { ok: true, ast: { type: 'TransformProgram', name: name, decisions: decisions } };
@@ -77,35 +77,35 @@ class TransformParser {
         // decision = FACING IDENTIFIER AGAINST IDENTIFIER LBRACE three_branches RBRACE
         if (!this.check('FACING')) {
             return this.reject('SYNTAX', this.peek(),
-                "Eine Entscheidung beginnt mit 'facing <name> against <gegenpol>'.");
+                "A decision begins with 'facing <name> against <counterpole>'.");
         }
         const facingTok = this.advance(); // FACING
 
         if (!this.check('IDENTIFIER')) {
-            return this.reject('SYNTAX', this.peek(), "Nach 'facing' wird ein Entscheidungs-Name erwartet.");
+            return this.reject('SYNTAX', this.peek(), "A decision name is expected after 'facing'.");
         }
         const decisionId = this.advance().value;
 
-        // 'against' benennt den Gegenpol - die Spannung, der begegnet wird (Decision B).
+        // 'against' names the counterpole - the tension being faced (Decision B).
         if (!this.check('AGAINST')) {
             return this.reject('SYNTAX', this.peek(),
-                "Nach dem Entscheidungs-Namen wird 'against <gegenpol>' erwartet. Eine Entscheidung " +
-                "in transform begegnet immer einer benannten Spannung.");
+                "'against <counterpole>' is expected after the decision name. A decision in " +
+                "transform always faces a named tension.");
         }
         this.advance(); // AGAINST
 
         if (!this.check('IDENTIFIER')) {
-            return this.reject('SYNTAX', this.peek(), "Nach 'against' wird der Name des Gegenpols erwartet.");
+            return this.reject('SYNTAX', this.peek(), "The name of the counterpole is expected after 'against'.");
         }
         const against = this.advance().value;
 
         if (!this.check('LBRACE')) {
-            return this.reject('SYNTAX', this.peek(), "Nach 'facing … against …' wird '{' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "'{' is expected after 'facing … against …'.");
         }
         this.advance(); // LBRACE
 
-        // Zweige sammeln. Die Grammatik verlangt genau drei; hier zählen wir und lehnen
-        // die Dichotomie (2) bzw. das Dogma (1) bzw. die leere Entscheidung (0) ab.
+        // Collect branches. The grammar demands exactly three; here we count and reject
+        // the dichotomy (2), the dogma (1) and the empty decision (0).
         const branches = [];
         while (!this.check('RBRACE') && !this.atEnd()) {
             const b = this.parseBranch(decisionId);
@@ -115,30 +115,30 @@ class TransformParser {
 
         if (!this.check('RBRACE')) {
             return this.reject('SYNTAX', this.peek(),
-                "Der Entscheidungs-Block '" + decisionId + "' muss mit '}' geschlossen werden.");
+                "The decision block '" + decisionId + "' must be closed with '}'.");
         }
 
-        // Zahl-basierte Ablehnungen: die Dichotomie ist grammatikalisch keine vollständige Entscheidung.
+        // Count-based rejections: grammatically, the dichotomy is not a complete decision.
         if (branches.length === 0) {
             return this.reject('EMPTY_DECISION', facingTok,
-                "'" + decisionId + "' entscheidet nichts (kein Zweig). Eine Entscheidung, die nichts " +
-                "entscheidet, ist keine.");
+                "'" + decisionId + "' decides nothing (no branch). A decision that decides " +
+                "nothing is not one.");
         }
         if (branches.length === 1) {
             return this.reject('DOGMATIC_BRANCH', facingTok,
-                "'" + decisionId + "' hat nur einen Zweig ('" + branches[0].role + "'). Eine Entscheidung " +
-                "ohne Alternative wäre Dogma / Alternativlosigkeit.");
+                "'" + decisionId + "' has only one branch ('" + branches[0].role + "'). A decision " +
+                "without an alternative would be dogma / the absence of alternatives.");
         }
         if (branches.length === 2) {
             return this.reject('BINARY_BRANCH', facingTok,
-                "'" + decisionId + "' hat genau zwei Zweige ('" + branches[0].role + "', '" +
-                branches[1].role + "'). Die klassische Dichotomie ist in transform unausdrückbar: " +
-                "jede Entscheidung braucht den dritten, wertsetzenden Weg (transcend).");
+                "'" + decisionId + "' has exactly two branches ('" + branches[0].role + "', '" +
+                branches[1].role + "'). The classical dichotomy is not expressible in transform: " +
+                "every decision needs the third, value-creating way (transcend).");
         }
         if (branches.length > 3) {
             return this.reject('SYNTAX', facingTok,
-                "'" + decisionId + "' hat mehr als drei Zweige. Eine transform-Entscheidung hat genau " +
-                "die drei Rollen overcome/remain/transcend.");
+                "'" + decisionId + "' has more than three branches. A transform decision has exactly " +
+                "the three roles overcome/remain/transcend.");
         }
 
         this.advance(); // RBRACE
@@ -153,7 +153,7 @@ class TransformParser {
     }
 
     parseBranch(decisionId) {
-        // branch = (OVERCOME | REMAIN | TRANSCEND) COLON action [AFFIRM_ETERNAL bei transcend] SEMICOLON
+        // branch = (OVERCOME | REMAIN | TRANSCEND) COLON action [AFFIRM_ETERNAL for transcend] SEMICOLON
         const roleTok = this.peek();
         let role = null;
         if (this.check('OVERCOME')) role = 'overcome';
@@ -161,55 +161,55 @@ class TransformParser {
         else if (this.check('TRANSCEND')) role = 'transcend';
         else {
             return this.reject('SYNTAX', roleTok,
-                "In '" + decisionId + "' wird ein Zweig erwartet: overcome | remain | transcend.");
+                "A branch is expected in '" + decisionId + "': overcome | remain | transcend.");
         }
-        this.advance(); // Rolle
+        this.advance(); // role
 
         if (!this.check('COLON')) {
-            return this.reject('SYNTAX', this.peek(), "Nach '" + role + "' wird ':' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "':' is expected after '" + role + "'.");
         }
         this.advance(); // COLON
 
         // action = IDENTIFIER LPAREN RPAREN
         if (!this.check('IDENTIFIER')) {
             return this.reject('SYNTAX', this.peek(),
-                "Nach '" + role + ":' wird eine benannte Handlung erwartet (z. B. create_value()).");
+                "A named action is expected after '" + role + ":' (e.g. create_value()).");
         }
         const action = this.advance().value;
 
         if (!this.check('LPAREN')) {
-            return this.reject('SYNTAX', this.peek(), "Nach der Handlung '" + action + "' wird '(' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "'(' is expected after the action '" + action + "'.");
         }
         this.advance(); // LPAREN
         if (!this.check('RPAREN')) {
-            return this.reject('SYNTAX', this.peek(), "Nach '(' wird ')' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "')' is expected after '('.");
         }
         this.advance(); // RPAREN
 
-        // Der transcend-Zweig trägt verpflichtend 'affirm_eternal' (Decision C):
-        // der dritte Weg ist nur gültig, wenn er als ewig wiederholbar affirmiert ist.
+        // The transcend branch obligatorily carries 'affirm_eternal' (Decision C):
+        // the third way is valid only if affirmed as eternally repeatable.
         let affirmed = false;
         if (role === 'transcend') {
             if (!this.check('AFFIRM_ETERNAL')) {
                 return this.reject('UNAFFIRMED_TRANSCEND', roleTok,
-                    "Der transcend-Zweig von '" + decisionId + "' ist nicht 'affirm_eternal'. Der dritte " +
-                    "Weg ist nicht gratis: er muss als das markiert sein, was man ewig wiederholen wollte " +
-                    "(Ewige Wiederkunft als Akzeptanzkriterium). Ohne diese Last wäre transcend nur ein " +
-                    "behaupteter Ausweg.");
+                    "The transcend branch of '" + decisionId + "' is not 'affirm_eternal'. The third " +
+                    "way is not free: it must be marked as something one would repeat eternally " +
+                    "(eternal recurrence as the acceptance criterion). Without that burden, transcend " +
+                    "would be merely an asserted way out.");
             }
             this.advance(); // AFFIRM_ETERNAL
             affirmed = true;
         }
 
         if (!this.check('SEMICOLON')) {
-            return this.reject('SYNTAX', this.peek(), "Nach dem Zweig '" + role + "' wird ';' erwartet.");
+            return this.reject('SYNTAX', this.peek(), "';' is expected after the branch '" + role + "'.");
         }
         this.advance(); // SEMICOLON
 
         return { ok: true, node: { type: 'Branch', role: role, action: action, affirmed: affirmed, line: roleTok.line } };
     }
 
-    // ===== Hilfsmethoden =====
+    // ===== Helpers =====
     peek() { return this.tokens[this.pos] || null; }
     peekAt(n) { return this.tokens[this.pos + n] || null; }
     check(type) { const t = this.peek(); return !!t && t.type === type; }
@@ -221,7 +221,7 @@ class TransformParser {
     }
 }
 
-// Export für Browser (globale Klasse) und Node.js
+// Export for the browser (global class) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { TransformParser: TransformParser };
 }

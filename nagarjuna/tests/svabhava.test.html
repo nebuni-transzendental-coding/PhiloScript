@@ -70,20 +70,20 @@
 <body>
     <div class="container">
         <h1>🔮 flux · Svabhāva-Checker</h1>
-        <p class="subtitle">Der Widerspruchstest: inhärente Existenz (svabhāva) lässt sich IN FLUX nicht ausdrücken.</p>
+        <p class="subtitle">The contradiction test: inherent existence (svabhāva) cannot be expressed IN FLUX.</p>
 
         <div class="boundary">
-            <b>Hard claim boundary (wörtlich):</b> Level 3 <b>innerhalb</b> der <code>flux</code>-Sub-Sprache.
-            Der Host (Lexer, Checker, Interpreter = JS) bleibt konstruktiv Level 1 - er ist die eingestandene
-            vertrauenswürdige Grundlage (der "äußere" Vollzieher; die Erdungs-Caveat, kein Bug). Der Widerspruchstest
-            ist auf flux-Programme begrenzt: inhärente Existenz lässt sich <i>in flux</i> nicht ausdrücken.
+            <b>Hard claim boundary (verbatim):</b> Level 3 <b>within</b> the <code>flux</code> sub-language.
+            The host (lexer, checker, interpreter = JS) remains constructively Level 1 - it is the admitted
+            trusted base (the "outside" executor; the grounding caveat, not a bug). The contradiction test
+            is scoped to flux programs: inherent existence cannot be expressed <i>in flux</i>.
             <br><br>
-            <b>Level 3 ist erreicht</b> genau dann, wenn jeder Versuch, svabhāva zu formulieren, mit dem exakten
-            Code abgelehnt wird <i>und</i> gültige Programme angenommen werden. Diese Suite ist der Beweis.
+            <b>Level 3 is reached</b> exactly when every attempt to formulate svabhāva is rejected with the exact
+            code <i>and</i> valid programs are accepted. This suite is the proof.
         </div>
 
         <div class="controls">
-            <button onclick="runAllTests()">▶ Suite ausführen</button>
+            <button onclick="runAllTests()">▶ Run suite</button>
             <button onclick="location.reload()">↻ Neu laden</button>
         </div>
 
@@ -96,15 +96,15 @@
         </div>
     </div>
 
-    <!-- Gemeinsamer PhiloScript-Lexer + flux-Parser + Svabhava-Checker (alles <script>-Globals) -->
+    <!-- Shared PhiloScript lexer + flux parser + svabhava checker (all <script> globals) -->
     <script src="../../src/lexer.js"></script>
     <script src="../src/flux_parser.js"></script>
     <script src="../src/svabhava_checker.js"></script>
     <script src="../../tests/cases/svabhava_cases.js"></script>
 
     <script>
-        // Die Testfälle (SVABHAVA_CASES) sind ausgelagert in tests/cases/svabhava_cases.js -
-        // eine Quelle der Wahrheit für dieses Browser-Harness UND einen Node-Runner.
+        // The test cases (SVABHAVA_CASES) live in tests/cases/svabhava_cases.js -
+        // one source of truth for this browser harness AND a Node runner.
         function runTest(tc) {
             let r;
             try {
@@ -136,10 +136,10 @@
             const verdict = document.getElementById('verdict');
             if (failed === 0) {
                 verdict.className = 'verdict attained';
-                verdict.textContent = '✓ LEVEL 3 (in flux) ATTAINED — jeder Versuch, svabhāva auszudrücken, wird abgelehnt; gültige Programme werden angenommen.';
+                verdict.textContent = '✓ LEVEL 3 (in flux) ATTAINED — every attempt to express svabhāva is rejected; valid programs are accepted.';
             } else {
                 verdict.className = 'verdict failed';
-                verdict.textContent = '✗ Level 3 NICHT erreicht — ' + failed + ' Fall/Fälle rot. Siehe Details.';
+                verdict.textContent = '✗ Level 3 NOT reached — ' + failed + ' case(s) red. See details.';
             }
 
             // Summary
@@ -147,7 +147,7 @@
             const stats = document.getElementById('stats');
             const rate = total ? Math.round((passed / total) * 100) : 0;
             stats.innerHTML =
-                stat(passed, 'Tests bestanden', false) +
+                stat(passed, 'tests passed', false) +
                 stat(failed, 'Tests rot', failed > 0) +
                 stat(total, 'Gesamt', false) +
                 stat(rate + '%', 'Quote', failed > 0);
@@ -171,7 +171,7 @@
                 '<h3>' + icon + ' Test ' + n + ': ' + escapeHtml(tc.name) + ' <span style="opacity:.6;font-size:.8em">[' + kind + ']</span></h3>' +
                 '<div class="desc">' + escapeHtml(tc.description) + '</div>' +
                 '<textarea class="code-input" readonly>' + escapeHtml(tc.source) + '</textarea>' +
-                '<div class="row"><span>erwartet: ' + expected + '</span><span>got: ' + got + '</span></div>' +
+                '<div class="row"><span>expected: ' + expected + '</span><span>got: ' + got + '</span></div>' +
                 (res.message ? '<div class="row"><span style="color:#aaa"><b>Nachricht:</b> ' + escapeHtml(res.message) + '</span></div>' : '');
             return div;
         }

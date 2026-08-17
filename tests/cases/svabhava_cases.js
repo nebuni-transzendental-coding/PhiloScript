@@ -1,25 +1,25 @@
-// SVABHAVA_CASES - eine Quelle der Wahrheit für den Svabhava-Checker-Beweis.
-// Wird sowohl vom Browser-Harness (nagarjuna/tests/svabhava.test.html) als auch
-// von einem Node-Runner konsumiert (<script>-Global im Browser, module.exports in Node).
-// Diese 13 Fälle SIND der Level-3-Beweis (MUST-REJECT-Suite): jeder Versuch, svabhāva
-// (inhärente Existenz) in flux zu formulieren, muss mit dem exakten Code abgelehnt werden;
-// gültige Programme müssen angenommen werden.
+// SVABHAVA_CASES - the one source of truth for the svabhava checker proof.
+// Consumed both by the browser harness (nagarjuna/tests/svabhava.test.html) and
+// by a Node runner (<script> global in the browser, module.exports in Node).
+// These 13 cases ARE the Level 3 proof (must-reject suite): every attempt to express
+// svabhāva (inherent existence) in flux must be rejected with the exact code;
+// valid programs must be accepted.
 //
-// expectOk:true   => gültig; Checker muss { ok: true } liefern.
-// expectedCode    => Verletzung; Checker muss { ok:false, code } mit GENAU diesem Code liefern.
+// expectOk:true   => valid; the checker must return { ok: true }.
+// expectedCode    => violation; the checker must return { ok:false, code } with EXACTLY this code.
 const SVABHAVA_CASES = [
     {
-        name: "Gültig: vollständiges Netzwerk",
+        name: "Valid: complete network",
         expectOk: true,
         source: `flux flower {
     root sunlight given_from world;
     root water given_from world;
     petals arises_from { sunlight, water } via mirror;
 }`,
-        description: "Roots erhalten Werte zur Laufzeit; Blütenblätter entstehen aus beiden. => ok."
+        description: "Roots receive values at runtime; the petals arise from both. => ok."
     },
     {
-        name: "Gültig: Cessation-Netzwerk (für Phase 2)",
+        name: "Valid: cessation network (for Phase 2)",
         expectOk: true,
         source: `flux cessation {
     root breath given_from world;
@@ -27,104 +27,104 @@ const SVABHAVA_CASES = [
     calm arises_from { breath, ground } via mirror;
     focus arises_from { calm } via identity;
 }`,
-        description: "Geschachtelte Abhängigkeit mit verschiedenen Kombinatoren. => ok."
+        description: "Nested dependency with different combiners. => ok."
     },
     {
-        name: "Verletzung: inhärenter Wert (x: 42)",
+        name: "Violation: inherent value (x: 42)",
         expectedCode: "SVABHAVA_INHERENT",
         source: `flux bad {
     x: 42;
 }`,
-        description: "Die Grammatik hat keine Produktion für 'id : literal'. Inhärente Existenz ist unausdrückbar."
+        description: "The grammar has no production for 'id : literal'. Inherent existence is inexpressible."
     },
     {
-        name: "Verletzung: inhärenter Wert (x = 42)",
+        name: "Violation: inherent value (x = 42)",
         expectedCode: "SVABHAVA_INHERENT",
         source: `flux bad {
     x = 42;
 }`,
-        description: "Auch die Zuweisungs-Form '=' ist grammatikalisch ausgeschlossen."
+        description: "The assignment form '=' is grammatically excluded as well."
     },
     {
-        name: "Verletzung: selbst-ursächliche Root (root x;)",
+        name: "Violation: self-caused root (root x;)",
         expectedCode: "SVABHAVA_SELF_CAUSED",
         source: `flux bad {
     root x;
 }`,
-        description: "Root ohne 'given_from world' wäre selbst-ursächlich."
+        description: "A root without 'given_from world' would be self-caused."
     },
     {
-        name: "Verletzung: Root given_from <nicht world>",
+        name: "Violation: root given_from <not world>",
         expectedCode: "SVABHAVA_SELF_CAUSED",
         source: `flux bad {
     root x given_from self;
 }`,
-        description: "Nur 'given_from world' (Laufzeit-Injektion) erdet eine Wurzel ohne svabhāva."
+        description: "Only 'given_from world' (runtime injection) grounds a root without svabhāva."
     },
     {
-        name: "Verletzung: Zyklus (a <-> b)",
+        name: "Violation: cycle (a <-> b)",
         expectedCode: "SVABHAVA_CYCLIC",
         source: `flux bad {
     a arises_from { b };
     b arises_from { a };
 }`,
-        description: "Ein Knoten, der transitiv aus sich selbst entsteht, wäre selbst-ursächlich."
+        description: "A node that transitively arises from itself would be self-caused."
     },
     {
-        name: "Verletzung: Selbst-Schleife (a <- a)",
+        name: "Violation: self-loop (a <- a)",
         expectedCode: "SVABHAVA_CYCLIC",
         source: `flux bad {
     a arises_from { a };
 }`,
-        description: "Direkte Selbst-Abhängigkeit ist ein Zyklus der Länge 1."
+        description: "Direct self-dependence is a cycle of length 1."
     },
     {
-        name: "Verletzung: leere Quelle",
+        name: "Violation: empty source",
         expectedCode: "EMPTY_SOURCE",
         source: `flux bad {
     x arises_from {};
 }`,
-        description: "Nichts entsteht aus nichts; mindestens eine Quelle ist erforderlich."
+        description: "Nothing arises from nothing; at least one source is required."
     },
     {
-        name: "Verletzung: doppelte Root",
+        name: "Violation: duplicate root",
         expectedCode: "DUPLICATE_ROOT",
         source: `flux bad {
     root x given_from world;
     root x given_from world;
 }`,
-        description: "Jede Wurzel muss eindeutig sein."
+        description: "Every root must be unique."
     },
     {
-        name: "Verletzung: undefinierte Quelle",
+        name: "Violation: undefined source",
         expectedCode: "UNDEFINED_SOURCE",
         source: `flux bad {
     x arises_from { y };
 }`,
-        description: "'y' ist weder root noch abhängiger Knoten. Jede Quelle muss geerdet sein."
+        description: "'y' is neither a root nor a dependent node. Every source must be grounded."
     },
     {
-        name: "Verletzung: unbekannter Kombinator",
+        name: "Violation: unknown combiner",
         expectedCode: "SYNTAX",
         source: `flux bad {
     root r given_from world;
     x arises_from { r } via average;
 }`,
-        description: "combiner ist auf identity | sum | mirror beschränkt. 'via average' ist keine gültige Produktion."
+        description: "combiner is limited to identity, sum or mirror. 'via average' is not a valid production."
     },
     {
-        name: "Verletzung: identity mit mehreren Quellen",
+        name: "Violation: identity with several sources",
         expectedCode: "SYNTAX",
         source: `flux bad {
     root a given_from world;
     root b given_from world;
     x arises_from { a, b } via identity;
 }`,
-        description: "'via identity' verlangt genau eine Quelle - mehrere würden still verworfen. Für mehrere Quellen: sum | mirror."
+        description: "'via identity' requires exactly one source - several would be silently dropped. For several sources: sum or mirror."
     }
 ];
 
-// Export für Browser (globale Konstante) und Node.js
+// Export for the browser (global constant) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { SVABHAVA_CASES: SVABHAVA_CASES };
 }

@@ -1,8 +1,8 @@
 // violation_unaffirmed.transform
-// Verletzung: der transcend-Zweig ohne 'affirm_eternal'. Der dritte Weg ist nicht
-// gratis: er muss als das markiert sein, was man ewig wiederholen wollte. Ohne diese
-// Last wäre transcend nur ein behaupteter Ausweg, kein getragener.
-// => Code: UNAFFIRMED_TRANSCEND
+// Violation: the transcend branch without 'affirm_eternal'. The third way is not
+// free: it must be marked as something one would repeat eternally. Without that
+// burden, transcend would be merely an asserted way out, not a supported one.
+// => code: UNAFFIRMED_TRANSCEND
 
 transform hollow {
     facing loss against gain {

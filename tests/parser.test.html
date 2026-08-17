@@ -235,7 +235,7 @@
         </div>
     </div>
 
-    <!-- PhiloScript Lexer & Parser + gemeinsame Host-Testfälle -->
+    <!-- PhiloScript lexer & parser + shared host test cases -->
     <script src="../src/lexer.js"></script>
     <script src="../src/parser.js"></script>
     <script src="cases/host_cases.js"></script>
@@ -256,7 +256,7 @@
             }
         };
 
-        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
+        // Test cases from the shared data file (browser + Node).
         const testCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser }).parser;
 
         function runAllTests() {
@@ -268,7 +268,7 @@
             let total = testCases.length;
 
             testCases.forEach((testCase, index) => {
-                // Konsole während run() stillstellen (Lexer/Parser sind gesprächig).
+                // Mute the console during run() (lexer/parser are chatty).
                 suppressConsole = true;
                 const result = testCase.run();
                 suppressConsole = false;

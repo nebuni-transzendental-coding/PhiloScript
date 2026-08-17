@@ -1,7 +1,7 @@
 // violation_duplicate.transform
-// Verletzung: zwei Entscheidungen mit demselben Namen ('crossroads').
-// Jede benannte Entscheidung muss eindeutig sein.
-// => Code: DUPLICATE_DECISION (semantisch, vom Checker)
+// Violation: two decisions with the same name ('crossroads').
+// Every named decision must be unique.
+// => code: DUPLICATE_DECISION (semantic, from the checker)
 
 transform muddled {
     facing crossroads against drift {

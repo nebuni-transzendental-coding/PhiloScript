@@ -140,8 +140,8 @@
             if (!suppressConsole) originalLog.apply(console, args);
         };
 
-        // Testfälle aus der gemeinsamen Daten-Datei (Browser + Node).
-        // run() führt die vollständige Pipeline tokenize → parse → transpile → execute aus.
+        // Test cases from the shared data file (browser + Node).
+        // run() executes the full pipeline tokenize -> parse -> transpile -> execute.
         const tests = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler }).integration;
 
         function runAllTests() {
@@ -151,7 +151,7 @@
             let passedTests = 0;
 
             tests.forEach((test, index) => {
-                // Konsole während run() stillstellen (generiertes JS loggt beim Ausführen).
+                // Mute the console during run() (the generated JS logs while executing).
                 suppressConsole = true;
                 const result = test.run();
                 suppressConsole = false;
@@ -161,7 +161,7 @@
                 displayResult(test, result, index + 1);
             });
 
-            // Pipeline-Stufen als "complete" markieren (rein visuell — die Ausführung fand in run() statt).
+            // Mark the pipeline stages as "complete" (purely visual — execution happened in run()).
             ['stage-lexer', 'stage-parser', 'stage-transpiler', 'stage-execute'].forEach(id => updateStage(id, 'complete'));
 
             showSummary(passedTests, totalTests);

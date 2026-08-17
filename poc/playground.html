@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhiloScript Playground — der Widerspruchstest, live</title>
+<title>PhiloScript playground — the contradiction test, live</title>
 <style>
     @font-face {
         font-family: 'JetBrains Mono';
@@ -304,22 +304,22 @@
 
     <header>
         <div class="kicker">PhiloScript · Widerspruchstest</div>
-        <h1>Schreib die <span>Gegenthese</span>. Sieh zu, wie sie abgelehnt wird.</h1>
+        <h1>Write the <span>counter-thesis</span>. Watch it get rejected.</h1>
         <p class="lede">
-            Jede Suite in diesem Projekt beweist headless, dass illegale Zustände abgelehnt werden.
-            Hier kannst du selbst einen schreiben. Ändere ein Preset, entferne einen Zweig, füge
-            einen Zyklus ein — der echte Checker aus <code>nagarjuna/</code> bzw. <code>nietzsche/</code>
-            läuft direkt in diesem Browser, kein Server, keine Simulation.
+            Every suite in this project shows headlessly that illegal states are rejected.
+            Here you can write one yourself. Change a preset, remove a branch, introduce
+            a cycle — the real checker from <code>nagarjuna/</code> or <code>nietzsche/</code>
+            runs directly in this browser: no server, no simulation.
         </p>
         <div class="boundary">
-            <b>Hard claim boundary:</b> Level 3 <b>innerhalb</b> der jeweiligen Sub-Sprache. Der Host
-            (Lexer, Checker = dieses JavaScript) bleibt Level 1 — die eingestandene vertrauenswürdige
-            Grundlage. Erzwungen ist die <b>Form</b> der Gegenthese, nicht die Weisheit des Inhalts.
+            <b>Hard claim boundary:</b> Level 3 <b>within</b> the respective sub-language. The host
+            (lexer, checker = this JavaScript) remains Level 1 — the admitted trusted
+            base. What is enforced is the <b>form</b> of the counter-thesis, not the wisdom of its content.
             Mehr dazu: <code>METHOD.md</code>.
         </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Sub-Sprache wählen">
+    <nav class="tabs" role="tablist" aria-label="Choose sub-language">
         <button class="tab active" id="tab-flux" role="tab" aria-selected="true" aria-controls="panel-flux" onclick="switchLang('flux')">
             flux <span class="dim">· Nagarjuna</span>
         </button>
@@ -336,7 +336,7 @@
             <textarea id="source" spellcheck="false"></textarea>
             <div class="presets" id="presets"></div>
             <div class="run-row">
-                <button class="run" onclick="runCheck()">Prüfen →</button>
+                <button class="run" onclick="runCheck()">Check →</button>
                 <span class="run-hint" id="run-hint">Strg/Cmd+Enter im Textfeld</span>
             </div>
         </section>
@@ -345,17 +345,17 @@
             <div class="panel-label">Urteil</div>
             <div class="verdict" id="verdict">
                 <div class="verdict-body">
-                    <p class="verdict-idle">Noch nichts geprüft. Wähle ein Preset oder schreib eigenen Code, dann „Prüfen".</p>
+                    <p class="verdict-idle">Nothing checked yet. Pick a preset or write your own code, then hit "Check".</p>
                 </div>
             </div>
         </section>
     </main>
 
     <footer>
-        Läuft vollständig im Browser gegen den echten Checker-Code dieses Repos
+        Runs entirely in the browser against this repository's real checker code
         (<code>nagarjuna/src/svabhava_checker.js</code>, <code>nietzsche/src/dichotomy_checker.js</code>).
-        Kein Netzwerk, keine Ausführung serverseitig. Siehe <code>METHOD.md</code> für das Muster
-        hinter beiden Sub-Sprachen und <code>ROADMAP.md</code> für den Projektstand.
+        No network, nothing executed server-side. See <code>METHOD.md</code> for the pattern
+        behind both sub-languages.
     </footer>
 </div>
 
@@ -367,17 +367,17 @@
 
 <script>
     const THESIS = {
-        flux: 'These (Nagarjuna): nichts existiert aus sich selbst — alles entsteht aus Bedingungen. ' +
+        flux: 'Thesis (Nagarjuna): nothing exists out of itself — everything arises from conditions. ' +
               'Illegal state: <span class="illegal">svabhāva</span>, inhärente Existenz (ein Literalwert, ' +
-              'eine Wurzel ohne <code>given_from world</code>, ein Zyklus).',
-        transform: 'These (Nietzsche): jede Entscheidung braucht den dritten, wertsetzenden Weg. ' +
-              'Illegal state: die <span class="illegal">Dichotomie</span> — eine Zwei-Wege-Entscheidung, ' +
+              'a root without <code>given_from world</code>, a cycle).',
+        transform: 'Thesis (Nietzsche): every decision needs the third, value-creating way. ' +
+              'Illegal state: the <span class="illegal">dichotomy</span> — a two-way decision, ' +
               '<code>if/else</code>, ein <code>transcend</code> ohne <code>affirm_eternal</code>.'
     };
 
     const PRESETS = {
         flux: [
-            { label: 'gültig: Netzwerk', reject: false, source:
+            { label: 'valid: network', reject: false, source:
 `flux flower {
     root sunlight given_from world;
     root water given_from world;
@@ -407,7 +407,7 @@
 }` }
         ],
         transform: [
-            { label: 'gültig: Drei-Wege', reject: false, source:
+            { label: 'valid: three-way', reject: false, source:
 `transform courage {
     facing fear against comfort {
         overcome: push_through();
@@ -462,20 +462,20 @@
 
     const EXPLAIN = {
         // flux
-        SVABHAVA_INHERENT: 'Die flux-Grammatik hat schlicht keine Produktion für <code>identifier : literal</code>. Das ist kein Laufzeit-Check — der Parser kennt diese Form gar nicht.',
-        SVABHAVA_SELF_CAUSED: 'Eine <code>root</code> ohne <code>given_from world</code> würde ihren Wert aus sich selbst beziehen. Roots dürfen Werte nur zur Laufzeit über <code>setRoot()</code> erhalten.',
-        SVABHAVA_CYCLIC: 'Der Checker durchläuft den Entstehungs-Graphen (DFS mit Farbmarkierung). Ein Knoten, der direkt oder transitiv aus sich selbst entsteht, wäre selbst-ursächlich.',
-        EMPTY_SOURCE: 'Im abhängigen Entstehen gibt es kein Erstes aus dem Nichts. <code>arises_from {}</code> ohne jede Quelle ist strukturell verboten.',
-        UNDEFINED_SOURCE: 'Jede Quelle muss geerdet sein — entweder eine deklarierte <code>root</code> oder ein anderer <code>arises_from</code>-Knoten. Ungeerdete Quellen wären eine versteckte Form von svabhāva.',
-        DUPLICATE_ROOT: 'Zwei Wurzeln mit demselben Namen wären mehrdeutig, welche Bedingung tatsächlich gemeint ist.',
+        SVABHAVA_INHERENT: 'The flux grammar simply has no production for <code>identifier : literal</code>. This is not a runtime check — the parser does not know this form at all.',
+        SVABHAVA_SELF_CAUSED: 'A <code>root</code> without <code>given_from world</code> would draw its value from itself. Roots may receive values only at runtime, via <code>setRoot()</code>.',
+        SVABHAVA_CYCLIC: 'The checker walks the arising graph (DFS with colour marking). A node that arises directly or transitively from itself would be self-caused.',
+        EMPTY_SOURCE: 'In dependent arising there is no first thing out of nothing. <code>arises_from {}</code> with no source at all is structurally forbidden.',
+        UNDEFINED_SOURCE: 'Every source must be grounded — either a declared <code>root</code> or another <code>arises_from</code> node. Ungrounded sources would be a hidden form of svabhāva.',
+        DUPLICATE_ROOT: 'Two roots with the same name would leave it ambiguous which condition is actually meant.',
         // transform
-        BINARY_BRANCH: 'Es gibt keine Produktion für eine Entscheidung mit genau zwei Zweigen. Die klassische Dichotomie (entweder/oder) ist syntaktisch unrepräsentierbar — kein <code>if/else</code>.',
-        DOGMATIC_BRANCH: 'Ein einziger Zweig wäre Alternativlosigkeit — Dogma, keine Entscheidung. Mindestens die Spannung zwischen zwei Polen muss stehen.',
-        EMPTY_DECISION: 'Eine <code>facing</code>-Entscheidung ohne jeden Zweig entscheidet nichts.',
-        UNAFFIRMED_TRANSCEND: 'Der dritte Weg ist nicht gratis: <code>transcend</code> muss als das markiert sein, was man ewig wiederholen wollte (<code>affirm_eternal</code>). Sonst ist er nur ein behaupteter Ausweg.',
-        WRONG_BRANCHES: 'Drei Zweige reichen nicht, wenn ihre Rollen nicht exakt {overcome, remain, transcend} sind. Eine doppelte Rolle ist eine getarnte Zwei-Wege-Entscheidung im Drei-Zweig-Gewand.',
-        DUPLICATE_DECISION: 'Zwei Entscheidungen mit demselben Namen wären mehrdeutig — welche Antwort auf die Spannung gilt tatsächlich?',
-        SYNTAX: 'Genereller struktureller Fallback: die Eingabe passt in keine gültige Produktion der Grammatik.'
+        BINARY_BRANCH: 'There is no production for a decision with exactly two branches. The classical dichotomy (either/or) is syntactically unrepresentable — no <code>if/else</code>.',
+        DOGMATIC_BRANCH: 'A single branch would be the absence of alternatives — dogma, not a decision. At minimum the tension between two poles must stand.',
+        EMPTY_DECISION: 'A <code>facing</code> decision with no branches at all decides nothing.',
+        UNAFFIRMED_TRANSCEND: 'The third way is not free: <code>transcend</code> must be marked as something one would repeat eternally (<code>affirm_eternal</code>). Otherwise it is merely an asserted way out.',
+        WRONG_BRANCHES: 'Three branches are not enough if their roles are not exactly {overcome, remain, transcend}. A duplicated role is a disguised two-way decision in three-branch clothing.',
+        DUPLICATE_DECISION: 'Two decisions with the same name would be ambiguous — which answer to the tension actually holds?',
+        SYNTAX: 'General structural fallback: the input fits no valid production of the grammar.'
     };
 
     let currentLang = 'flux';
@@ -511,7 +511,7 @@
     function resetVerdict() {
         const v = document.getElementById('verdict');
         v.className = 'verdict';
-        v.innerHTML = '<div class="verdict-body"><p class="verdict-idle">Noch nichts geprüft. Ändere den Code, dann „Prüfen".</p></div>';
+        v.innerHTML = '<div class="verdict-body"><p class="verdict-idle">Nothing checked yet. Change the code, then hit "Check".</p></div>';
     }
 
     function runCheck() {
@@ -526,7 +526,7 @@
                 '<span class="verdict-title">Angenommen</span></div>' +
                 '<div class="verdict-body">' +
                 '<span class="code-pill">ok: true</span>' +
-                '<p class="verdict-message">Das Programm enthält keine Gegenthese. Struktur akzeptiert.</p>' +
+                '<p class="verdict-message">The program contains no counter-thesis. Structure accepted.</p>' +
                 '</div>';
         } else {
             const explain = EXPLAIN[result.code] || 'Struktureller Fallback ohne spezifischen philosophischen Code.';

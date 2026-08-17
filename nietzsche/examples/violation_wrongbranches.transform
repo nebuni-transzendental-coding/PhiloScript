@@ -1,8 +1,8 @@
 // violation_wrongbranches.transform
-// Verletzung: drei Zweige, aber nicht {overcome, remain, transcend} je einmal.
-// Hier ist 'remain' doppelt und 'transcend' fehlt - eine getarnte Dichotomie, die
-// sich als vollständige Drei-Wege-Entscheidung ausgibt.
-// => Code: WRONG_BRANCHES (semantisch, vom Checker)
+// Violation: three branches, but not {overcome, remain, transcend} once each.
+// Here 'remain' appears twice and 'transcend' is missing - a disguised dichotomy
+// passing itself off as a complete three-way decision.
+// => code: WRONG_BRANCHES (semantic, from the checker)
 
 transform disguised {
     facing anger against calm {

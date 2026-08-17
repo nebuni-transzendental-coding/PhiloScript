@@ -1,15 +1,15 @@
-// DICHOTOMY_CASES - eine Quelle der Wahrheit für den Dichotomy-Checker-Beweis.
-// Wird sowohl vom Browser-Harness (nietzsche/tests/dichotomy.test.html) als auch
-// von einem Node-Runner konsumiert (<script>-Global im Browser, module.exports in Node).
-// Diese Fälle SIND der Level-3-Beweis der transform-Sub-Sprache (MUST-REJECT-Suite):
-// jeder Versuch, binäres Entscheiden (die Dichotomie) in transform zu formulieren, muss
-// mit dem exakten Code abgelehnt werden; gültige Drei-Wege-Programme müssen angenommen werden.
+// DICHOTOMY_CASES - the one source of truth for the dichotomy checker proof.
+// Consumed both by the browser harness (nietzsche/tests/dichotomy.test.html) and
+// by a Node runner (<script> global in the browser, module.exports in Node).
+// These cases ARE the Level 3 proof of the transform sub-language (must-reject suite):
+// every attempt to express binary deciding (the dichotomy) in transform must be
+// rejected with the exact code; valid three-way programs must be accepted.
 //
-// expectOk:true   => gültig; Checker muss { ok: true } liefern.
-// expectedCode    => Verletzung; Checker muss { ok:false, code } mit GENAU diesem Code liefern.
+// expectOk:true   => valid; the checker must return { ok: true }.
+// expectedCode    => violation; the checker must return { ok:false, code } with EXACTLY this code.
 const DICHOTOMY_CASES = [
     {
-        name: "Gültig: Drei-Wege-Entscheidung mit affirmiertem transcend",
+        name: "Valid: three-way decision with affirmed transcend",
         expectOk: true,
         source: `transform courage {
     facing fear against comfort {
@@ -18,10 +18,10 @@ const DICHOTOMY_CASES = [
         transcend: create_new_relation() affirm_eternal;
     }
 }`,
-        description: "Zwei Pole (overcome/remain) plus der dritte, wertsetzende Weg (transcend), als ewig wiederholbar markiert. => ok."
+        description: "Two poles (overcome/remain) plus the third, value-creating way (transcend), marked as eternally repeatable. => ok."
     },
     {
-        name: "Gültig: mehrere Entscheidungen in einem Block",
+        name: "Valid: several decisions in one block",
         expectOk: true,
         source: `transform day {
     facing fear against comfort {
@@ -38,7 +38,7 @@ const DICHOTOMY_CASES = [
         description: "Zwei verschieden benannte Entscheidungen, je drei Wege. => ok."
     },
     {
-        name: "Verletzung: binäre Entscheidung (nur zwei Zweige)",
+        name: "Violation: binary decision (only two branches)",
         expectedCode: "BINARY_BRANCH",
         source: `transform stuck {
     facing pressure against ease {
@@ -46,29 +46,29 @@ const DICHOTOMY_CASES = [
         remain: give_up();
     }
 }`,
-        description: "Die klassische Dichotomie (overcome/remain) hat keine Produktion. Der dritte Weg fehlt."
+        description: "The classical dichotomy (overcome/remain) has no production. The third way is missing."
     },
     {
-        name: "Verletzung: dogmatische Entscheidung (nur ein Zweig)",
+        name: "Violation: dogmatic decision (only one branch)",
         expectedCode: "DOGMATIC_BRANCH",
         source: `transform dogma {
     facing doubt against certainty {
         overcome: obey();
     }
 }`,
-        description: "Eine Entscheidung ohne Alternative wäre Dogma / Alternativlosigkeit."
+        description: "A decision without an alternative would be dogma / the absence of alternatives."
     },
     {
-        name: "Verletzung: leere Entscheidung (kein Zweig)",
+        name: "Violation: empty decision (no branch)",
         expectedCode: "EMPTY_DECISION",
         source: `transform empty {
     facing x against y {
     }
 }`,
-        description: "Eine Entscheidung, die nichts entscheidet, ist keine."
+        description: "A decision that decides nothing is not one."
     },
     {
-        name: "Verletzung: transcend ohne affirm_eternal",
+        name: "Violation: transcend without affirm_eternal",
         expectedCode: "UNAFFIRMED_TRANSCEND",
         source: `transform hollow {
     facing loss against gain {
@@ -77,10 +77,10 @@ const DICHOTOMY_CASES = [
         transcend: pretend_growth();
     }
 }`,
-        description: "Der dritte Weg ohne die Bedingung, ihn ewig wiederholen zu wollen - ein bloß behaupteter Ausweg."
+        description: "The third way without the condition of wanting to repeat it eternally - a merely asserted way out."
     },
     {
-        name: "Verletzung: getarnte Dichotomie (remain doppelt, transcend fehlt)",
+        name: "Violation: disguised dichotomy (remain twice, transcend missing)",
         expectedCode: "WRONG_BRANCHES",
         source: `transform disguised {
     facing anger against calm {
@@ -89,10 +89,10 @@ const DICHOTOMY_CASES = [
         remain: suppress_again();
     }
 }`,
-        description: "Drei Zweige, aber nicht {overcome, remain, transcend} je einmal. Eine Dichotomie in Verkleidung."
+        description: "Three branches, but not {overcome, remain, transcend} once each. A dichotomy in disguise."
     },
     {
-        name: "Verletzung: vertauschte Zweig-Reihenfolge",
+        name: "Violation: swapped branch order",
         expectedCode: "WRONG_BRANCHES",
         source: `transform reordered {
     facing x against y {
@@ -101,10 +101,10 @@ const DICHOTOMY_CASES = [
         transcend: c() affirm_eternal;
     }
 }`,
-        description: "Feste Rollen-Reihenfolge overcome -> remain -> transcend (Decision F). Vertauschung ist keine gültige Drei-Wege-Entscheidung."
+        description: "Fixed role order overcome -> remain -> transcend (Decision F). Swapping is not a valid three-way decision."
     },
     {
-        name: "Verletzung: doppelte Entscheidung (gleicher Name)",
+        name: "Violation: duplicate decision (same name)",
         expectedCode: "DUPLICATE_DECISION",
         source: `transform muddled {
     facing crossroads against drift {
@@ -118,20 +118,20 @@ const DICHOTOMY_CASES = [
         transcend: another_path() affirm_eternal;
     }
 }`,
-        description: "Jede benannte Entscheidung muss eindeutig sein."
+        description: "Every named decision must be unique."
     },
     {
-        name: "Verletzung: if/else ist nicht formulierbar",
+        name: "Violation: if/else cannot be formulated",
         expectedCode: "SYNTAX",
         source: `transform binary_logic {
     facing x against y {
         if: a();
     }
 }`,
-        description: "Es gibt keine Produktion für if/else/when. Binäre Kontrolllogik ist in transform strukturell unausdrückbar."
+        description: "There is no production for if/else/when. Binary control logic is structurally inexpressible in transform."
     },
     {
-        name: "Verletzung: mehr als drei Zweige",
+        name: "Violation: more than three branches",
         expectedCode: "SYNTAX",
         source: `transform four {
     facing x against y {
@@ -141,10 +141,10 @@ const DICHOTOMY_CASES = [
         overcome: d();
     }
 }`,
-        description: "Eine transform-Entscheidung hat genau die drei Rollen overcome/remain/transcend."
+        description: "A transform decision has exactly the three roles overcome/remain/transcend."
     },
     {
-        name: "Verletzung: fehlendes 'against' (keine benannte Spannung)",
+        name: "Violation: missing 'against' (no named tension)",
         expectedCode: "SYNTAX",
         source: `transform noagainst {
     facing x {
@@ -153,11 +153,11 @@ const DICHOTOMY_CASES = [
         transcend: c() affirm_eternal;
     }
 }`,
-        description: "Eine Entscheidung begegnet immer einer benannten Spannung ('facing x against y')."
+        description: "A decision always faces a named tension ('facing x against y')."
     }
 ];
 
-// Export für Browser (globale Konstante) und Node.js
+// Export for the browser (global constant) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { DICHOTOMY_CASES: DICHOTOMY_CASES };
 }

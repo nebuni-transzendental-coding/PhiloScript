@@ -45,28 +45,28 @@
     <div class="container">
         <h1>🛡️ PhiloScript Regression-Guardrail</h1>
         <p class="subtitle">
-            Schutz nach der additiven Lexer-Erweiterung (flux-Keywords).
-            Bestätigt, dass die bestehenden 4 Suites weiterhin grün sind:
-            Lexer (8) · Parser (5) · Transpiler (4) · Integration (1) — keine Keyword-Kollision.
+            Guardrail after the additive lexer extension (flux keywords).
+            Confirms that the existing 4 suites are still green:
+            Lexer (8) · parser (5) · transpiler (4) · integration (1) — no keyword collision.
         </p>
 
         <div class="controls">
-            <button onclick="runAll()">▶ Alle ausführen</button>
+            <button onclick="runAll()">▶ Run all</button>
             <button onclick="location.reload()">↻ Neu laden</button>
         </div>
 
         <div class="verdict" id="verdict"></div>
 
         <div class="section">
-            <h2>Lexer <span class="count">(8 Tests · Token-Sequenzen — die kritische Guardrail für die Keyword-Erweiterung)</span></h2>
+            <h2>Lexer <span class="count">(8 tests · token sequences — the critical guardrail for the keyword extension)</span></h2>
             <div class="grid" id="lexerGrid"></div>
         </div>
         <div class="section">
-            <h2>Parser <span class="count">(5 Tests · AST-Knoten)</span></h2>
+            <h2>Parser <span class="count">(5 tests · AST nodes)</span></h2>
             <div class="grid" id="parserGrid"></div>
         </div>
         <div class="section">
-            <h2>Transpiler <span class="count">(4 Tests · JS-Output + ausführbar)</span></h2>
+            <h2>Transpiler <span class="count">(4 tests · JS output + executable)</span></h2>
             <div class="grid" id="transpilerGrid"></div>
         </div>
         <div class="section">
@@ -86,30 +86,30 @@
     <script src="../../tests/cases/host_cases.js"></script>
 
     <script>
-        // Lexer(8) · Parser(5) · Transpiler(4) kommen jetzt aus der gemeinsamen
-        // Daten-Datei tests/cases/host_cases.js — dieselben Fälle wie die Host-Harnesses.
+        // Lexer(8) · parser(5) · transpiler(4) now come from the shared
+        // data file tests/cases/host_cases.js — the same cases as the host harnesses.
         const hostCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler });
         const lexerCases = hostCases.lexer;       // 8
         const parserCases = hostCases.parser;     // 5
         const transpilerCases = hostCases.transpiler; // 4
 
         // ===== INTEGRATION (1 Pipeline-Smoke) =====
-        // Eigener Smoke-Test dieses Guardrails: prüft NUR Substring + output-Länge (keine
-        // Ausführung) und unterscheidet sich damit semantisch von den 3 host-integration-
-        // Fällen. Daher bleibt er hier lokal — sonst würde sich die geprüfte Bedingung ändern.
+        // This guardrail's own smoke test: checks ONLY substring + output length (no
+        // execution) and therefore differs semantically from the 3 host integration
+        // cases. It therefore stays local here — otherwise the checked condition would change.
         const integrationCases = [
             { name: "End-to-End Pipeline", code: `ubuntu_entity mind {\n    wisdom: 0.7;\n    knowledge: emerges_from(experience);\n}`,
               shouldContain: ['mind','emergesFrom'] }
         ];
 
-        // Console während der Läufe stillstellen (Lexer/Parser/Transpiler sind sehr gesprächig).
+        // Mute the console during the runs (lexer/parser/transpiler are very chatty).
         const _origLog = console.log;
         function silence() { console.log = function () {}; }
         function restore() { console.log = _origLog; }
 
         function tokenize(code) { return new PhiloScriptLexer().tokenize(code); }
 
-        // Lexer/Parser/Transpiler: run() des Host-Falls aufrufen und { passed, detail } spiegeln.
+        // Lexer/parser/transpiler: call the host case's run() and mirror { passed, detail }.
         function runHostCase(c) {
             const r = c.run();
             return { passed: r.passed, detail: r.passed ? '' : escapeHtml(r.detail) };
@@ -119,7 +119,7 @@
             const ast = new PhiloScriptParser(tokenize(c.code)).parse();
             const out = new PhiloScriptTranspiler().transpile(ast);
             const passed = (!!out && out.length > 0 && c.shouldContain.every(s => out.includes(s)));
-            return { passed, detail: passed ? ('output-Länge: ' + out.length + ' Zeichen') : 'Pipeline fehlgeschlagen' };
+            return { passed, detail: passed ? ('output length: ' + out.length + ' chars') : 'pipeline failed' };
         }
 
         function card(c, r, n, kind) {
@@ -153,12 +153,12 @@
             restore();
 
             const v = document.getElementById('verdict');
-            if (totals.failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Regression bestanden — ' + totals.passed + '/' + totals.total + ' Tests grün. Die flux-Keyword-Erweiterung hat nichts gebrochen.'; }
-            else { v.className = 'verdict red'; v.textContent = '✗ Regression FEHLGESCHLAGEN — ' + totals.failed + ' rot von ' + totals.total + '. Die Lexer-Erweiterung muss zurückgenommen oder korrigiert werden.'; }
+            if (totals.failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Regression passed — ' + totals.passed + '/' + totals.total + ' tests green. The flux keyword extension broke nothing.'; }
+            else { v.className = 'verdict red'; v.textContent = '✗ Regression FAILED — ' + totals.failed + ' red of ' + totals.total + '. The lexer extension must be reverted or corrected.'; }
 
             const rate = totals.total ? Math.round((totals.passed / totals.total) * 100) : 0;
             document.getElementById('stats').innerHTML =
-                stat(totals.passed, 'bestanden', false) + stat(totals.failed, 'rot', totals.failed > 0) +
+                stat(totals.passed, 'passed', false) + stat(totals.failed, 'red', totals.failed > 0) +
                 stat(totals.total, 'gesamt', false) + stat(rate + '%', 'Quote', totals.failed > 0);
             document.getElementById('summary').style.display = 'block';
         }

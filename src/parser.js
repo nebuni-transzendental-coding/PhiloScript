@@ -1,5 +1,5 @@
 // PhiloScript Parser - Transformiert Tokens zu Abstract Syntax Tree
-// Fokus: ubuntu_entity Konstrukte als erster Schritt
+// Focus: ubuntu_entity constructs as the first step
 
 class PhiloScriptParser {
     constructor(tokens) {
@@ -8,9 +8,9 @@ class PhiloScriptParser {
         this.errors = [];
     }
     
-    // Hauptparser-Methode
+    // Main parser method
     parse() {
-        console.log('🌳 PhiloScript Parser startet AST-Generierung...');
+        console.log('🌳 PhiloScript parser starting AST generation...');
         console.log(`📥 Input: ${this.tokens.length} Tokens`);
         console.log('─'.repeat(60));
         
@@ -24,7 +24,7 @@ class PhiloScriptParser {
             }
         };
         
-        // Parse alle Top-Level Statements
+        // Parse all top-level statements
         while (!this.isAtEnd()) {
             try {
                 const statement = this.parseStatement();
@@ -42,7 +42,7 @@ class PhiloScriptParser {
         ast.metadata.parseErrors = this.errors;
         
         console.log('─'.repeat(60));
-        console.log(`🎯 AST generiert: ${ast.body.length} Statements`);
+        console.log(`🎯 AST generated: ${ast.body.length} Statements`);
         console.log(`⚠️  Parsing Errors: ${this.errors.length}`);
         
         return ast;
@@ -70,20 +70,20 @@ class PhiloScriptParser {
         }
     }
     
-    // Ubuntu Entity Parser - Das Herzstück!
+    // Ubuntu entity parser - the centrepiece.
     parseUbuntuEntity() {
         console.log('🔮 Parsing Ubuntu Entity...');
         
-        // Erwarte 'ubuntu_entity'
+        // Expect 'ubuntu_entity'
         this.expectToken('UBUNTU_ENTITY');
         
-        // Erwarte Identifier (Name der Entity)
+        // Expect an identifier (the entity name)
         const nameToken = this.expectToken('IDENTIFIER');
         const entityName = nameToken.value;
         
         console.log(`   📝 Entity Name: ${entityName}`);
         
-        // Erwarte '{'
+        // Expect '{'
         this.expectToken('LBRACE');
         
         // Parse Properties
@@ -91,19 +91,18 @@ class PhiloScriptParser {
         
         while (!this.checkToken('RBRACE') && !this.isAtEnd()) {
             try {
-                // Wächter (2026-08-17): FLUX/TRANSFORM sind nur auf Top-Level
-                // verdrahtet (parseStatement()). Ohne diese Prüfung landet ein
-                // verschachtelter flux-/transform-Block in parseProperty(), das
-                // ein IDENTIFIER erwartet - der Fehlschlag sieht dann aus wie ein
-                // gewöhnlicher Tippfehler ("Unexpected token: SEMICOLON"), nicht
-                // wie eine philosophische Ablehnung. Siehe
-                // REVIEW_Einbettung_von_OPUS5.md, Befund 2.
+                // Guard (2026-08-17): FLUX/TRANSFORM are only wired up at the top
+                // level (parseStatement()). Without this check, a nested flux or
+                // transform block ends up in parseProperty(), which expects an
+                // IDENTIFIER - the failure then looks like an ordinary typo
+                // ("Unexpected token: SEMICOLON") rather than a philosophical
+                // rejection. See REVIEW_embedding.md, finding 2.
                 const current = this.getCurrentToken();
                 if (current && (current.type === 'FLUX' || current.type === 'TRANSFORM')) {
                     const lang = current.type === 'FLUX' ? 'flux' : 'transform';
                     const err = new Error(
-                        `${lang}-Ablehnung [NESTED_SUBLANG] bei Zeile ${current.line}: ` +
-                        `${lang}-Blöcke sind nur als Top-Level-Statement erlaubt, nicht verschachtelt in ${entityName}.`
+                        `${lang} rejection [NESTED_SUBLANG] at line ${current.line}: ` +
+                        `${lang} blocks are only allowed as a top-level statement, not nested inside ${entityName}.`
                     );
                     err.philoRejection = { lang: lang, code: 'NESTED_SUBLANG', message: err.message };
                     throw err;
@@ -119,7 +118,7 @@ class PhiloScriptParser {
             }
         }
         
-        // Erwarte '}'
+        // Expect '}'
         this.expectToken('RBRACE');
         
         const ubuntuEntityNode = {
@@ -128,7 +127,7 @@ class PhiloScriptParser {
             properties: properties,
             philosophical: {
                 principle: 'ubuntu',
-                meaning: 'ich bin, weil wir sind',
+                meaning: 'I am because we are',
                 collectiveDependency: true
             },
             location: {
@@ -137,32 +136,32 @@ class PhiloScriptParser {
             }
         };
         
-        console.log(`✨ Ubuntu Entity "${entityName}" erfolgreich geparst mit ${properties.length} Eigenschaften`);
+        console.log(`✨ Ubuntu Entity "${entityName}" parsed successfully with ${properties.length} properties`);
         
         return ubuntuEntityNode;
     }
     
-    // Will-to-Transform Parser - Nietzscheanische Entscheidungslogik!
+    // Will-to-Transform parser - Nietzschean decision logic.
     parseWillToTransform() {
         console.log('🔥 Parsing Will-to-Transform...');
         
-        // Erwarte 'will_to_transform'
+        // Expect 'will_to_transform'
         const willToken = this.expectToken('WILL_TO_TRANSFORM');
         
-        // Erwarte '(' für Condition
+        // Expect '(' for the condition
         this.expectToken('LPAREN');
         
-        // Parse Condition (kann Expression oder Identifier sein)
+        // Parse the condition (may be an expression or an identifier)
         const condition = this.parseCondition();
         console.log(`   🎯 Condition: ${JSON.stringify(condition)}`);
         
-        // Erwarte ')'
+        // Expect ')'
         this.expectToken('RPAREN');
         
-        // Erwarte '{'
+        // Expect '{'
         this.expectToken('LBRACE');
         
-        // Parse die drei philosophischen Branches
+        // Parse the three philosophical branches
         const branches = {};
         const expectedBranches = ['overcome', 'remain', 'transcend'];
         
@@ -179,7 +178,7 @@ class PhiloScriptParser {
             this.advance(); // consume branch keyword
             this.expectToken('COLON');
             
-            // Parse Branch Body (kann Block oder einzelnes Statement sein)
+            // Parse the branch body (may be a block or a single statement)
             const branchBody = this.parseBranchBody();
             
             branches[branchName] = {
@@ -198,10 +197,10 @@ class PhiloScriptParser {
             console.log(`   ✅ ${branchName} branch parsed with ${branchBody.length} statements`);
         }
         
-        // Erwarte '}'
+        // Expect '}'
         this.expectToken('RBRACE');
         
-        // Validiere dass alle drei Branches vorhanden sind
+        // Validate that all three branches are present
         for (const expectedBranch of expectedBranches) {
             if (!branches[expectedBranch]) {
                 console.warn(`⚠️  Missing ${expectedBranch} branch - Nietzschean logic incomplete!`);
@@ -214,7 +213,7 @@ class PhiloScriptParser {
             branches: branches,
             philosophical: {
                 principle: 'will-to-power',
-                meaning: 'Nietzscheanische Überwindung binärer Logik',
+                meaning: 'Nietzschean overcoming of binary logic',
                 completeness: Object.keys(branches).length === 3 ? 'complete' : 'incomplete'
             },
             location: {
@@ -223,34 +222,34 @@ class PhiloScriptParser {
             }
         };
         
-        console.log(`✨ Will-to-Transform erfolgreich geparst (${Object.keys(branches).length}/3 branches)`);
+        console.log(`✨ Will-to-Transform parsed successfully (${Object.keys(branches).length}/3 branches)`);
         
         return willToTransformNode;
     }
     
-    // ===== NATIVE SUB-SPRACHEN (Phase 5) =====
-    // flux (Nagarjuna) und transform (Nietzsche) sind ab hier keine "adjacent"
-    // Werkzeuge mehr, sondern Top-Level-Statements im Host-Parser-Dispatch. Der Host
-    // fungiert nur als Verteiler: er schneidet die Tokens des Blocks heraus und
-    // übergibt sie WÖRTLICH an den erzwingenden Sub-Parser + Checker. Level-3-
-    // Enforcement passiert unverändert INNERHALB der Sub-Sprache; der Host bleibt
-    // konstruktiv Level 1 (die eingestandene Erdungs-Caveat, siehe METHOD.md).
+    // ===== NATIVE SUB-LANGUAGES (Phase 5) =====
+    // From here on, flux (Nagarjuna) and transform (Nietzsche) are no longer
+    // "adjacent" tools but top-level statements in the host parser dispatch. The
+    // host acts only as a router: it slices out the block's tokens and hands them
+    // VERBATIM to the enforcing sub-parser + checker. Level 3 enforcement happens
+    // unchanged INSIDE the sub-language; the host stays constructively Level 1
+    // (the admitted grounding caveat, see METHOD.md).
     //
-    // Wichtig: die Sub-Parser erwarten den Block als vollständiges Programm (sie
-    // prüfen atEnd()). Deshalb bekommt der Sub-Parser genau die Block-Tokens plus
-    // ein synthetisches EOF - der Slice IST für ihn ein ganzes Sub-Programm. Die
-    // Sub-Parser/Checker bleiben dadurch unberührt (Standalone-Nutzung + alle
-    // bestehenden Suiten unverändert gültig).
+    // Important: the sub-parsers expect the block to be a complete program (they
+    // check atEnd()). The sub-parser therefore receives exactly the block's tokens
+    // plus a synthetic EOF - to it, the slice IS a whole sub-program. This leaves
+    // the sub-parsers and checkers untouched (standalone use and all existing
+    // suites remain valid unchanged).
 
-    // Schneidet die Tokens von der aktuellen Position (FLUX/TRANSFORM) bis zur
-    // schließenden '}' des Blocks heraus (Brace-Tiefe zählend), hängt ein EOF an
-    // und bewegt this.pos hinter den Block. Wirft bei fehlender schließender Klammer.
+    // Slices the tokens from the current position (FLUX/TRANSFORM) to the block's
+    // closing '}' (counting brace depth), appends an EOF, and moves this.pos past
+    // the block. Throws when the closing brace is missing.
     sliceBlockTokens(kindLabel) {
         const startTok = this.getCurrentToken();
         const start = this.pos;
 
-        // Bis zur ersten '{' vorlaufen (der Sub-Parser prüft Name/Struktur selbst,
-        // aber wir müssen die passende '}' über die Brace-Tiefe finden).
+        // Advance to the first '{' (the sub-parser checks name and structure itself,
+        // but we need to find the matching '}' via brace depth).
         let i = this.pos;
         while (i < this.tokens.length &&
                this.tokens[i].type !== 'LBRACE' &&
@@ -258,10 +257,10 @@ class PhiloScriptParser {
             i++;
         }
         if (i >= this.tokens.length || this.tokens[i].type !== 'LBRACE') {
-            throw new Error(`${kindLabel}-Block bei Zeile ${startTok.line}: '{' nicht gefunden.`);
+            throw new Error(`${kindLabel}block at line ${startTok.line}: '{' not found.`);
         }
 
-        // Ab der öffnenden '{' die Tiefe zählen, bis sie wieder 0 erreicht.
+        // From the opening '{', count depth until it returns to 0.
         let depth = 0;
         let end = -1;
         for (let j = i; j < this.tokens.length; j++) {
@@ -275,61 +274,61 @@ class PhiloScriptParser {
             }
         }
         if (end === -1) {
-            throw new Error(`${kindLabel}-Block bei Zeile ${startTok.line}: schließende '}' nicht gefunden.`);
+            throw new Error(`${kindLabel}block at line ${startTok.line}: closing '}' not found.`);
         }
 
-        // Slice = [start .. end] inklusive der schließenden '}', plus synthetisches EOF.
+        // Slice = [start .. end] including the closing '}', plus a synthetic EOF.
         const slice = this.tokens.slice(start, end + 1);
         slice.push({ type: 'EOF', value: '', line: this.tokens[end].line, column: 0 });
 
-        // this.pos hinter den Block bewegen.
+        // Move this.pos past the block.
         this.pos = end + 1;
 
         return slice;
     }
 
-    // Löst eine Sub-Sprachen-Abhängigkeit auf: bevorzugt ein Browser-Global (die
-    // <script>-Klassen), fällt in Node auf require() zurück. Gleiches Idiom wie
-    // checkFlux/checkTransform. globalName = Klassen-/Funktionsname, modPath =
-    // Pfad relativ zu diesem src/-Verzeichnis, exportKey = Feld im module.exports.
+    // Resolves a sub-language dependency: prefers a browser global (the
+    // <script> classes), falls back to require() in Node. Same idiom as
+    // checkFlux/checkTransform. globalName = class/function name, modPath =
+    // path relative to this src/ directory, exportKey = field in module.exports.
     resolveDep(globalName, modPath, exportKey) {
         if (typeof globalThis !== 'undefined' && globalThis[globalName]) {
             return globalThis[globalName];
         }
         if (typeof module !== 'undefined' && module.exports) {
-            // Node: relativ zu src/ auflösen.
+            // Node: resolve relative to src/.
             const mod = require(modPath);
             return exportKey ? mod[exportKey] : mod;
         }
-        throw new Error(`Sub-Sprachen-Abhängigkeit '${globalName}' nicht verfügbar.`);
+        throw new Error(`Sub-language dependency '${globalName}' not available.`);
     }
 
     parseFluxProgram() {
-        console.log('🌊 Parsing native flux-Block (Nagarjuna / Level-3)...');
+        console.log('🌊 parsing native flux block (Nagarjuna / Level 3)...');
         const startTok = this.getCurrentToken();
         const slice = this.sliceBlockTokens('flux');
 
         const FluxParser = this.resolveDep('FluxParser', '../nagarjuna/src/flux_parser.js', 'FluxParser');
         const SvabhavaChecker = this.resolveDep('SvabhavaChecker', '../nagarjuna/src/svabhava_checker.js', 'SvabhavaChecker');
 
-        // Erst syntaktisch (Parser), dann semantisch (Checker) - genau wie checkFlux.
+        // Syntax first (parser), then semantics (checker) - exactly like checkFlux.
         const parsed = new FluxParser(slice).parse();
         const result = parsed.ok ? new SvabhavaChecker().check(parsed.ast) : parsed;
 
         if (!result.ok) {
-            // Harte Ablehnung: der typisierte Code ist der Beweis, keine Warnung.
-            // Er wird als Parse-Fehler nach oben gereicht (parse() sammelt ihn in
-            // metadata.parseErrors); transpile() wirft bei nichtleeren parseErrors
-            // (Wächter seit 2026-08-17, siehe transpiler.js) und produziert dann
-            // kein JS.
+            // Hard rejection: the typed code is the proof, not a warning.
+            // It is passed upwards as a parse error (parse() collects it in
+            // metadata.parseErrors); transpile() throws on non-empty parseErrors
+            // (guard since 2026-08-17, see transpiler.js) and then produces
+            // no JS at all.
             const err = new Error(
-                `flux-Ablehnung [${result.code}] bei Zeile ${startTok.line}: ${result.message}`
+                `fluxrejection [${result.code}] at line ${startTok.line}: ${result.message}`
             );
             err.philoRejection = { lang: 'flux', code: result.code, message: result.message };
             throw err;
         }
 
-        console.log(`✨ flux-Programm "${result.ast.name}" nativ akzeptiert (Level-3 erzwungen).`);
+        console.log(`✨ flux-Programm "${result.ast.name}" accepted natively (Level 3 enforced).`);
         return {
             type: 'FluxProgram',
             name: result.ast.name,
@@ -337,7 +336,7 @@ class PhiloScriptParser {
             philosophical: {
                 principle: 'nagarjuna',
                 dimension: 'Datengraph',
-                meaning: 'svabhāva (inhärente Existenz) ist grammatikalisch unausdrückbar',
+                meaning: 'svabhāva (inherent existence) is not expressible in this grammar',
                 level: 3
             },
             location: { line: startTok.line, column: startTok.column }
@@ -345,7 +344,7 @@ class PhiloScriptParser {
     }
 
     parseTransformProgram() {
-        console.log('🔥 Parsing native transform-Block (Nietzsche / Level-3)...');
+        console.log('🔥 parsing native transform block (Nietzsche / Level 3)...');
         const startTok = this.getCurrentToken();
         const slice = this.sliceBlockTokens('transform');
 
@@ -357,13 +356,13 @@ class PhiloScriptParser {
 
         if (!result.ok) {
             const err = new Error(
-                `transform-Ablehnung [${result.code}] bei Zeile ${startTok.line}: ${result.message}`
+                `transformrejection [${result.code}] at line ${startTok.line}: ${result.message}`
             );
             err.philoRejection = { lang: 'transform', code: result.code, message: result.message };
             throw err;
         }
 
-        console.log(`✨ transform-Programm "${result.ast.name}" nativ akzeptiert (Level-3 erzwungen).`);
+        console.log(`✨ transform-Programm "${result.ast.name}" accepted natively (Level 3 enforced).`);
         return {
             type: 'TransformProgram',
             name: result.ast.name,
@@ -371,16 +370,16 @@ class PhiloScriptParser {
             philosophical: {
                 principle: 'nietzsche',
                 dimension: 'Kontrollfluss',
-                meaning: 'binäres Entscheiden (die Dichotomie) ist grammatikalisch unausdrückbar',
+                meaning: 'binary deciding (the dichotomy) is not expressible in this grammar',
                 level: 3
             },
             location: { line: startTok.line, column: startTok.column }
         };
     }
 
-    // Parse Condition für Will-to-Transform
+    // Parse the condition for Will-to-Transform
     parseCondition() {
-        // Für jetzt: einfache Expressions, kann später erweitert werden
+        // For now: simple expressions; can be extended later
         const current = this.getCurrentToken();
         
         if (current.type === 'IDENTIFIER') {
@@ -396,7 +395,7 @@ class PhiloScriptParser {
                 value: current.value
             };
         } else {
-            // Für komplexere Conditions später
+            // For more complex conditions later
             return this.parseValue();
         }
     }
@@ -438,7 +437,7 @@ class PhiloScriptParser {
         }
         
         if (current.type === 'IDENTIFIER') {
-            // Funktionsaufruf oder Assignment
+            // Function call or assignment
             const name = current.value;
             this.advance();
             
@@ -471,29 +470,29 @@ class PhiloScriptParser {
         return null;
     }
     
-    // Nietzscheanische Bedeutungen der Branches
+    // Nietzschean meanings of the branches
     getNietzscheanMeaning(branchName) {
         const meanings = {
-            'overcome': 'Überwindung - Transzendiere die gegenwärtige Situation durch kreativen Willen',
-            'remain': 'Verweilen - Akzeptiere die Spannung und nutze sie als kreative Kraft', 
-            'transcend': 'Selbstüberwindung - Erschaffe eine völlig neue Dimension jenseits der Dichotomie'
+            'overcome': 'Overcoming - transcend the present situation through creative will',
+            'remain': 'Remaining - accept the tension and use it as a creative force', 
+            'transcend': 'Self-overcoming - create an entirely new dimension beyond the dichotomy'
         };
         return meanings[branchName] || 'Unbekannte Nietzscheanische Bewegung';
     }
     
     // Property Parser (key: value;)
     parseProperty() {
-        // Erwarte Property Name
+        // Expect a property name
         const keyToken = this.expectToken('IDENTIFIER');
         const key = keyToken.value;
         
-        // Erwarte ':'
+        // Expect ':'
         this.expectToken('COLON');
         
-        // Parse Value (kann verschiedene Typen sein)
+        // Parse the value (may be one of several types)
         const value = this.parseValue();
         
-        // Erwarte ';'
+        // Expect ';'
         this.expectToken('SEMICOLON');
         
         return {
@@ -571,7 +570,7 @@ class PhiloScriptParser {
             type: 'DependsOnExpression',
             philosophical: true,
             dependency: dependency,
-            meaning: 'Ubuntu-Prinzip: Existenz durch Abhängigkeit'
+            meaning: 'Ubuntu principle: existence through dependence'
         };
     }
     
@@ -645,7 +644,7 @@ class PhiloScriptParser {
         while (!this.isAtEnd()) {
             const current = this.getCurrentToken();
             
-            // Sync auf nächstes Statement
+            // Sync to the next statement
             if (['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'FLUX', 'TRANSFORM', 'COSMIC_SYNC'].includes(current.type)) {
                 break;
             }
@@ -659,7 +658,7 @@ class PhiloScriptParser {
             if (this.checkToken('IDENTIFIER') && 
                 this.pos + 1 < this.tokens.length && 
                 this.tokens[this.pos + 1].type === 'COLON') {
-                break; // Nächste Property gefunden
+                break; // next property found
             }
             this.advance();
         }
@@ -685,7 +684,7 @@ class PhiloScriptParser {
             console.log(`${spaces}  💭 Philosophical: ${ast.philosophical.meaning}`);
             console.log(`${spaces}  📊 Completeness: ${ast.philosophical.completeness}`);
             
-            // Print alle Branches
+            // Print all branches
             Object.entries(ast.branches).forEach(([branchName, branch]) => {
                 console.log(`${spaces}  🌟 ${branchName.toUpperCase()} Branch:`);
                 console.log(`${spaces}    💡 ${branch.philosophical.meaning}`);
@@ -711,7 +710,7 @@ class PhiloScriptParser {
             this.printAST(ast.dependency, indent + 1);
         }
         else if (ast.type === 'EmergesFromExpression') {
-            console.log(`${spaces}✨ EmergesFrom (Emergenz):`);
+            console.log(`${spaces}✨ EmergesFrom (emergence):`);
             this.printAST(ast.source, indent + 1);
         }
         else {

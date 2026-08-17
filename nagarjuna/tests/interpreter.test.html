@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhiloScript flux - Interpreter (abhängiges Entstehen + Cessation)</title>
+    <title>PhiloScript flux - interpreter (dependent arising + cessation)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Courier New', monospace; background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%); color: #e0e0e0; padding: 20px; min-height: 100vh; }
@@ -43,11 +43,11 @@
     <div class="container">
         <h1>🌀 flux · Interpreter (Nirodha / Cessation)</h2>
         <p class="subtitle">
-            Abhängiges Entstehen (pratītyasamutpāda) + Cessation. śūnya ist <b>absorbierend</b>:
-            fällt auch nur eine Quelle aus, wird der Knoten - und alles transitiv Abhängige - śūnya.
+            Dependent arising (pratītyasamutpāda) + cessation. śūnya is <b>absorbing</b>:
+            if even one source drops out, the node - and everything transitively dependent - becomes śūnya.
         </p>
         <div class="controls">
-            <button onclick="runAll()">▶ Suite ausführen</button>
+            <button onclick="runAll()">▶ Run suite</button>
             <button onclick="location.reload()">↻ Neu laden</button>
         </div>
         <div class="verdict" id="verdict"></div>
@@ -88,8 +88,8 @@
         }
         const approx = (a, b) => Math.abs(a - b) < 1e-9;
 
-        // Die Suiten sind ausgelagert in tests/cases/interpreter_cases.js -
-        // eine Quelle der Wahrheit für dieses Browser-Harness UND einen Node-Runner.
+        // The suites live in tests/cases/interpreter_cases.js -
+        // one source of truth for this browser harness AND a Node runner.
         const suites = makeInterpreterCases({ makeInterp, approx, SUNYA });
 
         function runAll() {
@@ -114,12 +114,12 @@
             console.log = _origLog;
 
             const v = document.getElementById('verdict');
-            if (failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Interpreter-Verhalten bestätigt — ' + passed + '/' + total + '. śūnya pflanzt sich absorbierend & transitiv fort.'; }
+            if (failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Interpreter behaviour confirmed — ' + passed + '/' + total + '. śūnya propagates absorbingly and transitively.'; }
             else { v.className = 'verdict red'; v.textContent = '✗ ' + failed + ' von ' + total + ' Suiten rot. Siehe Details.'; }
 
             const rate = total ? Math.round((passed/total)*100) : 0;
             document.getElementById('stats').innerHTML =
-                stat(passed,'bestanden',false)+stat(failed,'rot',failed>0)+stat(total,'gesamt',false)+stat(rate+'%','Quote',failed>0);
+                stat(passed,'passed',false)+stat(failed,'red',failed>0)+stat(total,'total',false)+stat(rate+'%','rate',failed>0);
             document.getElementById('summary').style.display = 'block';
         }
 

@@ -48,10 +48,10 @@
     <div class="container">
         <div class="header">
             <h1>🌀 flux · Nagarjuna Cessation</h1>
-            <div class="sub">Abhängiges Entstehen &amp; Nirodha — ziehe eine Wurzel zurück und beobachte, wie alles, das aus ihr entsteht, śūnya wird.</div>
+            <div class="sub">Dependent arising &amp; nirodha — withdraw a root and watch everything that arises from it become śūnya.</div>
             <div class="boundary">
-                <b>Hard claim boundary:</b> Level 3 <b>innerhalb</b> der <code>flux</code>-Sub-Sprache. Der Host (Lexer, Checker, Interpreter = JS)
-                bleibt Level 1 — die eingestandene vertrauenswürdige Grundlage, kein Bug. Inhärente Existenz lässt sich <i>in flux</i> nicht ausdrücken.
+                <b>Hard claim boundary:</b> Level 3 <b>within</b> the <code>flux</code> sub-language. The host (lexer, checker, interpreter = JS)
+                remains Level 1 — the admitted trusted base, not a bug. Inherent existence cannot be expressed <i>in flux</i>.
             </div>
         </div>
 
@@ -63,7 +63,7 @@
                         <svg class="graph" id="graph" viewBox="0 0 500 440" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
                     <div class="legend">
-                        <span><span class="dot live"></span> lebendig (Wert vorhanden)</span>
+                        <span><span class="dot live"></span> living (value present)</span>
                         <span><span class="dot sunya"></span> śūnya (leer / zurückgezogen)</span>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                     <div class="controls">
                         <button class="revive" id="btn-breath" onclick="toggleRoot('breath', 0.6)">setRoot breath (0.6)</button>
                         <button class="revive" id="btn-ground" onclick="toggleRoot('ground', 0.4)">setRoot ground (0.4)</button>
-                        <button class="reset" onclick="resetAll()">↺ alles śūnya</button>
+                        <button class="reset" onclick="resetAll()">↺ all śūnya</button>
                         <button class="reset" onclick="fillAll()">⚡ beide roots</button>
                     </div>
                     <div class="states" id="states"></div>
@@ -99,21 +99,21 @@
     focus arises_from { calm } via identity;
 }`;
 
-        // Graph-Layout (Positionen pro Knoten).
+        // Graph layout (positions per node).
         const POS = {
             breath: { x: 110, y: 70,  kind: 'root' },
             ground: { x: 390, y: 70,  kind: 'root' },
             calm:   { x: 250, y: 230, kind: 'arises' },
             focus:  { x: 250, y: 380, kind: 'arises' }
         };
-        // Kanten (Quelle -> Abhängiger)
+        // Edges (source -> dependent)
         const EDGES = [
             ['breath', 'calm'], ['ground', 'calm'], ['calm', 'focus']
         ];
 
         let interp;
         const rootValues = { breath: 0.6, ground: 0.4 };
-        const rootState = { breath: false, ground: false }; // false = nicht gesetzt (śūnya)
+        const rootState = { breath: false, ground: false }; // false = not set (śūnya)
 
         function buildInterp() {
             const toks = new PhiloScriptLexer().tokenize(SOURCE);
@@ -154,7 +154,7 @@
                 parts.push(`<line x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" stroke="${stroke}" stroke-width="${liveSrc?3:2}" opacity="${op}" />`);
             });
 
-            // Knoten
+            // Nodes
             Object.keys(POS).forEach(id => {
                 const pos = POS[id];
                 const st = snap[id];
@@ -199,18 +199,18 @@
         function reading(snap) {
             const live = id => !snap[id].sunya;
             if (!live('breath') && !live('ground')) {
-                return '<b>Nichts ist entstanden.</b> Keine Wurzel speist den Graphen — also ist alles śūnya. ' +
-                    'Setze mindestens eine Wurzel via <code>setRoot</code>.';
+                return '<b>Nothing has arisen.</b> No root feeds the graph — so everything is śūnya. ' +
+                    'Set at least one root via <code>setRoot</code>.';
             }
             if (live('breath') && live('ground')) {
-                return 'Beide Wurzeln sind lebendig: <b>calm</b> entsteht aus breath &amp; ground ' +
-                    '(<code>mirror</code> = Produkt = ' + fmt(snap.calm.value) + '); <b>focus</b> entsteht aus calm ' +
-                    '(<code>identity</code> = ' + fmt(snap.focus.value) + '). Ziehe eine Wurzel zurück, um Cessation zu sehen.';
+                return 'Both roots are living: <b>calm</b> arises from breath &amp; ground ' +
+                    '(<code>mirror</code> = product = ' + fmt(snap.calm.value) + '); <b>focus</b> arises from calm ' +
+                    '(<code>identity</code> = ' + fmt(snap.focus.value) + '). Withdraw a root to see cessation.';
             }
             const missing = !live('breath') ? 'breath' : 'ground';
-            return 'Nur ' + (live('breath') ? 'breath' : 'ground') + ' ist lebendig, <b>' + missing + '</b> ist śūnya. ' +
-                'Da śūnya <b>absorbierend</b> ist, fehlt <b>calm</b> eine constitutive Ursache — also ist calm śūnya, ' +
-                'und mit ihm <b>focus</b>, das aus calm entsteht. <i>Jede constitutive Ursache zählt.</i>';
+            return 'Only ' + (live('breath') ? 'breath' : 'ground') + ' is living, <b>' + missing + '</b> is śūnya. ' +
+                'Since śūnya is <b>absorbing</b>, <b>calm</b> is missing a constitutive cause — so calm is śūnya, ' +
+                'and with it <b>focus</b>, which arises from calm. <i>Every constitutive cause counts.</i>';
         }
 
         function fmt(v) { return (typeof v === 'number') ? (Math.round(v * 1e4) / 1e4) : String(v); }

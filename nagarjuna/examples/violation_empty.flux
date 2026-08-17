@@ -1,8 +1,8 @@
 // violation_empty.flux
-// Verletzung: 'x arises_from {}' - eine leere Quelle.
-// Im abhängigen Entstehen gibt es kein Erstes aus dem Nichts; nichts entsteht
-// aus nichts. Mindestens eine Quelle ist erforderlich.
-// => Code: EMPTY_SOURCE
+// Violation: 'x arises_from {}' - an empty source.
+// In dependent arising there is no first thing out of nothing; nothing arises
+// from nothing. At least one source is required.
+// => code: EMPTY_SOURCE
 
 flux bad {
     x arises_from {};

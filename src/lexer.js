@@ -1,14 +1,14 @@
-// PhiloScript Lexer - Der erste echte Baustein einer philosophischen Programmiersprache
-// Transformiert PhiloScript Code in Tokens für weitere Verarbeitung
+// PhiloScript lexer - the first real building block of a philosophical language
+// Transforms PhiloScript code into tokens for further processing
 
 class PhiloScriptLexer {
     constructor(options = {}) {
-        // Debug-Ausgabe pro Token nur auf Wunsch (verbose: true) - beim Einbetten sonst zu laut
+        // Per-token debug output only on request (verbose: true) - too noisy when embedded
         this.verbose = options.verbose === true;
 
         // Definition aller PhiloScript Token-Typen
         this.tokenTypes = {
-            // Philosophische Schlüsselwörter
+            // Philosophical keywords
             UBUNTU_ENTITY: 'UBUNTU_ENTITY',
             WILL_TO_TRANSFORM: 'WILL_TO_TRANSFORM', 
             OVERCOME: 'OVERCOME',
@@ -22,7 +22,7 @@ class PhiloScriptLexer {
             DEPENDS_ON: 'DEPENDS_ON',
             EMERGES_FROM: 'EMERGES_FROM',
 
-            // Flux / Nagarjuna Sub-Sprache (Level-3 innerhalb flux)
+            // Flux / Nagarjuna sub-language (Level 3 within flux)
             FLUX: 'FLUX',
             ROOT: 'ROOT',
             ARISES_FROM: 'ARISES_FROM',
@@ -30,7 +30,7 @@ class PhiloScriptLexer {
             VIA: 'VIA',
             WORLD: 'WORLD',
 
-            // Transform / Nietzsche Sub-Sprache (Level-3 innerhalb transform)
+            // Transform / Nietzsche sub-language (Level 3 within transform)
             // overcome/remain/transcend existieren bereits oben als Host-Keywords.
             TRANSFORM: 'TRANSFORM',
             FACING: 'FACING',
@@ -43,7 +43,7 @@ class PhiloScriptLexer {
             STRING: 'STRING',
             BOOLEAN: 'BOOLEAN',
             
-            // Operatoren und Delimiters
+            // Operators and delimiters
             LBRACE: 'LBRACE',         // {
             RBRACE: 'RBRACE',         // }
             LPAREN: 'LPAREN',         // (
@@ -65,7 +65,7 @@ class PhiloScriptLexer {
             UNKNOWN: 'UNKNOWN'
         };
         
-        // PhiloScript Schlüsselwörter
+        // PhiloScript keywords
         this.keywords = {
             'ubuntu_entity': this.tokenTypes.UBUNTU_ENTITY,
             'will_to_transform': this.tokenTypes.WILL_TO_TRANSFORM,
@@ -79,14 +79,14 @@ class PhiloScriptLexer {
             'transient': this.tokenTypes.TRANSIENT,
             'depends_on': this.tokenTypes.DEPENDS_ON,
             'emerges_from': this.tokenTypes.EMERGES_FROM,
-            // Flux / Nagarjuna Sub-Sprache
+            // Flux / Nagarjuna sub-language
             'flux': this.tokenTypes.FLUX,
             'root': this.tokenTypes.ROOT,
             'arises_from': this.tokenTypes.ARISES_FROM,
             'given_from': this.tokenTypes.GIVEN_FROM,
             'via': this.tokenTypes.VIA,
             'world': this.tokenTypes.WORLD,
-            // Transform / Nietzsche Sub-Sprache
+            // Transform / Nietzsche sub-language
             'transform': this.tokenTypes.TRANSFORM,
             'facing': this.tokenTypes.FACING,
             'against': this.tokenTypes.AGAINST,
@@ -109,7 +109,7 @@ class PhiloScriptLexer {
     // Hauptmethode: Tokenisiert PhiloScript Code
     tokenize(input) {
         if (this.verbose) {
-            console.log('🔍 PhiloScript Lexer startet...');
+            console.log('🔍 PhiloScript lexer starting...');
             console.log('Input:', input);
             console.log('─'.repeat(50));
         }
@@ -124,7 +124,7 @@ class PhiloScriptLexer {
             
             const char = this.getCurrentChar();
             
-            // Kommentare (// und /* */)
+            // Comments (line and block)
             if (char === '/' && this.peekChar() === '/') {
                 this.readLineComment();
             }
@@ -139,7 +139,7 @@ class PhiloScriptLexer {
             else if (this.isDigit(char)) {
                 this.readNumber();
             }
-            // Identifiers und Keywords
+            // Identifiers and keywords
             else if (this.isAlpha(char) || char === '_') {
                 this.readIdentifierOrKeyword();
             }
@@ -148,7 +148,7 @@ class PhiloScriptLexer {
                 this.addToken(this.tokenTypes.EQ, '==');
                 this.advance(2);
             }
-            // Ein-Zeichen Operatoren und Delimiters
+            // Single-character operators and delimiters
             else {
                 this.readSingleCharToken(char);
             }
@@ -157,14 +157,14 @@ class PhiloScriptLexer {
         this.addToken(this.tokenTypes.EOF, '');
         
         if (this.verbose) {
-            console.log('✅ Tokenisierung abgeschlossen!');
-            console.log(`📊 ${this.tokens.length} Tokens generiert`);
+            console.log('✅ Tokenization complete!');
+            console.log(`📊 ${this.tokens.length} tokens generated`);
         }
 
         return this.tokens;
     }
     
-    // Hilfsmethoden für Tokenisierung
+    // Helpers for tokenization
     getCurrentChar() {
         return this.pos < this.input.length ? this.input[this.pos] : '\0';
     }
@@ -199,7 +199,7 @@ class PhiloScriptLexer {
         
         this.tokens.push(token);
         
-        // Debug output (nur verbose)
+        // Debug output (verbose only)
         if (this.verbose) {
             const philosophical = ['UBUNTU_ENTITY', 'WILL_TO_TRANSFORM', 'OVERCOME', 'REMAIN', 'TRANSCEND'].includes(type);
             const icon = philosophical ? '🔮' : type === 'IDENTIFIER' ? '🏷️' : type === 'NUMBER' ? '🔢' : '⚙️';
@@ -282,7 +282,7 @@ class PhiloScriptLexer {
             this.advance();
         }
         
-        // Prüfe ob es ein Schlüsselwort ist
+        // Check whether it is a keyword
         const tokenType = this.keywords[value] || this.tokenTypes.IDENTIFIER;
         
         this.addToken(tokenType, value, {
@@ -351,9 +351,9 @@ class PhiloScriptLexer {
         return /[a-zA-Z]/.test(char);
     }
     
-    // Pretty-Print für Tokens
+    // Pretty-print for tokens
     printTokens() {
-        console.log('\n📋 TOKEN ANALYSE:');
+        console.log('\n📋 TOKEN ANALYSIS:');
         console.log('═'.repeat(80));
         
         const philosophical = this.tokens.filter(t => 
@@ -363,13 +363,13 @@ class PhiloScriptLexer {
         const identifiers = this.tokens.filter(t => t.type === 'IDENTIFIER');
         const literals = this.tokens.filter(t => ['NUMBER', 'STRING', 'BOOLEAN'].includes(t.type));
         
-        console.log(`🔮 Philosophische Konstrukte: ${philosophical.length}`);
+        console.log(`🔮 Philosophical constructs: ${philosophical.length}`);
         philosophical.forEach(t => console.log(`   ${t.type}: "${t.value}"`));
         
         console.log(`🏷️  Identifiers: ${identifiers.length}`);
         identifiers.forEach(t => console.log(`   ${t.value}`));
         
-        console.log(`📊 Literale: ${literals.length}`);
+        console.log(`📊 Literals: ${literals.length}`);
         literals.forEach(t => console.log(`   ${t.type}: ${t.value}`));
         
         console.log('═'.repeat(80));
@@ -393,7 +393,7 @@ class PhiloScriptLexer {
     }
 }
 
-// Export für Browser und Node.js
+// Export for the browser and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = PhiloScriptLexer;
 }

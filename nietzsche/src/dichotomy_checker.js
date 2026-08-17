@@ -1,41 +1,40 @@
-// DichotomyChecker - Semantische Prüfungen für die transform-Sub-Sprache (Nietzsche / Level-3)
-// Der Parser lehnt bereits syntaktisch ab (BINARY_BRANCH, DOGMATIC_BRANCH, EMPTY_DECISION,
-// UNAFFIRMED_TRANSCEND). Dieser Checker prüft die Rollen-Eigenschaften eines gültig
-// geparsten transform-Programms und lehnt ab, wenn die Dichotomie sich auf Rollen-Ebene
-// einschleicht: falsche/dublette Zweigrollen oder doppelte Entscheidungs-Namen.
+// DichotomyChecker - semantic checks for the transform sub-language (Nietzsche / Level 3)
+// The parser already rejects on syntax (BINARY_BRANCH, DOGMATIC_BRANCH, EMPTY_DECISION,
+// UNAFFIRMED_TRANSCEND). This checker inspects the role properties of a successfully
+// parsed transform program and rejects when the dichotomy creeps back in at the role
+// level: wrong or duplicated branch roles, or duplicate decision names.
 //
-// Vertrag (shared mit transform_parser.js):
-//   Erfolg:    { ok: true,  ast }
-//   Ablehnung: { ok: false, code, node, message }
-//   code (semantisch, diese Datei): WRONG_BRANCHES, DUPLICATE_DECISION
+// Contract (shared with transform_parser.js):
+//   Success:   { ok: true,  ast }
+//   Rejection: { ok: false, code, node, message }
+//   code (semantic, this file): WRONG_BRANCHES, DUPLICATE_DECISION
 //
-// Hard claim boundary (wörtlich, siehe nietzsche/grammar.md):
-//   Level 3 INNERHALB der transform-Sub-Sprache. Der Host (Lexer, Checker, Interpreter = JS)
-//   bleibt konstruktiv Level 1 - die eingestandene vertrauenswürdige Grundlage. Der
-//   Widerspruchstest ist auf transform-Programme begrenzt: binäres Entscheiden lässt sich
-//   IN TRANSFORM nicht ausdrücken.
+// Hard claim boundary (verbatim, see nietzsche/grammar.md):
+//   Level 3 WITHIN the transform sub-language. The host (lexer, checker, interpreter = JS)
+//   remains constructively Level 1 - the admitted trusted base. The contradiction test is
+//   scoped to transform programs: binary deciding cannot be expressed IN TRANSFORM.
 
 class DichotomyChecker {
     check(ast) {
         if (!ast || ast.type !== 'TransformProgram') {
-            return this.reject('SYNTAX', ast, 'Kein transform-Programm zum Prüfen.');
+            return this.reject('SYNTAX', ast, 'No transform program to check.');
         }
 
-        // 1) DUPLICATE_DECISION - zwei 'facing x' mit demselben Namen
+        // 1) DUPLICATE_DECISION - two 'facing x' with the same name
         const seen = new Set();
         for (const d of ast.decisions) {
             if (seen.has(d.id)) {
                 return this.reject('DUPLICATE_DECISION', d,
-                    "Entscheidung '" + d.id + "' ist mehrfach deklariert. Jede benannte Entscheidung " +
-                    "muss eindeutig sein.");
+                    "Decision '" + d.id + "' is declared more than once. Every named decision " +
+                    "must be unique.");
             }
             seen.add(d.id);
         }
 
-        // 2) WRONG_BRANCHES - genau {overcome, remain, transcend}, jede genau einmal, in Reihenfolge.
-        // Der Parser hat bereits sichergestellt, dass es exakt drei Zweige sind; hier prüfen wir
-        // die Rollen-Identität. Eine Dichotomie könnte sich sonst als "overcome, remain, remain"
-        // tarnen (drei Zweige, aber nur zwei echte Wege).
+        // 2) WRONG_BRANCHES - exactly {overcome, remain, transcend}, each once, in order.
+        // The parser has already ensured there are exactly three branches; here we check
+        // role identity. Otherwise a dichotomy could disguise itself as "overcome, remain,
+        // remain" (three branches, but only two real ways out).
         const expected = ['overcome', 'remain', 'transcend'];
         for (const d of ast.decisions) {
             const roles = d.branches.map(b => b.role);
@@ -45,10 +44,10 @@ class DichotomyChecker {
                        roles[2] === expected[2];
             if (!ok) {
                 return this.reject('WRONG_BRANCHES', d,
-                    "Entscheidung '" + d.id + "' hat die Zweige [" + roles.join(', ') + "], erwartet " +
-                    "[overcome, remain, transcend] (jede Rolle genau einmal, in dieser Reihenfolge). " +
-                    "Eine getarnte Dichotomie (z. B. eine Rolle doppelt, eine fehlend) ist keine echte " +
-                    "Drei-Wege-Entscheidung.");
+                    "Decision '" + d.id + "' has branches [" + roles.join(', ') + "], expected " +
+                    "[overcome, remain, transcend] (each role exactly once, in this order). " +
+                    "A disguised dichotomy (e.g. one role twice, one missing) is not a genuine " +
+                    "three-way decision.");
             }
         }
 
@@ -60,32 +59,32 @@ class DichotomyChecker {
     }
 }
 
-// checkTransform - Komfort-Einstieg: tokenize -> parse -> check.
-// Im Browser: PhiloScriptLexer und TransformParser sind als <script>-Globals vorhanden,
-//   also genügt checkTransform(source).
-// In Node (CommonJS): Lexer/Parser explizit übergeben.
-// Liefert immer den Vertrag { ok, code?, node?, message?, ast? }.
+// checkTransform - convenience entry point: tokenize -> parse -> check.
+// In the browser: PhiloScriptLexer and TransformParser exist as <script> globals,
+//   so checkTransform(source) is enough.
+// In Node (CommonJS): pass lexer/parser explicitly.
+// Always returns the contract { ok, code?, node?, message?, ast? }.
 function checkTransform(source, LexerCtor, ParserCtor) {
     const L = LexerCtor || (typeof PhiloScriptLexer !== 'undefined' ? PhiloScriptLexer : null);
     const P = ParserCtor || (typeof TransformParser !== 'undefined' ? TransformParser : null);
 
-    if (!L) return { ok: false, code: 'SYNTAX', node: null, message: 'PhiloScriptLexer nicht verfügbar.' };
-    if (!P) return { ok: false, code: 'SYNTAX', node: null, message: 'TransformParser nicht verfügbar.' };
+    if (!L) return { ok: false, code: 'SYNTAX', node: null, message: 'PhiloScriptLexer not available.' };
+    if (!P) return { ok: false, code: 'SYNTAX', node: null, message: 'TransformParser not available.' };
 
     let tokens;
     try {
         tokens = new L().tokenize(source);
     } catch (e) {
-        return { ok: false, code: 'SYNTAX', node: null, message: 'Lexing fehlgeschlagen: ' + e.message };
+        return { ok: false, code: 'SYNTAX', node: null, message: 'Lexing failed: ' + e.message };
     }
 
     const parsed = new P(tokens).parse();
-    if (!parsed.ok) return parsed;          // syntaktische Verletzung aus transform_parser.js
+    if (!parsed.ok) return parsed;          // syntactic violation from transform_parser.js
 
-    return new DichotomyChecker().check(parsed.ast); // semantische Prüfung
+    return new DichotomyChecker().check(parsed.ast); // semantic check
 }
 
-// Export für Browser (globale Klasse/Funktion) und Node.js
+// Export for the browser (global class/function) and Node.js
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { DichotomyChecker: DichotomyChecker, checkTransform: checkTransform };
 }

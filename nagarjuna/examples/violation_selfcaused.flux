@@ -1,8 +1,8 @@
 // violation_selfcaused.flux
-// Verletzung: 'root x;' ohne 'given_from world'.
-// Eine Wurzel, die ihren Wert nicht aus der Welt empfängt, wäre selbst-ursächlich.
-// Roots dürfen Werte nur zur Laufzeit über setRoot() erhalten - nie als Literal.
-// => Code: SVABHAVA_SELF_CAUSED
+// Violation: 'root x;' without 'given_from world'.
+// A root that does not receive its value from the world would be self-caused.
+// Roots may receive values only at runtime via setRoot() - never as a literal.
+// => code: SVABHAVA_SELF_CAUSED
 
 flux bad {
     root x;
