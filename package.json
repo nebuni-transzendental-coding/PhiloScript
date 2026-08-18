@@ -4,7 +4,9 @@
   "description": "Research artifact: two sub-languages in which a philosophical counter-thesis is structurally unrepresentable",
   "main": "src/transpiler.js",
   "scripts": {
-    "test": "node tests/run_node.js",
+    "test": "node tests/run_node.js && node tests/falsify_dispatch.js",
+    "test:cases": "node tests/run_node.js",
+    "test:embedding": "node tests/falsify_dispatch.js",
     "demo": "echo \"Open poc/playground.html in a browser\""
   },
   "keywords": [

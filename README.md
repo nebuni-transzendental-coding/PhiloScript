@@ -1,7 +1,7 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 57/57 tests green (`node tests/run_node.js`, 2026-08-17)
+**Status:** 57/57 language cases + 9/9 embedding predictions green (`npm test`, 2026-08-18)
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
 
@@ -137,8 +137,14 @@ ubuntu_entity TestSystem { value: 42; }
 
 ### Run Tests
 ```bash
-# Node (headless, all 57 cases: host 23 + flux svabhāva 15 + flux interpreter 7 + transform 12):
+# Node (headless). Runs both suites, and fails if either one does:
+#   57 language cases  (host 23 + flux svabhāva 15 + flux interpreter 7 + transform 12)
+#    9 embedding predictions (tests/falsify_dispatch.js)
 npm test
+
+# Or one at a time:
+npm run test:cases        # the language: does the grammar reject what it must?
+npm run test:embedding    # the wiring: does a rejection survive the path to the consumer?
 
 # Or open the visual harnesses in a browser (same test cases, from tests/cases/):
 tests/lexer.test.html
@@ -231,10 +237,12 @@ enforced sub-language and stays Level 1 (the trusted computing base); enforcemen
 
 ## Testing Results
 
-**`npm test` — 57/57, headless, CI-verified:**
+**`npm test` — 57/57 language cases plus 9/9 embedding predictions, headless, CI-verified:**
 - Host suite: 23/23 ✅ (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3 · **Native 3**)
 - flux sub-language (`nagarjuna/`): svabhāva must-reject 15/15 ✅ · interpreter 7/7 ✅
 - transform sub-language (`nietzsche/`): dichotomy must-reject 12/12 ✅
+- embedding falsifier (`tests/falsify_dispatch.js`): 9/9 ✅ — 7 attacks on the wiring
+  plus 2 negative controls, so that "green" can be distinguished from "cannot go red"
 
 The **Native** group is the Phase-5 proof: a single program with `ubuntu_entity` + a `flux` block
 + a `transform` block runs through one pipeline, and an illegal sub-structure (a dichotomy, a

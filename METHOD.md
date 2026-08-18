@@ -82,8 +82,9 @@ enforce a new philosophy works through these six steps.
    > point of the proof and it is named honestly here.
    >
    > **Follow-up 2026-08-17 — checked, and two gaps closed.** A standalone additional suite
-   > (`tests/falsify_dispatch.js`, 7 cases + 2 negative controls, independent of
-   > `tests/run_node.js`) examined exactly this point and found two gaps:
+   > (`tests/falsify_dispatch.js`, 7 cases + 2 negative controls, at the time run
+   > separately from `tests/run_node.js`; since 2026-08-18 `npm test` runs both and
+   > fails if either does) examined exactly this point and found two gaps:
    > (1) `transpile()` never inspected `ast.metadata.parseErrors` — a program containing a
    > rejected svabhāva or dichotomy violation produced perfectly runnable JavaScript
    > without complaint, with the rejected part missing without a trace. (2) a `flux` or

@@ -154,6 +154,11 @@ ordinary syntax error.
    still deliberately runs standalone; `tests/run_node.js` was **not** changed, so that the
    documented 55/55 stays untouched. Only in CI would the wiring be checked permanently.
 
+   > **Update 2026-08-18:** done. `npm test` now runs `run_node.js` and
+   > `falsify_dispatch.js` in sequence and fails if either fails, so the CI workflow
+   > checks the wiring on every push without a change to the workflow file. Verified
+   > in both directions: a deliberately broken prediction makes the run exit 1.
+
 ## Limits of this finding
 
 - Only the **Node path** was examined. The browser harnesses and `poc/playground.html`
