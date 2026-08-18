@@ -48,10 +48,27 @@ enforce a new philosophy works through these six steps.
    *structurally*, not merely as "bad behaviour".
 
 3. **A grammar with no production for the counter-thesis.** The language is designed so
-   that there is *no syntactic rule* by which the counter-thesis could be written down.
-   The grammar itself is the constraint — not a downstream check. (In `flux` there is no
-   production for `identifier : literal`; in `transform` none for a decision with two
-   branches, and no `if/else`.)
+   that the counter-thesis has *no syntactic rule that yields a node*. In `flux` there is
+   no production for `identifier : literal`; in `transform` none for a decision with two
+   branches, and no `if/else`. The rejection happens at parse time, before any semantic
+   analysis, and it is not a validation pass over an accepted tree — there is no accepted
+   tree to validate.
+
+   > **Read this precisely, because the implementation is more modest than the slogan.**
+   > A hand-written recursive-descent parser cannot *lack* a rule the way a generated
+   > parser can; it fails on input it does not handle. `flux_parser.js` therefore
+   > recognises `identifier (':' | '=')` on purpose — not in order to permit it, but in
+   > order to reject it as `SVABHAVA_INHERENT` rather than as a nameless syntax error. So
+   > there *is* code that looks for the counter-thesis. What makes this more than a lint
+   > rule is where it sits and what it can produce: no path through the parser turns that
+   > input into an AST node, so nothing downstream ever sees it. The honest formulation is
+   > *"the counter-thesis has no derivation"*, not *"nothing in the code mentions it"*.
+   >
+   > Second limit of the same kind: the EBNF in `nagarjuna/grammar.md` and
+   > `nietzsche/grammar.md` is prose. Nothing checks that the parsers implement it. A
+   > reader who wants to verify "there is no production for X" has to read the parser, not
+   > the grammar file. Generating the parsers from a checked grammar would turn the
+   > absence into something a machine can confirm; that has not been done.
 
 4. **Typed rejection.** Where the counter-thesis creeps in anyway (at the semantic level,
    e.g. via a graph cycle or disguised roles), a checker rejects it with an *exact, named
@@ -65,8 +82,9 @@ enforce a new philosophy works through these six steps.
    feature, is the artifact.
 
    > **Addendum 2026-08-09 — the suite has to check the *embedding*, not just the language.**
-   > Experience from a successor project (ANANKE): there the must-reject suite was
-   > completely green while the load-bearing thesis was **false**. The reason: the suite
+   > Experience from ANANKE, a later artifact built with this method: there the
+   > must-reject suite was completely green while the load-bearing thesis was **false**.
+   > The reason: the suite
    > checked only *programs* against the instruction set. The thesis fell over the
    > **configuration** — a wiring of the machine that no test case ever produced, and that
    > defeated the protection without violating a single rule.
@@ -138,9 +156,9 @@ instances in two dimensions show that the *method* generalises, not the coincide
 | **Typed codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`, `DUPLICATE_NODE`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
 | **Particular burden** | śūnya is *absorbing*: one missing source empties the node (cessation is transitive). | `transcend` obligatorily carries `affirm_eternal` (eternal recurrence as the acceptance criterion) — the third way is not free. |
 | **Proof suite** | `nagarjuna/tests/svabhava.test.html` (15 cases). | `nietzsche/tests/dichotomy.test.html` (12 cases). |
-| **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. | Enforcement guarantees form and condition, not the wisdom of the action. |
+| **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. And a root still takes an arbitrary value from `setRoot()` at runtime — unwritable is not the same as impossible. | Enforcement guarantees form and condition, not the wisdom of the action. There is no interpreter: the decision whose shape is enforced is never executed, so this dimension is demonstrated at the level of expressibility only. |
 
-All cases run headless via `npm test` (currently **57/57**: host 23 + flux svabhāva 15 +
+All cases run headless via `npm test` (currently **59/59**: host 25 + flux svabhāva 15 +
 flux interpreter 7 + transform dichotomy 12) and visually in the browser harnesses.
 
 ---
@@ -161,6 +179,24 @@ The credibility of the approach depends on naming the limits as clearly as the s
 - **Not a usable language.** Nobody will program productively in `flux` or `transform`. The
   value lies in the evidence, not in the use — as teaching material, as a citable artifact,
   as a concrete example for the claim that philosophy can become executable.
+- **Not unrepresentable at runtime — unwritable in the source.** This one deserves care,
+  because it is where the borrowed maxim does not carry all the way over. In type theory
+  "make illegal states unrepresentable" means the *value* cannot exist: there is no way to
+  construct it, at compile time or at run time. In `flux` the illegal state is unwritable
+  in the source text, and the runtime then hands it back through the front door: a root
+  receives its value only via `setRoot(id, value)`, and nothing constrains what the caller
+  passes. `root x given_from world;` plus `setRoot('x', 42)` produces, at runtime, exactly
+  the node that `x: 42` was forbidden to describe — one whose value follows from no
+  declared condition. "given_from world" is the reading; a setter called by the programmer
+  is the mechanism. That is the same grounding caveat as the Level 1 host, named at the
+  place where it actually bites, and it bounds the claim to: *the counter-thesis has no
+  notation in this language* — not: *the counter-thesis cannot occur*.
+- **`transform` is checked, not executed.** `nietzsche/` has a parser and a checker and no
+  interpreter, and the transpiler emits both sub-languages as frozen data records rather
+  than as behaviour. So the enforcement dimension called "control flow" constrains the
+  shape of a decision that no runtime ever takes. That does not weaken the claim actually
+  made — the dichotomy is unwritable — but anyone reading "two dimensions" should know
+  that one of the two is demonstrated at the level of expressibility only.
 
 ---
 

@@ -211,7 +211,7 @@ This is the bridge that makes PhiloScript citable rather than merely evocative.
   These are visions, not implementations — and are marked as such throughout (Licklider and
   Cosmic Sync remain stubs; see the completion table below).
 
-**Evidence:** `npm test` (57/57) validates what actually runs.
+**Evidence:** `npm test` (59/59) validates what actually runs.
 The hard claim boundary — *Level 3 within `flux`; the JS host stays Level 1 by construction* —
 applies here too: we claim precisely what is enforced, and nothing more.
 

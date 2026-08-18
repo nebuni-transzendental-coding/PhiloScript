@@ -42,7 +42,7 @@ METHOD.md, addendum 2026-08-09, names the gap itself:
 > named honestly here."
 
 Named it was. Tested it was not. This suite is the corresponding test, built the same way
-as the falsifiers in `KARENZ`: fix the
+as the falsifiers in KARENZ: fix the
 expectation before the measurement, report expected against observed, and carry two
 negative controls so that "green" means something.
 
