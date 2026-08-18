@@ -20,8 +20,11 @@ solve alignment — it demonstrates that structural alignment is *enforceable in
 ## What Level 3 means here
 
 The **contradiction test**: every attempt to express inherent existence in flux is
-rejected with an exact, typed code. The grammar itself is the constraint (see
-[`grammar.md`](./grammar.md)) — there is simply no production for formulating svabhāva.
+rejected with an exact, typed code. The grammar is the constraint (see
+[`grammar.md`](./grammar.md)): no derivation produces a node for svabhāva, so nothing
+downstream ever sees one. Read [METHOD.md](../METHOD.md), step 3, for what that claim
+covers and what it does not — the parser does recognise the forbidden form, in order to
+name the violation rather than to permit it.
 Valid programs (dependent arising, *pratītyasamutpāda*) are accepted.
 
 The proof is the suite [`tests/svabhava.test.html`](./tests/svabhava.test.html): when

@@ -202,11 +202,14 @@ This is the bridge that makes PhiloScript citable rather than merely evocative.
 **What is demonstrated vs. what is aspiration:**
 
 - ✅ **Demonstrated (flux):** A philosophy structurally enforced — the counter-thesis has
-  no production in the grammar, and violations are rejected with typed codes. Verified by
-  the must-reject suite (`npm test`, `nagarjuna/tests/`).
-- 🔜 **In progress:** A *second* enforced instance in a *different* enforcement dimension
-  (Nietzschean control flow, not just a data graph). One instance could be a coincidence;
-  two would show the method generalizes. See `METHOD.md`.
+  no derivation in the grammar, and violations are rejected with typed codes. Verified by
+  the must-reject suite (`npm test`, `nagarjuna/tests/`). What "no derivation" does and
+  does not mean is spelled out in [METHOD.md](./METHOD.md), step 3.
+- ✅ **Demonstrated (transform):** The second enforced instance, in a *different*
+  enforcement dimension (Nietzschean control flow, not the data graph). One instance could
+  be a coincidence; two show the method generalizes. Note the limit stated in
+  [METHOD.md](./METHOD.md): `transform` is checked, not executed — there is no interpreter,
+  so this dimension is demonstrated at the level of expressibility only.
 - 🌱 **Aspiration, honestly labelled:** Ethics-as-native-construct, cosmic synchronization.
   These are visions, not implementations — and are marked as such throughout (Licklider and
   Cosmic Sync remain stubs; see the completion table below).
@@ -292,4 +295,4 @@ distinction that counts: enforced vs. described. The method itself is distilled 
 
 *PhiloScript makes philosophy active—not contemplative, but executable.*
 
-Last Updated: 2026-07-13 | Status: flux enforced (Level 3); second instance (Nietzsche) next
+Last Updated: 2026-08-18 | Status: two enforced instances (`flux`, `transform`), both Level 3 within their sub-language
