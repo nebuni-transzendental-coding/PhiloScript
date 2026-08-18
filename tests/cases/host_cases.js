@@ -5,7 +5,7 @@
 //
 // The checking logic is ported VERBATIM from the previous HTML harnesses -
 // moved, not reinvented. Nothing added, nothing left out:
-//   Lexer 8 · Parser 5 · Transpiler 4 · Integration 3.
+//   Lexer 8 · Parser 5 · Transpiler 6 · Integration 3.
 //
 // Fall-Vertrag: { name, description, run() } wobei run() { passed, detail } liefert.
 // detail = the result/error text the HTML page shows today
@@ -230,7 +230,7 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    // ===== TRANSPILER (4) - check taken verbatim from tests/transpiler.test.html runTest() =====
+    // ===== TRANSPILER (6) - check taken verbatim from tests/transpiler.test.html runTest() =====
     // output.includes(str) for every shouldContain; with shouldExecute, also new Function(output).
     const transpilerRaw = [
         {
@@ -260,6 +260,20 @@ ubuntu_entity /* inline */ system {
             shouldContain: ['mind', 'dependsOn'],
             shouldExecute: true,
             description: "Test philosophical dependency"
+        },
+        {
+            name: "String literal containing a quote",
+            code: `ubuntu_entity Quoting { note: "he said \\"we are\\" and left"; }`,
+            shouldContain: ['Quoting', 'note'],
+            shouldExecute: true,
+            description: "A quote inside a string closed the generated JS literal early and pushed the rest of the source into the output as code. shouldExecute is the real assertion here: the generated JavaScript has to compile."
+        },
+        {
+            name: "Block comment spanning several lines",
+            code: `/* first line\nsecond line */\nubuntu_entity Commented { v: 1; }`,
+            shouldContain: ['Commented'],
+            shouldExecute: true,
+            description: "A multi-line comment emitted verbatim behind '//' left every line after the first outside the comment, as code."
         }
     ];
 

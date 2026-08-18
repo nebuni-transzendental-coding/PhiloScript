@@ -359,28 +359,38 @@ const ubuntuCollective = new UbuntuCollective();
     }
 
     // Transpiliere Values
+    //
+    // Everything that reaches the output as a JavaScript string goes through
+    // JSON.stringify. Interpolating into a hand-written pair of quotes did no
+    // escaping at all: a source string containing a quote closed the literal
+    // early and the remainder of it landed in the output as code. The README
+    // promises valid, executable JavaScript, so that was a false claim rather
+    // than a rough edge.
     transpileValue(value) {
         switch (value.type) {
             case 'NumberLiteral':
                 return value.value.toString();
             case 'StringLiteral':
-                return `"${value.value}"`;
+                return JSON.stringify(value.value);
             case 'BooleanLiteral':
                 return value.value.toString();
             case 'Identifier':
                 return value.name;
             case 'DependsOnExpression':
-                return `ubuntuCollective.dependsOn(this, "${value.dependency.name}")`;
+                return `ubuntuCollective.dependsOn(this, ${JSON.stringify(value.dependency.name)})`;
             case 'EmergesFromExpression':
-                return `ubuntuCollective.emergesFrom(this, "${value.source.name}")`;
+                return `ubuntuCollective.emergesFrom(this, ${JSON.stringify(value.source.name)})`;
             default:
-                return `"${JSON.stringify(value)}"`;
+                return JSON.stringify(JSON.stringify(value));
         }
     }
     
     // Kommentare
+    // A block comment may span several lines. Emitted verbatim behind '//',
+    // every line after the first left the comment and was read as code.
     transpileComment(comment) {
-        this.output += `// ${comment.content}\n`;
+        const text = String(comment.content).replace(/\r?\n/g, ' ');
+        this.output += `// ${text}\n`;
     }
     
     // Utility-Methoden
