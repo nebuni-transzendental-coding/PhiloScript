@@ -91,22 +91,7 @@ class PhiloScriptParser {
         
         while (!this.checkToken('RBRACE') && !this.isAtEnd()) {
             try {
-                // Guard (2026-08-17): FLUX/TRANSFORM are only wired up at the top
-                // level (parseStatement()). Without this check, a nested flux or
-                // transform block ends up in parseProperty(), which expects an
-                // IDENTIFIER - the failure then looks like an ordinary typo
-                // ("Unexpected token: SEMICOLON") rather than a philosophical
-                // rejection. See REVIEW_embedding.md, finding 2.
-                const current = this.getCurrentToken();
-                if (current && (current.type === 'FLUX' || current.type === 'TRANSFORM')) {
-                    const lang = current.type === 'FLUX' ? 'flux' : 'transform';
-                    const err = new Error(
-                        `${lang} rejection [NESTED_SUBLANG] at line ${current.line}: ` +
-                        `${lang} blocks are only allowed as a top-level statement, not nested inside ${entityName}.`
-                    );
-                    err.philoRejection = { lang: lang, code: 'NESTED_SUBLANG', message: err.message };
-                    throw err;
-                }
+                this.guardNestedSubLanguage(entityName);
 
                 const property = this.parseProperty();
                 properties.push(property);
@@ -141,6 +126,30 @@ class PhiloScriptParser {
         return ubuntuEntityNode;
     }
     
+    // FLUX/TRANSFORM are wired up at the top level only (parseStatement()). Anywhere
+    // else the tokens fall into a parser that expects something quite different, and
+    // the failure reads as an ordinary typo ("Unexpected token: SEMICOLON",
+    // "Expected overcome, remain, or transcend") rather than as a philosophical
+    // rejection. A reader cannot tell a rejected program from a mistyped one.
+    //
+    // The top-level-only dispatch itself is a design decision and stays. What this
+    // guard fixes is the kind of failure, and it has to sit at every point where
+    // host code can contain further statements - one place per container, or the
+    // repair only holds for the container that happened to be checked.
+    // See REVIEW_embedding.md, finding 2.
+    guardNestedSubLanguage(containerLabel) {
+        const current = this.getCurrentToken();
+        if (!current || (current.type !== 'FLUX' && current.type !== 'TRANSFORM')) return;
+
+        const lang = current.type === 'FLUX' ? 'flux' : 'transform';
+        const err = new Error(
+            `${lang} rejection [NESTED_SUBLANG] at line ${current.line}: ` +
+            `${lang} blocks are only allowed as a top-level statement, not nested inside ${containerLabel}.`
+        );
+        err.philoRejection = { lang: lang, code: 'NESTED_SUBLANG', message: err.message };
+        throw err;
+    }
+
     // Will-to-Transform parser - Nietzschean decision logic.
     parseWillToTransform() {
         console.log('🔥 Parsing Will-to-Transform...');
@@ -166,6 +175,8 @@ class PhiloScriptParser {
         const expectedBranches = ['overcome', 'remain', 'transcend'];
         
         while (!this.checkToken('RBRACE') && !this.isAtEnd()) {
+            this.guardNestedSubLanguage('will_to_transform');
+
             const branchToken = this.getCurrentToken();
             
             if (!['OVERCOME', 'REMAIN', 'TRANSCEND'].includes(branchToken.type)) {
@@ -430,6 +441,11 @@ class PhiloScriptParser {
     
     // Parse einzelne Statements innerhalb von Branches
     parseBranchStatement() {
+        // Both branch-body forms funnel through here, so one guard covers the block
+        // form and the single-statement form. Without it the fallback at the bottom
+        // ("skip unknown tokens") swallows a nested flux/transform block silently.
+        this.guardNestedSubLanguage('a will_to_transform branch');
+
         const current = this.getCurrentToken();
         
         if (!current || ['OVERCOME', 'REMAIN', 'TRANSCEND', 'RBRACE'].includes(current.type)) {

@@ -24,6 +24,10 @@
 // producing JS without complaint. E3/E4 check the second fix: a nested sub-block is
 // now rejected with a typed code (NESTED_SUBLANG) instead of a generic syntax error -
 // the dispatch deliberately stays top-level only, which is no longer an open gap.
+// E6/E7 (2026-08-18) extend that to the second host container: the repair had been
+// written into parseUbuntuEntity only, so a nested block inside will_to_transform
+// still failed generically. Same lesson one level down - a suite that checks one
+// container proves one container.
 // This file adds NOTHING to the existing suite (tests/run_node.js) and changes
 // nothing in it.
 
@@ -189,6 +193,43 @@ _log('');
         'synchronize() keeps collecting (right for error localisation); the guard prevents any JS output for the whole run.');
 }
 
+// --- E6/E7: the OTHER host container -------------------------------------
+// E3 measured one container, ubuntu_entity, and the 2026-08-17 repair was written
+// into that one function. will_to_transform is a second container that can hold
+// further host code, and it went unmeasured: a nested block there still failed
+// with "Expected overcome, remain, or transcend but got IDENTIFIER" - a generic
+// syntax error, exactly the defect E3 was supposed to have closed.
+//
+// The lesson repeats the one from METHOD.md, one level down: a suite that checks
+// one container proves one container. "Repaired" is a claim about every place the
+// defect can occur, not about the place that happened to be tested.
+{
+    const src = 'will_to_transform(dilemma) {\n' +
+                '    overcome: ' + CYCLE.split('\n').join('\n    ') + '\n' +
+                '    remain: endure();\n' +
+                '    transcend: create();\n' +
+                '}';
+    const r = pipeline(src);
+    predict('E6', 'flux block as a will_to_transform branch body',
+        'whether the NESTED_SUBLANG repair covers every container or only the tested one',
+        { firstErrorTyped: true, inJS: false },
+        { firstErrorTyped: r.codes[0] === 'NESTED_SUBLANG',
+          inJS: /flux_/.test(r.js || '') },
+        'parseBranchStatement is the single funnel for both branch-body forms, so one guard there covers block and single-statement form.');
+}
+{
+    const src = 'will_to_transform(dilemma) {\n' +
+                '    ' + CYCLE.split('\n').join('\n    ') + '\n' +
+                '}';
+    const r = pipeline(src);
+    predict('E7', 'flux block at branch position in will_to_transform',
+        'the same container, one position further out',
+        { firstErrorTyped: true, inJS: false },
+        { firstErrorTyped: r.codes[0] === 'NESTED_SUBLANG',
+          inJS: /flux_/.test(r.js || '') },
+        'The branch loop reads statements too, so it needs the guard as well - the funnel below it is never reached.');
+}
+
 // --- N1: negative control - legal programs must pass cleanly ---------------
 {
     const r = pipeline(UBUNTU + '\n' + LEGAL_FLUX + '\n' + LEGAL_TRANSFORM);
@@ -220,7 +261,8 @@ _log('This suite proves no thesis. It checks whether the proven thesis survives 
 _log('path from the checker to the consumer. Red cases here are not bugs in');
 _log('flux/transform, but statements about the reach of the proof.');
 _log('As of 2026-08-17: E1/E2/E5 check the repaired guard in transpile();');
-_log('E3/E4 check the typed NESTED_SUBLANG rejection. The top-level-only dispatch');
+_log('E3/E4 check the typed NESTED_SUBLANG rejection in ubuntu_entity, E6/E7');
+_log('(2026-08-18) the same rejection in will_to_transform. The top-level-only dispatch');
 _log('itself is a design decision and remains unchanged.');
 
 process.exit(missed === 0 ? 0 : 1);

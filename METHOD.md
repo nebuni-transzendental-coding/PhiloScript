@@ -94,6 +94,20 @@ enforce a new philosophy works through these six steps.
    > `parseUbuntuEntity`). The top-level-only dispatch itself remains unchanged — that is a
    > design decision, not a gap. Details: `REVIEW_embedding.md`. `tests/run_node.js` was
    > left untouched and still runs 55/55 — the repair concerned the wiring only.
+   >
+   > **Correction 2026-08-18 — gap (2) was closed in one container, not in all.** The
+   > repair went into `parseUbuntuEntity` only. `will_to_transform` is a second host
+   > container that can hold further code, and a nested block there still failed with
+   > a generic *"Expected overcome, remain, or transcend"* — precisely the defect the
+   > entry above reports as fixed. ~~Both are fixed~~ was therefore true of one
+   > container and asserted of the language. Now repaired at every container
+   > (`guardNestedSubLanguage()`, three call sites) and measured by two further
+   > falsifier cases (E6/E7).
+   >
+   > The methodological lesson is the same one this addendum already makes, one level
+   > further down: *a suite that checks one container proves one container.* "Repaired"
+   > is a claim about every place the defect can occur, not about the place that
+   > happened to be tested.
 
 6. **Hard claim boundary.** You claim *precisely what is enforced, and nothing beyond it.*
    Enforcement happens *inside* the sub-language; the host (the JS interpreter that runs

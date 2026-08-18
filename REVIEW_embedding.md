@@ -14,6 +14,15 @@
 >   `NESTED_SUBLANG` (`src/parser.js`, `parseUbuntuEntity`) instead of a generic syntax
 >   error. The top-level-only dispatch itself was left unchanged — that was never the
 >   defect; the kind of failure was.
+>
+>   > **CORRECTION 2026-08-18:** ~~a nested block is now rejected with a typed code~~ —
+>   > that held for `ubuntu_entity` only, because the guard was written into
+>   > `parseUbuntuEntity`. Inside `will_to_transform` a nested block still failed with
+>   > a generic syntax error. The guard now sits in `guardNestedSubLanguage()` and is
+>   > called from all three places where host code can contain further statements;
+>   > `tests/falsify_dispatch.js` gained E6 and E7 for the second container and runs
+>   > 9/9. The finding above was right about the defect and wrong about the reach of
+>   > its repair.
 > - `tests/falsify_dispatch.js` was updated accordingly (E1/E2/E5 now measure the repaired
 >   guard, E3/E4 the typed rejection) and runs **7/7**.
 > - `tests/run_node.js` was not changed and still runs **55/55**.
