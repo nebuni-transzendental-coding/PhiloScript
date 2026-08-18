@@ -1,7 +1,7 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 55/55 tests green (`node tests/run_node.js`, 2026-08-17)
+**Status:** 57/57 tests green (`node tests/run_node.js`, 2026-08-17)
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
 
@@ -19,7 +19,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 55/55 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
+**Tests:** 57/57 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
 
 **What This Means:**
 - ✅ **Tested & CI-verified:** `npm test` is green headless (host + both enforced sub-languages) and runs in GitHub Actions on every push
@@ -31,7 +31,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## What Actually Works
 
-Based on the headless suite (`npm test`, 55/55):
+Based on the headless suite (`npm test`, 57/57):
 
 ### ✅ Core Language Constructs
 ```philoscript
@@ -93,7 +93,7 @@ ubuntu_entity TestSystem { value: 42; }
 **Try It Yourself:**
 1. Open [poc/playground.html](./poc/playground.html) to try flux/transform yourself and see live accept/reject
 2. Open `tests/lexer.test.html` in browser to see tests running
-3. Run `npm test` for the full headless suite (55/55)
+3. Run `npm test` for the full headless suite (57/57)
 
 ---
 
@@ -137,7 +137,7 @@ ubuntu_entity TestSystem { value: 42; }
 
 ### Run Tests
 ```bash
-# Node (headless, all 55 cases: host 23 + flux svabhāva 13 + flux interpreter 7 + transform 12):
+# Node (headless, all 57 cases: host 23 + flux svabhāva 15 + flux interpreter 7 + transform 12):
 npm test
 
 # Or open the visual harnesses in a browser (same test cases, from tests/cases/):
@@ -231,9 +231,9 @@ enforced sub-language and stays Level 1 (the trusted computing base); enforcemen
 
 ## Testing Results
 
-**`npm test` — 55/55, headless, CI-verified:**
+**`npm test` — 57/57, headless, CI-verified:**
 - Host suite: 23/23 ✅ (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3 · **Native 3**)
-- flux sub-language (`nagarjuna/`): svabhāva must-reject 13/13 ✅ · interpreter 7/7 ✅
+- flux sub-language (`nagarjuna/`): svabhāva must-reject 15/15 ✅ · interpreter 7/7 ✅
 - transform sub-language (`nietzsche/`): dichotomy must-reject 12/12 ✅
 
 The **Native** group is the Phase-5 proof: a single program with `ubuntu_entity` + a `flux` block
@@ -266,7 +266,7 @@ demonstrates is written up in [METHOD.md](./METHOD.md).
 **January 2026 (Week 3-4):** Git setup, i18n, privacy cleanup
 **July 2026:** Two enforced sub-languages — `flux` (Nagarjuna, data graph) and `transform`
 (Nietzsche, control flow); [METHOD.md](./METHOD.md) distilling the pattern; native integration of
-both into the host dispatch (Phase 5); `npm test` = 55/55, CI-verified
+both into the host dispatch (Phase 5); `npm test` = 57/57, CI-verified
 **Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics — *not* new
 enforced instances before publishing
 
@@ -288,7 +288,7 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 |--------|--------|----------|
 | Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green |
 | Method articulated | ✅ | [METHOD.md](./METHOD.md) — 6-step recipe, two-proof table |
-| Test coverage of the claim | ✅ | 55/55 headless, CI-verified; typed rejection per violation |
+| Test coverage of the claim | ✅ | 57/57 headless, CI-verified; typed rejection per violation |
 | Native integration | ✅ | `flux`/`transform` are host top-level statements (Phase 5) |
 | Documentation honesty | ✅ | hard claim boundary stated in every artifact |
 | Usable general-purpose language | ❌ by design | no type system, modules, or hardening — out of scope |

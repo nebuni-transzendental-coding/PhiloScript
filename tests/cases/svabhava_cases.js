@@ -1,7 +1,7 @@
 // SVABHAVA_CASES - the one source of truth for the svabhava checker proof.
 // Consumed both by the browser harness (nagarjuna/tests/svabhava.test.html) and
 // by a Node runner (<script> global in the browser, module.exports in Node).
-// These 13 cases ARE the Level 3 proof (must-reject suite): every attempt to express
+// These 15 cases ARE the Level 3 proof (must-reject suite): every attempt to express
 // svabhāva (inherent existence) in flux must be rejected with the exact code;
 // valid programs must be accepted.
 //
@@ -121,6 +121,27 @@ const SVABHAVA_CASES = [
     x arises_from { a, b } via identity;
 }`,
         description: "'via identity' requires exactly one source - several would be silently dropped. For several sources: sum or mirror."
+    },
+    {
+        name: "Violation: redeclaration hides a written cycle",
+        expectedCode: "DUPLICATE_NODE",
+        source: `flux bad {
+    root r given_from world;
+    a arises_from { b };
+    b arises_from { a };
+    a arises_from { r };
+}`,
+        description: "The mutual self-causation a<-b<-a is written out in full. Before DUPLICATE_NODE the third declaration silently replaced the first, the cycle check never saw the edge a<-b, and the program was accepted - while the same four lines in a different order were rejected as SVABHAVA_CYCLIC."
+    },
+    {
+        name: "Violation: same name as root and as dependent node",
+        expectedCode: "DUPLICATE_NODE",
+        source: `flux bad {
+    root r given_from world;
+    a arises_from { r };
+    root a given_from world;
+}`,
+        description: "'a' is written as arising from r and then as an ungrounded root. The interpreter kept the last declaration, so a took an injected value and its declared condition was dropped - svabhava through shadowing."
     }
 ];
 

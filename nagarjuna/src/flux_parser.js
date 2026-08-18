@@ -9,7 +9,8 @@
 //   Rejection: { ok: false, code, node, message }
 //   code (syntactic, this file): SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
 //                                EMPTY_SOURCE, SYNTAX (structural fallback)
-//   code (semantic, svabhava_checker.js): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT
+//   code (semantic, svabhava_checker.js): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT,
+//                                          DUPLICATE_NODE
 //
 // Grammar (EBNF):
 //   flux_program = "flux" identifier "{" declaration* "}"      (* exactly one flux block *)

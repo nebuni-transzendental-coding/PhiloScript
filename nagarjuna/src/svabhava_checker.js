@@ -2,12 +2,14 @@
 // The parser already rejects on syntax (SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
 // EMPTY_SOURCE). This checker inspects the graph properties of a successfully parsed
 // flux program and rejects when inherent existence (svabhava) creeps back in at the
-// graph level: cycles (self-causation), undefined sources, or duplicate roots.
+// graph level: cycles (self-causation), undefined sources, duplicate roots, or a
+// name declared twice.
 //
 // Contract (shared with flux_parser.js):
 //   Success:   { ok: true,  ast }
 //   Rejection: { ok: false, code, node, message }
-//   code (semantic, this file): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT
+//   code (semantic, this file): SVABHAVA_CYCLIC, UNDEFINED_SOURCE, DUPLICATE_ROOT,
+//                               DUPLICATE_NODE
 //
 // Hard claim boundary (verbatim, see nagarjuna/README.md):
 //   Level 3 WITHIN the flux sub-language. The host (lexer, checker, interpreter = JS)
@@ -21,21 +23,41 @@ class SvabhavaChecker {
             return this.reject('SYNTAX', ast, 'No flux program to check.');
         }
 
+        // 1) DUPLICATE_ROOT / DUPLICATE_NODE - every name is declared exactly once.
+        //
+        // This is not bookkeeping, it is what keeps the checks below honest. Both
+        // the cycle check and the interpreter read the declarations into a map
+        // keyed by name, so a second declaration for a name silently replaced the
+        // first. Two ways for svabhava to come back through that door, both
+        // accepted before this check existed:
+        //   a arises_from { b }; b arises_from { a }; a arises_from { r };
+        //     - a written cycle, hidden behind a later harmless redeclaration.
+        //   a arises_from { r }; root a given_from world;
+        //     - a node written as dependent, evaluated as an ungrounded root that
+        //       takes an injected value; the declared condition is dropped.
+        const seen = new Map();          // id -> 'root' | 'arises'
+        for (const d of ast.declarations) {
+            const kind = d.type === 'RootDecl' ? 'root' : 'arises';
+            const prev = seen.get(d.id);
+            if (prev === 'root' && kind === 'root') {
+                return this.reject('DUPLICATE_ROOT', d,
+                    "Root '" + d.id + "' is declared more than once. Every root must be unique.");
+            }
+            if (prev !== undefined) {
+                return this.reject('DUPLICATE_NODE', d,
+                    "'" + d.id + "' is declared more than once (as " + prev + ", then as " + kind +
+                    "). Every name arises exactly once, from exactly one set of conditions. A second " +
+                    "declaration would silently replace the first, and what the program states about " +
+                    "'" + d.id + "' would no longer be what the graph does.");
+            }
+            seen.set(d.id, kind);
+        }
+
         const roots = [];
         const arises = [];
         for (const d of ast.declarations) {
             if (d.type === 'RootDecl') roots.push(d);
             else if (d.type === 'ArisesDecl') arises.push(d);
-        }
-
-        // 1) DUPLICATE_ROOT - two 'root x'
-        const seenRoot = new Set();
-        for (const r of roots) {
-            if (seenRoot.has(r.id)) {
-                return this.reject('DUPLICATE_ROOT', r,
-                    "Root '" + r.id + "' is declared more than once. Every root must be unique.");
-            }
-            seenRoot.add(r.id);
         }
 
         // declared nodes = roots + dependent nodes

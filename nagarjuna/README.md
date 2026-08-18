@@ -33,7 +33,7 @@ Level 3 (in flux) has been reached.
 ```
 nagarjuna/
 ├── README.md                  # this text + hard boundary (verbatim)
-├── grammar.md                 # grammar (EBNF) + violation taxonomy (6 codes)
+├── grammar.md                 # grammar (EBNF) + violation taxonomy (7 codes)
 ├── src/
 │   ├── flux_parser.js         # recursive descent over lexer tokens; {ok,code,node,message}
 │   ├── svabhava_checker.js    # semantic checks + checkFlux(source)

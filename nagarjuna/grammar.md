@@ -28,7 +28,7 @@ combiner     = "identity" | "sum" | "mirror"                  (* runs only on fu
 - No production `identifier (":"|"=") literal`. A bare self-existent value cannot be
   formulated (decision: exclude svabhāva, do not merely disapprove of it).
 
-## Violation taxonomy (the 6 codes)
+## Violation taxonomy (the 7 codes)
 
 | Code | Detected where | Meaning |
 |------|----------------|---------|
@@ -38,10 +38,11 @@ combiner     = "identity" | "sum" | "mirror"                  (* runs only on fu
 | `SVABHAVA_CYCLIC` | checker (semantic) | Cycle in the `arises_from` graph, including the self-loop `a arises_from { a }`. Whatever arises from itself would be self-caused. |
 | `UNDEFINED_SOURCE` | checker (semantic) | `x arises_from { y }` where `y` is neither a root nor a dependent node. Every source must be grounded. |
 | `DUPLICATE_ROOT` | checker (semantic) | Two `root x`. Every root must be unique. |
+| `DUPLICATE_NODE` | checker (semantic) | A name declared twice in any other combination: a dependent node redeclared, or the same name used once as a root and once as a dependent node. A second declaration silently replaced the first, which let a written cycle pass unseen and let a dependent node be evaluated as an ungrounded root. |
 
 In addition the parser returns `SYNTAX` as a fallback for structural malformations that do
-not correspond to any of the six philosophical violations (e.g. two flux blocks, missing
-braces). The six above are the Level 3 core.
+not correspond to any of the seven philosophical violations (e.g. two flux blocks, missing
+braces). The seven above are the Level 3 core.
 
 ## Contract
 
@@ -52,7 +53,8 @@ braces). The six above are the Level 3 core.
 // Rejection:
 { ok: false, code, node, message }   // code ∈ {SVABHAVA_INHERENT, SVABHAVA_SELF_CAUSED,
                                      //          SVABHAVA_CYCLIC, EMPTY_SOURCE,
-                                     //          UNDEFINED_SOURCE, DUPLICATE_ROOT, SYNTAX}
+                                     //          UNDEFINED_SOURCE, DUPLICATE_ROOT,
+                                     //          DUPLICATE_NODE, SYNTAX}
 ```
 
 The entry point `checkFlux(source)` (in `svabhava_checker.js`) chains tokenize → parse →

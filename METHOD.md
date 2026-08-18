@@ -120,12 +120,12 @@ instances in two dimensions show that the *method* generalises, not the coincide
 | **Illegal state** | svabhāva — inherent existence (`x: 42`, self-caused root, cycle). | the dichotomy — two-way decision, `if/else`. |
 | **Enforcement dimension** | **data graph** (what arises from what). | **control flow** (how a decision is made). |
 | **Grammatical prohibition** | no production for `id : literal`; roots only `given_from world`. | no production for 2 branches; no `if/else`; three fixed roles. |
-| **Typed codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
+| **Typed codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`, `DUPLICATE_NODE`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
 | **Particular burden** | śūnya is *absorbing*: one missing source empties the node (cessation is transitive). | `transcend` obligatorily carries `affirm_eternal` (eternal recurrence as the acceptance criterion) — the third way is not free. |
-| **Proof suite** | `nagarjuna/tests/svabhava.test.html` (13 cases). | `nietzsche/tests/dichotomy.test.html` (12 cases). |
+| **Proof suite** | `nagarjuna/tests/svabhava.test.html` (15 cases). | `nietzsche/tests/dichotomy.test.html` (12 cases). |
 | **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. | Enforcement guarantees form and condition, not the wisdom of the action. |
 
-All cases run headless via `npm test` (currently **55/55**: host 23 + flux svabhāva 13 +
+All cases run headless via `npm test` (currently **57/57**: host 23 + flux svabhāva 15 +
 flux interpreter 7 + transform dichotomy 12) and visually in the browser harnesses.
 
 ---
