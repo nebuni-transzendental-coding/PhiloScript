@@ -202,22 +202,26 @@ The credibility of the approach depends on naming the limits as clearly as the s
 
 ## Position in the larger argument
 
-This artifact exists to support a larger, still unpublished manuscript on mathematization,
-whose central thesis is *philosophy → math → code → reality*. This document is the
-concrete evidence for it. Since that manuscript is not public, nothing here depends on it:
+This artifact belongs to a longer, unpublished line of work asking whether the step from
+philosophy to code has a translatable layer in between. That is the claim it exists to
+test. Nothing here depends on the rest of that work being available.
 
-- **Chapter 4 ("The Secret Layer"):** the claim that a translatable structure lies between
-  philosophy and code is no longer abstract here. `flux` and `transform` *are* that layer —
-  the philosophical thesis becomes grammar, the grammar becomes rejection, the rejection
-  becomes a passed contradiction test.
-- **Chapter 7 ("First Practical Implementation"):** the two sub-languages are two
-  demonstrable implementations — complete, tested, in two dimensions. Not sold as a
-  breakthrough but as a *scoped, demonstrated claim*. That modesty is exactly what makes
-  them load-bearing in the book.
+What the two sub-languages contribute is one **correction** to that claim, and it is worth
+stating plainly because it is the part that was earned rather than assumed. The
+intermediate layer was originally conceived as *formulas*: a philosophical statement
+restated as an equation that drives behaviour — `Existence(Individual) =
+f(Recognition(Community))`, and so on. That version does produce running code. Its problem
+is that the equation can be changed without anyone noticing, and a coefficient nobody can
+falsify is not a bridge from philosophy to anything.
 
-The next step that strengthens the argument is **not** a third philosophy (that only
-delays), but publication: making the suites verifiable via a CI badge, the repository
-public, and this METHOD.md the entry point for outsiders.
+`flux` and `transform` point at a different intermediate: a **grammar and a typed
+rejection relation**. Also mathematics, just not arithmetic — and, unlike a coefficient,
+not silently replaceable, because the counter-thesis then has no derivation at all. The
+layer is real; it was the wrong kind of formal.
+
+That is the whole contribution, and it is deliberately small: not that philosophy can be
+computed, but that in a narrow setting it can be made *unrepresentable to contradict* —
+in two dimensions, with a suite that would go red if it were not so.
 
 ---
 
