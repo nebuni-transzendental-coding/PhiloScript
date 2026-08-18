@@ -368,7 +368,7 @@
 <script>
     const THESIS = {
         flux: 'Thesis (Nagarjuna): nothing exists out of itself — everything arises from conditions. ' +
-              'Illegal state: <span class="illegal">svabhāva</span>, inhärente Existenz (ein Literalwert, ' +
+              'Illegal state: <span class="illegal">svabhāva</span>, inherent existence (a literal value, ' +
               'a root without <code>given_from world</code>, a cycle).',
         transform: 'Thesis (Nietzsche): every decision needs the third, value-creating way. ' +
               'Illegal state: the <span class="illegal">dichotomy</span> — a two-way decision, ' +
@@ -530,11 +530,11 @@
                 '<p class="verdict-message">The program contains no counter-thesis. Structure accepted.</p>' +
                 '</div>';
         } else {
-            const explain = EXPLAIN[result.code] || 'Struktureller Fallback ohne spezifischen philosophischen Code.';
+            const explain = EXPLAIN[result.code] || 'Structural fallback, with no specific philosophical code.';
             v.className = 'verdict reject';
             v.innerHTML =
                 '<div class="verdict-head"><span class="verdict-dot"></span>' +
-                '<span class="verdict-title">Abgelehnt</span></div>' +
+                '<span class="verdict-title">Rejected</span></div>' +
                 '<div class="verdict-body">' +
                 '<span class="code-pill">' + result.code + '</span>' +
                 '<p class="verdict-message">' + escapeHtml(result.message) + '</p>' +

@@ -7,7 +7,7 @@
 // moved, not reinvented. Nothing added, nothing left out:
 //   Lexer 8 · Parser 5 · Transpiler 6 · Integration 3.
 //
-// Fall-Vertrag: { name, description, run() } wobei run() { passed, detail } liefert.
+// Case contract: { name, description, run() }, where run() returns { passed, detail }.
 // detail = the result/error text the HTML page shows today
 // (Token-Listen, generierter JS-Code etc. als String).
 //
@@ -19,7 +19,7 @@ function makeHostCases(env) {
     const PhiloScriptParser = env.PhiloScriptParser;
     const PhiloScriptTranspiler = env.PhiloScriptTranspiler;
 
-    // Lexer ohne Argumente konstruieren -> still (verbose default false).
+    // Construct the lexer without arguments -> quiet (verbose defaults to false).
     function tokenize(code) {
         return new PhiloScriptLexer().tokenize(code);
     }

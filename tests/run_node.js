@@ -3,7 +3,7 @@
 // and runs them without a DOM and without a framework. No cases added,
 // none left out - just execution plus a report.
 //
-// Aufruf: node tests/run_node.js  (bzw. npm test)
+// Run: node tests/run_node.js  (or npm test)
 // Exit code: 0 if everything is green, otherwise 1.
 
 'use strict';
@@ -27,7 +27,7 @@ const { SVABHAVA_CASES } = require(path.join(__dirname, 'cases', 'svabhava_cases
 const { makeInterpreterCases } = require(path.join(__dirname, 'cases', 'interpreter_cases.js'));
 const { DICHOTOMY_CASES } = require(path.join(__dirname, 'cases', 'dichotomy_cases.js'));
 
-// ===== Report-Hilfsmittel =====
+// ===== Report helpers =====
 let totalPassed = 0;
 let totalFailed = 0;
 const suiteSummaries = [];
@@ -57,7 +57,7 @@ function finishSuite(suiteName, passed, failed) {
     console.log('-- ' + suiteName + ': ' + passed + '/' + total + ' passed --\n');
 }
 
-// ===== Suite 1: Host (Lexer 8 · Parser 5 · Transpiler 4 · Integration 3 · Native 3) =====
+// ===== Suite 1: Host (Lexer 8 · Parser 5 · Transpiler 6 · Integration 3 · Native 3) =====
 function runHostSuite() {
     console.log('=== Suite: Host ===');
     let passed = 0, failed = 0;
@@ -89,7 +89,7 @@ function runHostSuite() {
     return { passed: passed, failed: failed };
 }
 
-// ===== Suite 2: flux · svabhāva (13 Fälle) =====
+// ===== Suite 2: flux · svabhāva (15 cases) =====
 function runSvabhavaSuite() {
     console.log('=== Suite: flux · svabhāva ===');
     let passed = 0, failed = 0;
@@ -117,7 +117,7 @@ function runSvabhavaSuite() {
     return { passed: passed, failed: failed };
 }
 
-// ===== Suite 3: flux · interpreter (7 Suiten) =====
+// ===== Suite 3: flux · interpreter (7 cases) =====
 function runInterpreterSuite() {
     console.log('=== Suite: flux · interpreter ===');
     let passed = 0, failed = 0;
@@ -139,7 +139,7 @@ function runInterpreterSuite() {
         try {
             const I = quiet(function () { return s.build(); });
             ok = !!quiet(function () { return s.check(I); });
-            detail = ok ? undefined : (s.desc || 'check() lieferte false');
+            detail = ok ? undefined : (s.desc || 'check() returned false');
         } catch (e) {
             ok = false;
             detail = 'Uncaught: ' + e.message;

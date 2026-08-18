@@ -1,4 +1,4 @@
-// PhiloScript Parser - Transformiert Tokens zu Abstract Syntax Tree
+// PhiloScript Parser - turns tokens into an abstract syntax tree
 // Focus: ubuntu_entity constructs as the first step
 
 class PhiloScriptParser {
@@ -48,7 +48,7 @@ class PhiloScriptParser {
         return ast;
     }
     
-    // Parse verschiedene Statement-Typen
+    // Parse the statement kinds
     parseStatement() {
         const current = this.getCurrentToken();
         
@@ -343,10 +343,10 @@ class PhiloScriptParser {
         return {
             type: 'FluxProgram',
             name: result.ast.name,
-            sub: result.ast,               // eingebetteter Sub-AST
+            sub: result.ast,               // the embedded sub-AST
             philosophical: {
                 principle: 'nagarjuna',
-                dimension: 'Datengraph',
+                dimension: 'data graph',
                 meaning: 'svabhāva (inherent existence) is not expressible in this grammar',
                 level: 3
             },
@@ -380,7 +380,7 @@ class PhiloScriptParser {
             sub: result.ast,
             philosophical: {
                 principle: 'nietzsche',
-                dimension: 'Kontrollfluss',
+                dimension: 'control flow',
                 meaning: 'binary deciding (the dichotomy) is not expressible in this grammar',
                 level: 3
             },
@@ -411,7 +411,7 @@ class PhiloScriptParser {
         }
     }
     
-    // Parse Branch Body (Statements innerhalb overcome/remain/transcend)
+    // Parse a branch body (the statements inside overcome/remain/transcend)
     parseBranchBody() {
         const statements = [];
         
@@ -428,7 +428,7 @@ class PhiloScriptParser {
             
             this.expectToken('RBRACE');
         }
-        // Einzelnes Statement mit Semicolon
+        // A single statement terminated by a semicolon
         else {
             const stmt = this.parseBranchStatement();
             if (stmt) {
@@ -439,7 +439,7 @@ class PhiloScriptParser {
         return statements;
     }
     
-    // Parse einzelne Statements innerhalb von Branches
+    // Parse a single statement inside a branch
     parseBranchStatement() {
         // Both branch-body forms funnel through here, so one guard covers the block
         // form and the single-statement form. Without it the fallback at the bottom
@@ -458,10 +458,10 @@ class PhiloScriptParser {
             this.advance();
             
             if (this.checkToken('LPAREN')) {
-                // Funktionsaufruf
+                // Function call
                 this.expectToken('LPAREN');
                 
-                // Parse Arguments (vereinfacht)
+                // Parse arguments (simplified)
                 const args = [];
                 while (!this.checkToken('RPAREN') && !this.isAtEnd()) {
                     args.push(this.parseValue());
@@ -493,7 +493,7 @@ class PhiloScriptParser {
             'remain': 'Remaining - accept the tension and use it as a creative force', 
             'transcend': 'Self-overcoming - create an entirely new dimension beyond the dichotomy'
         };
-        return meanings[branchName] || 'Unbekannte Nietzscheanische Bewegung';
+        return meanings[branchName] || 'Unknown Nietzschean movement';
     }
     
     // Property Parser (key: value;)
@@ -522,7 +522,7 @@ class PhiloScriptParser {
         };
     }
     
-    // Value Parser - Verschiedene Datentypen
+    // Value parser - the data types
     parseValue() {
         const current = this.getCurrentToken();
         
@@ -573,7 +573,7 @@ class PhiloScriptParser {
         }
     }
     
-    // Philosophische Expressions
+    // The philosophical expressions
     parseDependsOnExpression() {
         this.expectToken('DEPENDS_ON');
         this.expectToken('LPAREN');
@@ -602,7 +602,7 @@ class PhiloScriptParser {
             type: 'EmergesFromExpression',
             philosophical: true,
             source: source,
-            meaning: 'Emergenz-Prinzip: Entstehung aus komplexeren Systemen'
+            meaning: 'Emergence: arising out of more complex systems'
         };
     }
     

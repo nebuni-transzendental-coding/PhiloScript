@@ -106,7 +106,7 @@ class PhiloScriptLexer {
         this.tokens = [];
     }
     
-    // Hauptmethode: Tokenisiert PhiloScript Code
+    // Main method: turns PhiloScript source into tokens
     tokenize(input) {
         if (this.verbose) {
             console.log('🔍 PhiloScript lexer starting...');
@@ -135,7 +135,7 @@ class PhiloScriptLexer {
             else if (char === '"' || char === "'") {
                 this.readString(char);
             }
-            // Zahlen
+            // Numbers
             else if (this.isDigit(char)) {
                 this.readNumber();
             }
