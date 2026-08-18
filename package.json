@@ -1,7 +1,7 @@
 {
   "name": "philoscript",
   "version": "0.1.0",
-  "description": "A philosophical programming language that thinks differently",
+  "description": "Research artifact: two sub-languages in which a philosophical counter-thesis is structurally unrepresentable",
   "main": "src/transpiler.js",
   "scripts": {
     "test": "node tests/run_node.js",

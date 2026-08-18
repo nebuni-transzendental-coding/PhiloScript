@@ -9,8 +9,6 @@ Nobody will write real programs in this. The value is in the evidence, not in th
 
 [![test](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml/badge.svg)](https://github.com/nebuni-transzendental-coding/PhiloScript/actions/workflows/test.yml)
 
-**A philosophical programming language that thinks differently.**
-
 PhiloScript is a research artifact exploring whether philosophy can be a *native, enforced* language construct — not a metaphor in variable names, but a structure the grammar itself makes unavoidable. Two sub-languages carry the claim: `flux` (Nagarjuna) and `transform` (Nietzsche).
 
 > **New here? Read [METHOD.md](./METHOD.md) first.** It explains the one idea that makes this
