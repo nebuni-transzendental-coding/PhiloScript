@@ -299,6 +299,18 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 
 ---
 
+## A note on names
+
+`flux` and `transform` are keywords inside this experiment, not product names. Several
+unrelated projects use the word "flux" — a query language, a GitOps tool, a UI pattern, a
+family of image models, a screen-colour utility. None of them has anything to do with this
+repository, and no association is implied. The same goes for `transform`, which is simply
+the most accurate English word for what the sub-language does.
+
+If you arrived here looking for one of those, this is not it.
+
+---
+
 ## License
 
 MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Jonas Landeck.

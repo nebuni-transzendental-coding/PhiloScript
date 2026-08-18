@@ -4,6 +4,13 @@ on:
   push:
   pull_request:
 
+# Least privilege: this workflow only reads the code and runs the suite.
+# Without this block the automatic GITHUB_TOKEN gets broader write scopes than
+# it needs - which matters once the repository is public and anyone can open a
+# pull request that triggers this run.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
