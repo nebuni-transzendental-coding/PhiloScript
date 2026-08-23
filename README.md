@@ -2,6 +2,7 @@
 
 **Type:** Language experiment · not a usable language
 **Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-08-18)
+*(Counts are stated here only; the rest of this README points back to this line.)*
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
 
@@ -19,7 +20,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## Status: Prototype (v0.1-test)
 
-**Tests:** 59/59 passing ✅ (`npm test`) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
+**Tests:** green ✅ (`npm test` — counts in the status line at the top) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
 
 **What This Means:**
 - ✅ **Tested & CI-verified:** `npm test` is green headless (host + both enforced sub-languages) and runs in GitHub Actions on every push
@@ -31,7 +32,7 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ## What Actually Works
 
-Based on the headless suite (`npm test`, 59/59):
+Based on the headless suite (`npm test`):
 
 ### ✅ Core Language Constructs
 ```philoscript
@@ -93,7 +94,7 @@ ubuntu_entity TestSystem { value: 42; }
 **Try It Yourself:**
 1. Open [poc/playground.html](./poc/playground.html) to try flux/transform yourself and see live accept/reject
 2. Open `tests/lexer.test.html` in browser to see tests running
-3. Run `npm test` for the full headless suite (59/59)
+3. Run `npm test` for the full headless suite
 
 ---
 
@@ -143,8 +144,9 @@ here.
 ### Run Tests
 ```bash
 # Node (headless). Runs both suites, and fails if either one does:
-#   59 language cases  (host 25 + flux svabhāva 15 + flux interpreter 7 + transform 12)
-#    9 embedding predictions (tests/falsify_dispatch.js)
+#   the language cases (host + flux + transform)
+#   the embedding predictions (tests/falsify_dispatch.js)
+# Per-suite breakdown: see "Testing Results" below.
 npm test
 
 # Or one at a time:
@@ -242,7 +244,8 @@ enforced sub-language and stays Level 1 (the trusted computing base); enforcemen
 
 ## Testing Results
 
-**`npm test` — 59/59 language cases plus 9/9 embedding predictions, headless, CI-verified:**
+**`npm test` — headless and CI-verified; the totals are in the status line at the top, the
+per-suite breakdown is here:**
 - Host suite: 25/25 ✅ (Lexer 8 · Parser 5 · Transpiler 6 · Integration 3 · **Native 3**)
 - flux sub-language (`nagarjuna/`): svabhāva must-reject 15/15 ✅ · interpreter 7/7 ✅
 - transform sub-language (`nietzsche/`): dichotomy must-reject 12/12 ✅
@@ -299,7 +302,7 @@ repository, and nothing here depends on them.
 **January 2026 (Week 3-4):** Git setup, i18n, privacy cleanup
 **July 2026:** Two enforced sub-languages — `flux` (Nagarjuna, data graph) and `transform`
 (Nietzsche, control flow); [METHOD.md](./METHOD.md) distilling the pattern; native integration of
-both into the host dispatch (Phase 5); `npm test` = 59/59, CI-verified
+both into the host dispatch (Phase 5); `npm test` green and CI-verified
 **Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics — *not* new
 enforced instances before publishing
 
@@ -321,7 +324,7 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 |--------|--------|----------|
 | Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green |
 | Method articulated | ✅ | [METHOD.md](./METHOD.md) — 6-step recipe, two-proof table |
-| Test coverage of the claim | ✅ | 59/59 headless, CI-verified; typed rejection per violation |
+| Test coverage of the claim | ✅ | headless suite green, CI-verified (counts at the top); typed rejection per violation |
 | Native integration | ✅ | `flux`/`transform` are host top-level statements (Phase 5) |
 | Documentation honesty | ✅ | hard claim boundary stated in every artifact |
 | Usable general-purpose language | ❌ by design | no type system, modules, or hardening — out of scope |
