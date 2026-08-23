@@ -262,6 +262,26 @@ PhiloScript is one artifact in a series of small, self-contained experiments on 
 philosophical structure can be enforced rather than merely named. The method it
 demonstrates is written up in [METHOD.md](./METHOD.md).
 
+### Sister projects
+
+Two later artifacts apply the same method one layer below the grammar, in the substrate
+rather than in what is sayable:
+
+- **[ANANKE](https://github.com/nebuni-transzendental-coding/ANANKE)** — a VM
+  ("transcendental substrate") in which no single execution context can constitute a value.
+  Built after PhiloScript as a substrate case study; its must-block suite runs 9/9.
+  [METHOD.md](./METHOD.md) and [REVIEW_embedding.md](./REVIEW_embedding.md) both cite it,
+  because there the must-reject suite was green while the load-bearing thesis was false — the
+  lesson that produced this repository's own embedding falsifier.
+- **[KARENZ](https://github.com/nebuni-transzendental-coding/KARENZ)** — a substrate in which
+  a value matures only through computation steps outside its own dependency cone. It carries a
+  formal proof and a falsifier suite (6/6), plus 2000 random runs without an invariant
+  violation and a negative control caught in 200 of 200 cases.
+
+The line is: PhiloScript is the method, ANANKE is the substrate case study that put it under
+load, KARENZ generalises it into a checking procedure. Neither is needed to read this
+repository, and nothing here depends on them.
+
 **References:**
 - Ubuntu philosophy: "I am because we are"
 - Nietzsche: Will-to-power as overcoming binary logic
