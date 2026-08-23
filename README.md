@@ -131,9 +131,14 @@ ubuntu_entity TestSystem { value: 42; }
 ## Getting Started
 
 ### Prerequisites
-- Modern browser (ES6+ support) OR Node.js v14+
+- Modern browser (ES6+ support) OR Node.js
 - Text editor
 - No build or installation needed!
+
+The suite has actually been run on **Node 20** (GitHub Actions) and **Node 24** (locally).
+`package.json` declares `"engines": { "node": ">=14" }` — that is an assumption from the
+language features the sources use, not a measurement. Nothing below Node 20 has been tested
+here.
 
 ### Run Tests
 ```bash

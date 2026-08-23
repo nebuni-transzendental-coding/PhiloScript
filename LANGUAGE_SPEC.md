@@ -419,7 +419,8 @@ Full Pipeline: <5ms end-to-end for typical programs
 
 ### Browser Support
 - ✅ Chrome, Firefox, Safari, Edge (ES6+)
-- ✅ Node.js v14+
+- ✅ Node.js — run on 20 (CI) and 24 (locally); `package.json` declares `>=14` as an
+  assumption, not a measurement
 - ⚠️ Older browsers (ES5): Not supported
 
 ### Transpilation Target
