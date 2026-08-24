@@ -42,7 +42,7 @@ Source Code (.philo)
 > shared Lexer → `transform_parser.js` → `dichotomy_checker.js` (rejects binary deciding with
 > typed codes). Level 3 within transform; host remains Level 1. Enforcement dimension:
 > **control flow** — the second dimension that turns the approach from a single instance into a
-> demonstrated method (see `../METHOD.md`).
+> demonstrated method (see `METHOD.md`).
 >
 > **Native integration (Phase 5, done):** `flux` and `transform` are now **native top-level
 > statements** in the host `parser.js` dispatch. When the parser meets a `flux`/`transform`

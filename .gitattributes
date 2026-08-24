@@ -1,3 +1,16 @@
+# Line endings. Seven tracked files carried CRLF because this rule was missing:
+# CITATION.cff, METHOD.md, PHILOSOPHY.md, REVIEW_embedding.md, nagarjuna/README.md,
+# nagarjuna/grammar.md and src/lexer.js. Without it a checkout on Windows converts
+# per local core.autocrlf, and the next commit from that machine shows every file
+# as changed. The sister repositories ANANKE and KARENZ carry the same rule.
+* text=auto eol=lf
+
+*.js   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.cff  text eol=lf
+*.html text eol=lf
+
 # GitHub's language bar is produced by Linguist, which only knows a fixed list of
 # languages. PhiloScript is not on it - and the extension .flux collides with an
 # unrelated language of the same name, so the example programs in nagarjuna/ were
