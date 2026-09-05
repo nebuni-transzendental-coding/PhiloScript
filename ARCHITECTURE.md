@@ -83,7 +83,7 @@ Source Code (.philo)
 
 **Performance:** O(n) where n = input length
 
-**Status:** ✅ Complete and tested (8/8 tests pass)
+**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
@@ -124,7 +124,7 @@ Source Code (.philo)
 
 **Performance:** O(m) where m = token count
 
-**Status:** ✅ Complete and tested (5/5 tests pass)
+**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
@@ -158,7 +158,7 @@ Source Code (.philo)
 
 **Performance:** O(p) where p = AST node count
 
-**Status:** ✅ Complete and tested (4/4 tests pass)
+**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
@@ -305,35 +305,37 @@ PhiloScript/
 - Real-time test execution in browser
 - Visual pass/fail indicators
 
-### Test Coverage
-- **Lexer:** 8 test cases
-- **Parser:** 5 test cases
-- **Transpiler:** 4 test cases
-- **Integration:** 3 end-to-end tests
+### Test Counts
 
-**Result:** 100% pass rate (20/20 tests)
+The counts live in one place — [README.md](./README.md), section "Testing Results", which
+states which suite covers what and when it last ran. They are deliberately not repeated here:
+two copies of a number are two numbers that can drift apart.
+
+What belongs here is the shape rather than the count: the browser harnesses in `tests/` and the
+Node runner both consume `tests/cases/`, so a case added there is picked up by every consumer
+without being written down twice. That is the same reason this section points instead of counts.
 
 ---
 
-## Performance Characteristics
+## Complexity
 
-### Typical Program (500 characters)
 ```
-Phase         Time      Complexity
-─────────────────────────────────
-Lexer:        <1ms      O(n)
-Parser:       <1ms      O(m)
-Transpiler:   <1ms      O(p)
-─────────────────────────────────
-Total:        ~3ms      O(n+m+p)
+Phase         Complexity
+────────────────────────
+Lexer:        O(n)
+Parser:       O(m)
+Transpiler:   O(p)
+────────────────────────
+Total:        O(n+m+p)
 ```
+
+These bounds are read off the implementation. No timings are stated: the repo
+contains no benchmark and no timing harness, so there is nothing to report.
 
 ### Memory Usage
 - Lexer: O(n) for token array
 - Parser: O(h) for AST height + recursion stack
 - Transpiler: O(p) for code string
-
-No memory leaks detected (simple lifecycle).
 
 ---
 
@@ -413,19 +415,6 @@ Pure JavaScript implementation with no external libraries.
 
 ---
 
-## Quality Metrics
-
-| Metric | Value | Status |
-|--------|-------|--------|
-| Test Pass Rate | 100% | ✅ |
-| Code Coverage | ~80% | ✅ |
-| Documentation | 30% | ⚠️ |
-| Performance | <5ms | ✅ |
-| Bug Count | 0 | ✅ |
-| Security Issues | 0 | ✅ |
-
----
-
 ## Contact & References
 
 - [LANGUAGE_SPEC.md](./LANGUAGE_SPEC.md) - Formal grammar
@@ -435,4 +424,4 @@ Pure JavaScript implementation with no external libraries.
 
 ---
 
-**Version:** 0.1 | **Status:** Prototype | **Last Updated:** 2026-01-29
+**Version:** 0.1-test | **Status:** Prototype | **Last Updated:** 2026-09-05

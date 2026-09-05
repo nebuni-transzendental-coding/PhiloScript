@@ -398,20 +398,18 @@ sub-languages are the exception, and they are the point — see `nagarjuna/gramm
 
 ---
 
-## Performance Characteristics
+## Complexity
 
 ```
 Lexer:         O(n) where n = input length
-               Typical: <1ms for 500-char input
-
 Parser:        O(m) where m = token count
-               Typical: <1ms for 50 tokens
-
 Transpiler:    O(p) where p = AST nodes
-               Typical: <1ms for 5 nodes
 
-Full Pipeline: <5ms end-to-end for typical programs
+Full Pipeline: O(n+m+p)
 ```
+
+These bounds are read off the implementation. No timings are stated: the repo
+contains no benchmark and no timing harness, so there is nothing to report.
 
 ---
 
@@ -432,9 +430,8 @@ Full Pipeline: <5ms end-to-end for typical programs
 
 ## Formal Specification Status
 
-**Version:** 0.1
-**Completeness:** ~70%
-**Last Updated:** 2026-01-29
+**Version:** 0.1-test
+**Last Updated:** 2026-09-05
 **Next Version:** 0.2 (planned)
 
 **What's Missing from Formal Spec:**
@@ -463,4 +460,4 @@ Full Pipeline: <5ms end-to-end for typical programs
 
 *This specification is a blueprint for making philosophy executable.*
 
-Version 0.1-test | Last Updated: 2026-01-29 | Status: Specification Phase
+Version 0.1-test | Status: Specification Phase

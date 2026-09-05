@@ -1,7 +1,7 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-08-18)
+**Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-09-05)
 *(Counts are stated here only; the rest of this README points back to this line.)*
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
@@ -238,8 +238,6 @@ Native integration keeps the hard claim boundary intact: the host only *dispatch
 enforced sub-language and stays Level 1 (the trusted computing base); enforcement happens inside
 `flux`/`transform`. See [ARCHITECTURE.md](./ARCHITECTURE.md) and [METHOD.md](./METHOD.md).
 
-**Performance:** <5ms for typical programs
-
 ---
 
 ## Testing Results
@@ -355,6 +353,4 @@ MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Jonas Landeck.
 
 **"I am because we are." — Ubuntu Principle**
 
-*A programming language that remembers philosophy is not decoration—it's the foundation.*
-
-Version 0.1-test | Last Updated: 2026-08-17 | Status: Research prototype (2 enforced instances, CI-verified)
+Version 0.1-test | Status: Research prototype (2 enforced instances, CI-verified)
