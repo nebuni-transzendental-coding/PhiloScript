@@ -281,19 +281,20 @@ Source Code (.philo)
 
 ```
 PhiloScript/
-├── src/
-│   ├── lexer.js       (431 lines, ~14 KB)
-│   ├── parser.js      (789 lines, ~26 KB)
-│   └── transpiler.js  (450 lines, ~15 KB)
+├── src/                  the host: lexer, parser, transpiler
 ├── tests/
-│   ├── lexer.test.html
-│   ├── parser.test.html
-│   ├── transpiler.test.html
-│   └── integration.test.html
-├── poc/
-├── examples/
-│   └── (future example programs)
-│   └── philoscript_autonomy_safeguards.md
+│   ├── cases/            the single source of truth for every case
+│   ├── run_node.js       headless runner (npm test)
+│   ├── falsify_dispatch.js   the embedding falsifier
+│   └── *.test.html       browser harnesses, same cases
+├── poc/playground.html   write flux/transform, watch the real checker respond
+├── nagarjuna/            the enforced flux sub-language
+└── nietzsche/            the enforced transform sub-language
+```
+
+No line counts and no file sizes: they are wrong the moment a line is added, and
+this section had carried three that no longer matched. What the tree is for is the
+shape — where enforcement lives, and that `tests/cases/` feeds both consumers.
 
 ---
 

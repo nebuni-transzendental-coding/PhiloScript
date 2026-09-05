@@ -225,10 +225,10 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 ```
 
 **Files:**
-- `src/lexer.js` (398 lines)
-- `src/parser.js` (704 lines) — including native `flux`/`transform` dispatch (Phase 5): it slices
+- `src/lexer.js`
+- `src/parser.js` — including native `flux`/`transform` dispatch (Phase 5): it slices
   a sub-block's tokens and delegates them verbatim to the enforcing sub-parser + checker
-- `src/transpiler.js` (403 lines)
+- `src/transpiler.js`
 - `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux, data-graph dimension):
   own parser, svabhāva checker, interpreter, tests, and demo. See [`nagarjuna/README.md`](./nagarjuna/README.md).
 - `nietzsche/` — the enforced `transform` sub-language (Level 3 within transform, control-flow
