@@ -10,7 +10,7 @@
 
 const path = require('path');
 
-// ===== Module laden (Pfade relativ zu __dirname, laufen aus jedem CWD) =====
+// ===== Load modules (paths relative to __dirname, so any CWD works) =====
 const PhiloScriptLexer = require(path.join(__dirname, '..', 'src', 'lexer.js'));
 const PhiloScriptParser = require(path.join(__dirname, '..', 'src', 'parser.js'));
 const PhiloScriptTranspiler = require(path.join(__dirname, '..', 'src', 'transpiler.js'));
@@ -68,8 +68,8 @@ function runHostSuite() {
         PhiloScriptTranspiler: PhiloScriptTranspiler
     });
 
-    // Reihenfolge: lexer, parser, transpiler, integration, native.
-    // 'native' = flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5);
+    // Order: lexer, parser, transpiler, integration, native.
+    // 'native' = flux/transform as top-level statements in the host dispatch (Phase 5);
     // the host parser resolves the sub-parsers and checkers via require itself.
     ['lexer', 'parser', 'transpiler', 'integration', 'native'].forEach(function (groupKey) {
         const cases = groups[groupKey];

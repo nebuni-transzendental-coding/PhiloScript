@@ -27,13 +27,13 @@ function makeInterpreterCases(env) {
     const suites = [
         {
             name: "Valid evaluation: mirror & identity",
-            desc: "setRoot breath=0.6, ground=0.4 => calm=0.24 (mirror/Produkt), focus=0.24 (identity).",
+            desc: "setRoot breath=0.6, ground=0.4 => calm=0.24 (mirror/product), focus=0.24 (identity).",
             build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); return I; },
             check: (I) => approx(I.get('calm'),0.24) && approx(I.get('focus'),0.24) && !I.isSunya('calm') && !I.isSunya('focus')
         },
         {
             name: "Withdraw is transitive (absorbing)",
-            desc: "withdraw('breath') => breath, calm, focus śūnya; ground bleibt lebendig.",
+            desc: "withdraw('breath') => breath, calm, focus śūnya; ground stays alive.",
             build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); return I; },
             check: (I) => I.isSunya('breath') && I.isSunya('calm') && I.isSunya('focus') && !I.isSunya('ground') && approx(I.get('ground'),0.4)
         },
@@ -45,7 +45,7 @@ function makeInterpreterCases(env) {
         },
         {
             name: "Revive: re-setting brings dependents back",
-            desc: "nach withdraw('breath') erneut setRoot('breath') => calm & focus wieder lebendig.",
+            desc: "after withdraw('breath'), setRoot('breath') again => calm & focus alive again.",
             build: () => { const I = makeInterp(cessation); I.setRoot('breath',0.6); I.setRoot('ground',0.4); I.withdraw('breath'); I.setRoot('breath',0.6); return I; },
             check: (I) => !I.isSunya('calm') && !I.isSunya('focus') && approx(I.get('focus'),0.24)
         },

@@ -223,9 +223,9 @@ const ubuntuCollective = new UbuntuCollective();
         this.indentLevel--;
         this.addLine('}');
         
-        // Ubuntu-Methods
+        // Ubuntu methods
         this.addLine('');
-        this.addLine('// Ubuntu-Methoden');
+        this.addLine('// Ubuntu methods');
         this.addLine('exists() {');
         this.indentLevel++;
         this.addLine('return ubuntuCollective.exists(this);');
@@ -254,7 +254,7 @@ const ubuntuCollective = new UbuntuCollective();
     transpileWillToTransform(willNode) {
         console.log(`🔥 Transpiling Will-to-Transform`);
         
-        // Erstelle Function Name basierend auf Condition
+        // Build the function name from the condition
         const functionName = this.generateFunctionName(willNode.condition);
         
         this.output += `// Will-to-Transform: Nietzschean decision logic\n`;
@@ -319,7 +319,7 @@ const ubuntuCollective = new UbuntuCollective();
         const declJson = JSON.stringify(node.sub.declarations, null, 2)
             .split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
 
-        this.output += `// flux-Programm "${node.name}" (Nagarjuna / Level-3)\n`;
+        this.output += `// flux program "${node.name}" (Nagarjuna / Level-3)\n`;
         this.output += `// Enforced: ${node.philosophical.meaning}\n`;
         this.output += `// Enforcement dimension: ${node.philosophical.dimension}. The block passed\n`;
         this.output += `// parser + SvabhavaChecker (svabhāva is not expressible).\n`;
@@ -335,7 +335,7 @@ const ubuntuCollective = new UbuntuCollective();
         this.output += `console.log('🌊 flux program accepted (Level-3):', flux_${node.name}.name);\n`;
     }
 
-    // transform (Nietzsche) → drei-Wege-Entscheidungsstruktur. Jede Entscheidung
+    // transform (Nietzsche) -> three-way decision structure. Every decision
     // carries overcome/remain/transcend; transcend obligatorily carries
     // affirm_eternal (enforced in the parser). The emitted record holds the checked roles.
     transpileTransformProgram(node) {
@@ -343,11 +343,11 @@ const ubuntuCollective = new UbuntuCollective();
         const decJson = JSON.stringify(node.sub.decisions, null, 2)
             .split('\n').map((l, i) => (i === 0 ? l : '  ' + l)).join('\n');
 
-        this.output += `// transform-Programm "${node.name}" (Nietzsche / Level-3)\n`;
+        this.output += `// transform program "${node.name}" (Nietzsche / Level-3)\n`;
         this.output += `// Enforced: ${node.philosophical.meaning}\n`;
         this.output += `// Enforcement dimension: ${node.philosophical.dimension}. The block passed\n`;
         this.output += `// parser + DichotomyChecker (no binary branching is expressible,\n`;
-        this.output += `// jede Entscheidung genau drei Rollen, transcend verpflichtend affirm_eternal).\n`;
+        this.output += `// every decision carries exactly three roles, transcend obligatorily affirm_eternal).\n`;
         this.output += `const transform_${node.name} = Object.freeze({\n`;
         this.output += `  kind: "TransformProgram",\n`;
         this.output += `  name: ${JSON.stringify(node.name)},\n`;
@@ -385,7 +385,7 @@ const ubuntuCollective = new UbuntuCollective();
         }
     }
     
-    // Kommentare
+    // Comments
     // A block comment may span several lines. Emitted verbatim behind '//',
     // every line after the first left the comment and was read as code.
     transpileComment(comment) {
@@ -393,7 +393,7 @@ const ubuntuCollective = new UbuntuCollective();
         this.output += `// ${text}\n`;
     }
     
-    // Utility-Methoden
+    // Utility methods
     addLine(line) {
         const indent = '  '.repeat(this.indentLevel);
         this.output += indent + line + '\n';
@@ -422,7 +422,7 @@ const ubuntuCollective = new UbuntuCollective();
     // Footer
     generateFooter() {
         this.output += `
-// PhiloScript Runtime aktiviert
+// PhiloScript runtime activated
 console.log('✨ PhiloScript Runtime loaded - Philosophy meets Code');
 console.log('🔮 Ubuntu Collective members:', ubuntuCollective.members.size);
 

@@ -1,15 +1,16 @@
-// HOST_CASES - the one source of truth for the four host suites (lexer, parser,
-// transpiler, integration). Consumed by the browser harnesses in tests/, by the
+// HOST_CASES - the one source of truth for the five host suites (lexer, parser,
+// transpiler, integration, native). Consumed by the browser harnesses in tests/, by the
 // regression guardrail (nagarjuna/tests/regression.test.html) and by the
 // by a Node runner (<script> global in the browser, module.exports in Node).
 //
 // The checking logic is ported VERBATIM from the previous HTML harnesses -
 // moved, not reinvented. Nothing added, nothing left out:
-//   Lexer 8 · Parser 5 · Transpiler 6 · Integration 3.
+//   Lexer 8 · Parser 5 · Transpiler 6 · Integration 3 · Native 3 = 25.
+// Native (3) was added in Phase 5; see the NATIVE section further down.
 //
 // Case contract: { name, description, run() }, where run() returns { passed, detail }.
 // detail = the result/error text the HTML page shows today
-// (Token-Listen, generierter JS-Code etc. als String).
+// (token lists, generated JS code etc. as a string).
 //
 // env = { PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler } - the
 // actual global class names from src/lexer.js, src/parser.js,
@@ -194,7 +195,7 @@ ubuntu_entity /* inline */ system {
 
                     const firstNode = ast.body[0];
 
-                    // Validierung exakt wie im Original-Harness.
+                    // Validation exactly as in the original harness.
                     let passed = true;
                     if (firstNode.type !== tc.expectedNodeType) {
                         passed = false;
@@ -408,14 +409,14 @@ ubuntu_entity /* inline */ system {
         };
     });
 
-    // ===== NATIVE (3) — flux/transform als Top-Level-Statements im Host-Dispatch (Phase 5) =====
+    // ===== NATIVE (3) — flux/transform as top-level statements in the host dispatch (Phase 5) =====
     // Checks that the two enforced sub-languages run natively through the SAME pipeline
     // (no longer merely "adjacent"): a mixed program is accepted and transpiled, and an
     // illegal sub-structure (dichotomy / cycle) is hard-rejected by the HOST pipeline -
     // the typed Level 3 code survives as parseError.philoRejection.code.
     //
     // Precondition: the host parser resolves FluxParser/SvabhavaChecker/TransformParser/
-    // DichotomyChecker selbst auf (globalThis im Browser, require in Node — resolveDep).
+    // DichotomyChecker itself (globalThis in the browser, require in Node — resolveDep).
     // In the browser the sub-scripts must therefore be loaded via <script> (see
     // tests/native.test.html); the Node runner finds them via require.
     const nativeRaw = [

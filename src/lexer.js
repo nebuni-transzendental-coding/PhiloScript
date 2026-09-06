@@ -6,7 +6,7 @@ class PhiloScriptLexer {
         // Per-token debug output only on request (verbose: true) - too noisy when embedded
         this.verbose = options.verbose === true;
 
-        // Definition aller PhiloScript Token-Typen
+        // Definition of all PhiloScript token types
         this.tokenTypes = {
             // Philosophical keywords
             UBUNTU_ENTITY: 'UBUNTU_ENTITY',
@@ -31,13 +31,13 @@ class PhiloScriptLexer {
             WORLD: 'WORLD',
 
             // Transform / Nietzsche sub-language (Level 3 within transform)
-            // overcome/remain/transcend existieren bereits oben als Host-Keywords.
+            // overcome/remain/transcend already exist above as host keywords.
             TRANSFORM: 'TRANSFORM',
             FACING: 'FACING',
             AGAINST: 'AGAINST',
             AFFIRM_ETERNAL: 'AFFIRM_ETERNAL',
 
-            // Standard Programmier-Tokens
+            // Standard programming tokens
             IDENTIFIER: 'IDENTIFIER',
             NUMBER: 'NUMBER',
             STRING: 'STRING',
@@ -57,7 +57,7 @@ class PhiloScriptLexer {
             LT: 'LT',                 // <
             EQ: 'EQ',                 // ==
             
-            // Spezielle Tokens
+            // Special tokens
             NEWLINE: 'NEWLINE',
             WHITESPACE: 'WHITESPACE',
             COMMENT: 'COMMENT',
@@ -143,7 +143,7 @@ class PhiloScriptLexer {
             else if (this.isAlpha(char) || char === '_') {
                 this.readIdentifierOrKeyword();
             }
-            // Zwei-Zeichen Operatoren
+            // Two-character operators
             else if (char === '=' && this.peekChar() === '=') {
                 this.addToken(this.tokenTypes.EQ, '==');
                 this.advance(2);
@@ -338,7 +338,7 @@ class PhiloScriptLexer {
         this.advance();
     }
     
-    // Utility-Methoden
+    // Utility methods
     isWhitespace(char) {
         return /\s/.test(char);
     }
@@ -377,7 +377,7 @@ class PhiloScriptLexer {
         return this.tokens;
     }
     
-    // Exportiere Tokens als JSON
+    // Export tokens as JSON
     exportTokens() {
         return {
             metadata: {

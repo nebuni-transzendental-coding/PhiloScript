@@ -70,8 +70,10 @@ Source Code (.philo)
 
 **Key Components:**
 - `PhiloScriptLexer` class
-- Token type definitions (36 types: 30 host + 6 flux sub-language)
-- Keyword mapping (17 keywords: 11 host + 6 flux sub-language)
+- Token type definitions (43 types: 33 host + 6 flux + 4 transform sub-language)
+- Keyword mapping (22 keywords: 12 host + 6 flux + 4 transform sub-language)
+  (counted from `this.tokenTypes` / `this.keywords` in `src/lexer.js`;
+  the keyword map has 24 entries, 2 of which — `true`/`false` — lex as BOOLEAN literals)
 - Character classification utilities
 
 **Algorithm:**
@@ -151,7 +153,7 @@ Source Code (.philo)
 
 **Code Generation Rules:**
 - `UbuntuEntity` → UbuntuCollective instance
-- `will_to_transform` → JavaScript switch-like structure
+- `will_to_transform` → a `WillToTransformEngine` with one closure per branch; `execute()` runs all three, it does not select one (see LANGUAGE_SPEC.md, "Will-to-Transform")
 - `depends_on()` → Method call on collective
 - `emerges_from()` → Method call on collective
 - Properties → Object literal assignments

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,19 +41,19 @@
 </head>
 <body>
     <div class="container">
-        <h1>🌀 flux · Interpreter (Nirodha / Cessation)</h2>
+        <h1>🌀 flux · Interpreter (Nirodha / Cessation)</h1>
         <p class="subtitle">
             Dependent arising (pratītyasamutpāda) + cessation. śūnya is <b>absorbing</b>:
             if even one source drops out, the node - and everything transitively dependent - becomes śūnya.
         </p>
         <div class="controls">
             <button onclick="runAll()">▶ Run suite</button>
-            <button onclick="location.reload()">↻ Neu laden</button>
+            <button onclick="location.reload()">↻ Reload</button>
         </div>
         <div class="verdict" id="verdict"></div>
         <div class="test-grid" id="testGrid"></div>
         <div class="summary" id="summary" style="display:none;">
-            <h2>📊 Zusammenfassung</h2>
+            <h2>📊 Test Summary</h2>
             <div class="stats" id="stats"></div>
         </div>
     </div>
@@ -115,7 +115,7 @@
 
             const v = document.getElementById('verdict');
             if (failed === 0) { v.className = 'verdict green'; v.textContent = '✓ Interpreter behaviour confirmed — ' + passed + '/' + total + '. śūnya propagates absorbingly and transitively.'; }
-            else { v.className = 'verdict red'; v.textContent = '✗ ' + failed + ' von ' + total + ' Suiten rot. Siehe Details.'; }
+            else { v.className = 'verdict red'; v.textContent = '✗ ' + failed + ' of ' + total + ' suites red. See details.'; }
 
             const rate = total ? Math.round((passed/total)*100) : 0;
             document.getElementById('stats').innerHTML =
@@ -137,7 +137,7 @@
             div.innerHTML =
                 '<h3>' + icon + ' Suite ' + n + ': ' + escapeHtml(s.name) + '</h3>' +
                 '<div class="desc">' + escapeHtml(s.desc) + '</div>' + nodes +
-                (res.err ? '<div class="detail" style="color:#ff6666">Fehler: ' + escapeHtml(res.err) + '</div>' : '');
+                (res.err ? '<div class="detail" style="color:#ff6666">Error: ' + escapeHtml(res.err) + '</div>' : '');
             return div;
         }
 

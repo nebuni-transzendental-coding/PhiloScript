@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -303,7 +303,7 @@
 <div class="wrap">
 
     <header>
-        <div class="kicker">PhiloScript · Widerspruchstest</div>
+        <div class="kicker">PhiloScript · Contradiction test</div>
         <h1>Write the <span>counter-thesis</span>. Watch it get rejected.</h1>
         <p class="lede">
             Every suite in this project shows headlessly that illegal states are rejected.
@@ -315,7 +315,7 @@
             <b>Hard claim boundary:</b> Level 3 <b>within</b> the respective sub-language. The host
             (lexer, checker = this JavaScript) remains Level 1 — the admitted trusted
             base. What is enforced is the <b>form</b> of the counter-thesis, not the wisdom of its content.
-            Mehr dazu: <code>METHOD.md</code>.
+            More on this: <code>METHOD.md</code>.
         </div>
     </header>
 
@@ -332,17 +332,17 @@
 
     <main class="bench" id="panel-flux" role="tabpanel" aria-labelledby="tab-flux">
         <section class="panel">
-            <div class="panel-label">Quelltext</div>
+            <div class="panel-label">Source</div>
             <textarea id="source" spellcheck="false"></textarea>
             <div class="presets" id="presets"></div>
             <div class="run-row">
                 <button class="run" onclick="runCheck()">Check →</button>
-                <span class="run-hint" id="run-hint">Strg/Cmd+Enter im Textfeld</span>
+                <span class="run-hint" id="run-hint">Ctrl/Cmd+Enter in the text area</span>
             </div>
         </section>
 
         <section class="panel">
-            <div class="panel-label">Urteil</div>
+            <div class="panel-label">Verdict</div>
             <div class="verdict" id="verdict">
                 <div class="verdict-body">
                     <p class="verdict-idle">Nothing checked yet. Pick a preset or write your own code, then hit "Check".</p>
@@ -372,7 +372,7 @@
               'a root without <code>given_from world</code>, a cycle).',
         transform: 'Thesis (Nietzsche): every decision needs the third, value-creating way. ' +
               'Illegal state: the <span class="illegal">dichotomy</span> — a two-way decision, ' +
-              '<code>if/else</code>, ein <code>transcend</code> ohne <code>affirm_eternal</code>.'
+              '<code>if/else</code>, a <code>transcend</code> without <code>affirm_eternal</code>.'
     };
 
     const PRESETS = {
@@ -524,7 +524,7 @@
             v.className = 'verdict ok';
             v.innerHTML =
                 '<div class="verdict-head"><span class="verdict-dot"></span>' +
-                '<span class="verdict-title">Angenommen</span></div>' +
+                '<span class="verdict-title">Accepted</span></div>' +
                 '<div class="verdict-body">' +
                 '<span class="code-pill">ok: true</span>' +
                 '<p class="verdict-message">The program contains no counter-thesis. Structure accepted.</p>' +

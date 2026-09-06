@@ -8,7 +8,11 @@ This specification documents PhiloScript v0.1-test, derived from the actual impl
 
 ## Lexical Grammar
 
-### Keywords (11 total)
+### Keywords (12 host keywords)
+
+Counted from `this.keywords` in `src/lexer.js`: 12 host entries, listed below. The
+sub-languages add 6 (`flux`) and 4 (`transform`); `true`/`false` sit in the same map but
+lex as BOOLEAN literals, not keywords. See "Reserved Words" for the full tally.
 
 ```
 ubuntu_entity          will_to_transform      overcome
@@ -21,7 +25,7 @@ transient              depends_on             emerges_from
 
 | Category | Tokens |
 |----------|--------|
-| **Keywords** | 11 (listed above) |
+| **Keywords** | 12 host (listed above); 22 including both sub-languages |
 | **Literals** | NUMBER, STRING, BOOLEAN |
 | **Identifiers** | `[a-zA-Z_][a-zA-Z0-9_]*` |
 | **Delimiters** | `{` `}` `(` `)` `;` `:` `,` `.` |
@@ -152,8 +156,18 @@ will_to_transform(condition) {
 - `overcome`: Surpass the limitation through creative transformation
 - `remain`: Work with the tension, embrace paradox
 - `transcend`: Create entirely new dimension beyond the dichotomy
-- Exactly one branch executes (implementation-dependent choice)
-- Encodes Nietzschean will-to-power logic
+- **All three branches execute.** The transpiler wraps each branch body in a closure and
+  registers it on a `WillToTransformEngine` (`.overcome()`, `.remain()`, `.transcend()`).
+  `execute()` then calls every registered branch in source order — overcome, remain,
+  transcend — and collects the return values in a `perspectives` object, which
+  `synthesizeResults()` returns. There is no condition test and no branch selection: the
+  `condition` given to `will_to_transform(...)` is logged and passed through, never
+  evaluated. See `src/transpiler.js`, `WillToTransformEngine.execute()`.
+- A branch is skipped only if it was never declared; a declared branch always runs
+- Encodes Nietzschean will-to-power logic *by naming*, not by enforcement: the host is a
+  Level-1 descriptive prototype (see `README.md`). The three-way form is what the syntax
+  requires; the runtime does not choose between the three. The enforced three-way decision
+  lives in the `transform` sub-language (Nietzsche), not here
 
 ### Philosophical Operators
 
@@ -206,8 +220,12 @@ Associativity: Left-to-right for binary ops
 
 ## Reserved Words
 
-The host language reserves 11 keywords. The `flux` sub-language (Nagarjuna) adds 6 more
-(see `nagarjuna/grammar.md` for its grammar). None can be used as identifiers:
+The host language reserves 12 keywords. The `flux` sub-language (Nagarjuna) adds 6 more and
+the `transform` sub-language (Nietzsche) 4 more — 22 in total (see `nagarjuna/grammar.md`
+and `nietzsche/grammar.md` for their grammars). `overcome`, `remain` and `transcend` are
+host keywords that `transform` reuses; they are counted once, with the host. `true` and
+`false` are recognised in the same lookup table but lex as BOOLEAN literals, so they are not
+counted as keywords. None of these can be used as identifiers:
 
 ```
 (* Host language *)
@@ -217,7 +235,13 @@ transient, depends_on, emerges_from, true, false
 
 (* flux sub-language (Nagarjuna) *)
 flux, root, arises_from, given_from, via, world
+
+(* transform sub-language (Nietzsche) *)
+transform, facing, against, affirm_eternal
 ```
+
+All counts in this section are taken from `this.keywords` in `src/lexer.js`:
+`Object.keys(lexer.keywords).length` is 24, of which 2 (`true`, `false`) map to BOOLEAN.
 
 ---
 
@@ -347,11 +371,42 @@ ubuntu_entity System {
 }
 ```
 
-**Becomes:**
+**Becomes** — actual transpiler output for the program above (generated header and footer
+omitted; trailing whitespace on blank lines stripped):
 ```javascript
-const System = new UbuntuCollective();
-System.members.add({ name: "Test", value: 42 });
+// Ubuntu Entity: "System"
+// Philosophical Principle: I am because we are
+class System {
+  constructor() {
+    // Ubuntu principle: existence through the collective
+    ubuntuCollective.acknowledge(this);
+    this._properties = {};
+    this._philosophical = {
+      principle: "ubuntu",
+      meaning: "I am because we are",
+      collective: true
+    };
+    this.name = "Test";
+    this.value = 42;
+  }
+
+  // Ubuntu methods
+  exists() {
+    return ubuntuCollective.exists(this);
+  }
+
+  through(others) {
+    console.log(`${this.constructor.name} exists through:`, others);
+    return `I am because we are: ${JSON.stringify(others)}`;
+  }
+}
+
+let system_1 = new System();
+console.log('🔮 Ubuntu Entity created:', system_1.constructor.name);
 ```
+
+The instance suffix (`_1`) is `instanceCounter`, incremented once per `transpile()` call so
+repeated runs do not collide.
 
 ### Will-to-Transform → JavaScript
 ```philoscript
@@ -362,18 +417,54 @@ will_to_transform(x) {
 }
 ```
 
-**Becomes:**
+**Becomes** — actual transpiler output for the program above (generated header and footer
+omitted; trailing whitespace on blank lines stripped):
 ```javascript
-if (/* overcome chosen */) {
+// Will-to-Transform: Nietzschean decision logic
+// Condition: {"type":"Identifier","name":"x"}
+function willToTransform_x(condition) {
+  console.log("🔥 Will-to-Transform activated for:", condition);
+
+  const willEngine = new WillToTransformEngine(condition);
+
+  // OVERCOME Branch
+  // Overcoming - transcend the present situation through creative will
+  willEngine.overcome(() => {
+    console.log('  Executing: f');
     f();
-} else if (/* remain chosen */) {
+    return "overcome path completed";
+  });
+
+  // REMAIN Branch
+  // Remaining - accept the tension and use it as a creative force
+  willEngine.remain(() => {
+    console.log('  Executing: g');
     g();
-} else {
+    return "remain path completed";
+  });
+
+  // TRANSCEND Branch
+  // Self-overcoming - create an entirely new dimension beyond the dichotomy
+  willEngine.transcend(() => {
+    console.log('  Executing: h');
     h();
+    return "transcend path completed";
+  });
+
+  // Execute philosophical decision
+  return willEngine.execute();
 }
+
+// Test the Will-to-Transform
+const result = willToTransform_x("x");
+console.log('🎯 Will-to-Transform Result:', result);
 ```
 
-(Choice mechanism determined at runtime by philosophical evaluator)
+There is no `if`/`else if`/`else` and no choice mechanism. `execute()` runs `f()`, `g()` and
+`h()` — in that order — and returns
+`{ condition, perspectives: { overcome, remain, transcend }, synthesis }`. Earlier revisions
+of this document showed mutually exclusive branches here; the implementation has never done
+that.
 
 ---
 

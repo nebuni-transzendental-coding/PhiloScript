@@ -339,7 +339,7 @@ class PhiloScriptParser {
             throw err;
         }
 
-        console.log(`✨ flux-Programm "${result.ast.name}" accepted natively (Level 3 enforced).`);
+        console.log(`✨ flux program "${result.ast.name}" accepted natively (Level 3 enforced).`);
         return {
             type: 'FluxProgram',
             name: result.ast.name,
@@ -373,7 +373,7 @@ class PhiloScriptParser {
             throw err;
         }
 
-        console.log(`✨ transform-Programm "${result.ast.name}" accepted natively (Level 3 enforced).`);
+        console.log(`✨ transform program "${result.ast.name}" accepted natively (Level 3 enforced).`);
         return {
             type: 'TransformProgram',
             name: result.ast.name,

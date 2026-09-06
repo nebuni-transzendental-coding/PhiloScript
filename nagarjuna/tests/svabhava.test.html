@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -84,14 +84,14 @@
 
         <div class="controls">
             <button onclick="runAllTests()">▶ Run suite</button>
-            <button onclick="location.reload()">↻ Neu laden</button>
+            <button onclick="location.reload()">↻ Reload</button>
         </div>
 
         <div class="verdict" id="verdict"></div>
         <div class="test-grid" id="testGrid"></div>
 
         <div class="summary" id="summary" style="display:none;">
-            <h2>📊 Zusammenfassung</h2>
+            <h2>📊 Test Summary</h2>
             <div class="stats" id="stats"></div>
         </div>
     </div>
@@ -148,9 +148,9 @@
             const rate = total ? Math.round((passed / total) * 100) : 0;
             stats.innerHTML =
                 stat(passed, 'tests passed', false) +
-                stat(failed, 'Tests rot', failed > 0) +
-                stat(total, 'Gesamt', false) +
-                stat(rate + '%', 'Quote', failed > 0);
+                stat(failed, 'tests failed', failed > 0) +
+                stat(total, 'total', false) +
+                stat(rate + '%', 'pass rate', failed > 0);
             summary.style.display = 'block';
         }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,7 +56,7 @@
         </div>
 
         <div class="panel">
-            <h2>graphie &amp; kontrolle</h2>
+            <h2>graph &amp; controls</h2>
             <div class="layout">
                 <div>
                     <div class="graph-wrap">
@@ -72,7 +72,7 @@
                         <button class="revive" id="btn-breath" onclick="toggleRoot('breath', 0.6)">setRoot breath (0.6)</button>
                         <button class="revive" id="btn-ground" onclick="toggleRoot('ground', 0.4)">setRoot ground (0.4)</button>
                         <button class="reset" onclick="resetAll()">↺ all śūnya</button>
-                        <button class="reset" onclick="fillAll()">⚡ beide roots</button>
+                        <button class="reset" onclick="fillAll()">⚡ both roots</button>
                     </div>
                     <div class="states" id="states"></div>
                     <div class="reading" id="reading"></div>
@@ -81,7 +81,7 @@
         </div>
 
         <div class="panel">
-            <h2>flux-quelltext</h2>
+            <h2>flux source</h2>
             <div class="code" id="source"></div>
         </div>
     </div>
@@ -145,7 +145,7 @@
             const svg = document.getElementById('graph');
             const parts = [];
 
-            // Kanten
+            // Edges
             EDGES.forEach(([a, b]) => {
                 const pa = POS[a], pb = POS[b];
                 const liveSrc = !snap[a].sunya, liveDst = !snap[b].sunya;
@@ -175,14 +175,14 @@
 
             svg.innerHTML = parts.join('');
 
-            // Status-Liste
+            // State list
             const states = document.getElementById('states');
             states.innerHTML = interp.snapshot().map(s =>
                 `<div class="state-row ${s.sunya?'sunya':'live'}"><span class="dot ${s.sunya?'sunya':'live'}"></span>` +
                 `<b>${s.id}</b> = ${s.sunya ? 'śūnya' : fmt(s.value)}</div>`
             ).join('');
 
-            // Buttons-Label aktualisieren
+            // Update the button labels
             setBtn('btn-breath', 'breath', rootState.breath, rootValues.breath);
             setBtn('btn-ground', 'ground', rootState.ground, rootValues.ground);
 
@@ -215,7 +215,7 @@
 
         function fmt(v) { return (typeof v === 'number') ? (Math.round(v * 1e4) / 1e4) : String(v); }
 
-        // Quelltext anzeigen + initialisieren
+        // Show the source and initialise
         document.getElementById('source').textContent = SOURCE;
         buildInterp();
         render();

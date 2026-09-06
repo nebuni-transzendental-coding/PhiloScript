@@ -35,7 +35,7 @@ const DICHOTOMY_CASES = [
         transcend: revalue() affirm_eternal;
     }
 }`,
-        description: "Zwei verschieden benannte Entscheidungen, je drei Wege. => ok."
+        description: "Two differently named decisions, three ways each. => ok."
     },
     {
         name: "Violation: binary decision (only two branches)",

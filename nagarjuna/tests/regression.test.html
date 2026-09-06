@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhiloScript - Regression-Guardrail (flux-Lexer-Erweiterung)</title>
+    <title>PhiloScript - Regression guardrail (flux lexer extension)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -52,7 +52,7 @@
 
         <div class="controls">
             <button onclick="runAll()">▶ Run all</button>
-            <button onclick="location.reload()">↻ Neu laden</button>
+            <button onclick="location.reload()">↻ Reload</button>
         </div>
 
         <div class="verdict" id="verdict"></div>
@@ -70,12 +70,12 @@
             <div class="grid" id="transpilerGrid"></div>
         </div>
         <div class="section">
-            <h2>Integration <span class="count">(Pipeline-Smoke · tokenize → parse → transpile)</span></h2>
+            <h2>Integration <span class="count">(pipeline smoke · tokenize → parse → transpile)</span></h2>
             <div class="grid" id="integrationGrid"></div>
         </div>
 
         <div class="summary" id="summary" style="display:none;">
-            <h2>📊 Gesamt-Zusammenfassung</h2>
+            <h2>📊 Overall Test Summary</h2>
             <div class="stats" id="stats"></div>
         </div>
     </div>
@@ -159,7 +159,7 @@
             const rate = totals.total ? Math.round((totals.passed / totals.total) * 100) : 0;
             document.getElementById('stats').innerHTML =
                 stat(totals.passed, 'passed', false) + stat(totals.failed, 'red', totals.failed > 0) +
-                stat(totals.total, 'gesamt', false) + stat(rate + '%', 'Quote', totals.failed > 0);
+                stat(totals.total, 'total', false) + stat(rate + '%', 'pass rate', totals.failed > 0);
             document.getElementById('summary').style.display = 'block';
         }
 
