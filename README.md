@@ -18,6 +18,36 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 ---
 
+## Why this exists
+
+PhiloScript is not a tool and solves no problem. It is one of three artifacts
+testing a single methodological question:
+
+> Can a philosophical premise **generate** a mechanism that an engineer would never
+> have built out of expediency — or does the name of the premise merely get pinned
+> afterwards onto a mechanism that was obvious anyway?
+
+The enemy is not reducibility — every computable system can be reduced to something
+— but **decoration**: a mechanism that would be identical without the premise.
+Naming a variable `karma` is decoration. The question is whether a premise can force
+a structure that nobody would otherwise have chosen.
+
+PhiloScript asks it at the level of **grammar**. Not whether a program can be made
+to behave philosophically, but whether the counter-thesis can be made impossible to
+write down. That is why the evidence here is a must-reject suite rather than a
+feature list: a feature shows what the language permits, and only a rejection can
+carry a claim about what is unsayable.
+
+Three artifacts, one investigation, each at its own level:
+
+| | Where the premise sits |
+|---|---|
+| **PhiloScript** (this repository) | in the **grammar** — what can be said. The methodological precursor. |
+| [**ANANKE**](https://github.com/nebuni-transzendental-coding/ANANKE) | in the **substrate** — what can be carried out. The substrate case study. |
+| [**KARENZ**](https://github.com/nebuni-transzendental-coding/KARENZ) | in the **substrate** — what becomes readable, and by what. |
+
+---
+
 ## Status: Prototype (v0.1-test)
 
 **Tests:** green ✅ (`npm test` — counts in the status line at the top) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
