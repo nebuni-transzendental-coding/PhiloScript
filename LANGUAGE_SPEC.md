@@ -2,7 +2,7 @@
 
 **Formal language definition and grammar**
 
-This specification documents PhiloScript v0.1-test, derived from the actual implementation in `src/lexer.js`, `src/parser.js`, and `src/transpiler.js`.
+This specification documents PhiloScript v0.1.0, derived from the actual implementation in `src/lexer.js`, `src/parser.js`, and `src/transpiler.js`.
 
 ---
 
@@ -345,7 +345,10 @@ will_to_transform(problem) {
 - Error recovery (basic synchronization)
 - Runtime dependency checking (declaration only)
 
-### ❌ Not Yet Implemented
+### ❌ Not implemented, and not planned
+
+The host language is not being developed further (see [METHOD.md](./METHOD.md), "What
+this method is NOT"). The list says what is absent, not what comes next.
 - Arithmetic operators (+, -, *, /)
 - Logical operators (&&, ||, !)
 - Comparison chains (a < b < c)
@@ -507,9 +510,12 @@ contains no benchmark and no timing harness, so there is nothing to report.
 ## Compatibility Notes
 
 ### Browser Support
-- ✅ Chrome, Firefox, Safari, Edge (ES6+)
-- ✅ Node.js — run on 20 (CI) and 24 (locally); `package.json` declares `>=14` as an
-  assumption, not a measurement
+- ✅ Chromium — the playground and every browser harness run without a script error
+  (Playwright, 2026-10-08)
+- ~~✅ Chrome, Firefox, Safari, Edge (ES6+)~~ — Firefox, Safari and Edge have not been
+  tested; the sources use ES6 and nothing engine-specific
+- ✅ Node.js — run on 22 and 24 (CI) and 24 (locally); `package.json` declares `>=14` as
+  an assumption, not a measurement
 - ⚠️ Older browsers (ES5): Not supported
 
 ### Transpilation Target
@@ -521,24 +527,24 @@ contains no benchmark and no timing harness, so there is nothing to report.
 
 ## Formal Specification Status
 
-**Version:** 0.1-test
-**Last Updated:** 2026-09-05
-**Next Version:** 0.2 (planned)
+**Version:** 0.1.0
+**Last Updated:** 2026-10-08
+~~**Next Version:** 0.2 (planned)~~ — no further version is planned
 
-**What's Missing from Formal Spec:**
-- Type system rules (planned)
-- Module system grammar (planned)
-- Error handling specification (planned)
-- Memory model (planned)
-- Concurrency model (planned)
+**What's Missing from Formal Spec:** type system rules, a module system grammar, a full
+error handling specification, a memory model, a concurrency model. ~~Each was marked
+"(planned)"~~; none is.
 
 ---
 
 ## Reference
 
-**Grammar Source:** `src/parser.js` (lines 1-500)
-**Tokens Source:** `src/lexer.js` (lines 1-350)
-**Transpilation Rules:** `src/transpiler.js` (lines 1-400)
+**Grammar Source:** `src/parser.js`
+**Tokens Source:** `src/lexer.js`
+**Transpilation Rules:** `src/transpiler.js`
+
+(The line ranges once given here had gone stale as the files grew; function names are
+used where a location matters.)
 
 **See Also:**
 - [PHILOSOPHY.md](./PHILOSOPHY.md) - Semantic meaning
@@ -549,6 +555,8 @@ contains no benchmark and no timing harness, so there is nothing to report.
 
 **"Language is the house of being." — Martin Heidegger**
 
-*This specification is a blueprint for making philosophy executable.*
+~~*This specification is a blueprint for making philosophy executable.*~~
+*Correction (2026-10-08): it specifies a host language that names philosophy and
+enforces none — see [METHOD.md](./METHOD.md) for the two sub-languages that do.*
 
-Version 0.1-test | Status: Specification Phase
+Version 0.1.0 | Status: Research artifact

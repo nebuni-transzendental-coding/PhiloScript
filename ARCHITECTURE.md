@@ -7,7 +7,7 @@
 ## System Overview
 
 ```
-Source Code (.philo)
+Source code (a string)
         ↓
     [LEXER]           (src/lexer.js)
         ↓
@@ -25,6 +25,9 @@ Source Code (.philo)
         ↓
     Execution Result
 ```
+
+There is no file reader and no command-line tool: the pipeline is called from
+JavaScript, by the test runners and the browser pages.
 
 **Pipeline Characteristics:**
 - Single-pass lexical analysis
@@ -44,7 +47,7 @@ Source Code (.philo)
 > **control flow** — the second dimension that turns the approach from a single instance into a
 > demonstrated method (see `METHOD.md`).
 >
-> **Native integration (Phase 5, done):** `flux` and `transform` are now **native top-level
+> **Native integration:** `flux` and `transform` are **native top-level
 > statements** in the host `parser.js` dispatch. When the parser meets a `flux`/`transform`
 > keyword it slices the block's tokens (brace-matched, plus a synthetic EOF) and delegates them
 > **verbatim** to the sub-parser + checker — the slice *is* a whole sub-program to them, so the
@@ -100,7 +103,7 @@ Source Code (.philo)
 - `PhiloScriptParser` class
 - Statement parsers (ubuntu_entity, will_to_transform, cosmic_sync)
 - Native sub-language dispatch (flux, transform) — slices block tokens and delegates to the
-  enforcing sub-parser + checker (Phase 5)
+  enforcing sub-parser + checker
 - Expression parsers
 - Error recovery mechanism
 - Philosophical metadata injection
@@ -117,7 +120,7 @@ Source Code (.philo)
 - `parse()` - Main entry point
 - `parseUbuntuEntity()` - Parse collective entities
 - `parseWillToTransform()` - Parse three-way decisions
-- `parseFluxProgram()` / `parseTransformProgram()` - Native sub-language dispatch (Phase 5):
+- `parseFluxProgram()` / `parseTransformProgram()` - Native sub-language dispatch:
   slice the block, delegate to the enforcing sub-parser + checker, hard-reject on violation
 - `sliceBlockTokens()` - Brace-matched token slice for a native sub-block (+ synthetic EOF)
 - `resolveDep()` - Resolve a sub-language dependency (browser global, else Node `require`)
@@ -170,15 +173,16 @@ Source Code (.philo)
 ```javascript
 {
   type: "UBUNTU_ENTITY",      // Token type
-  value: "ubuntu_entity",      // Literal text
-  line: 1,                      // Source line
-  column: 5,                    // Source column
-  metadata: {
-    isKeyword: true,
-    philosophicalWeight: "high"
-  }
+  value: "ubuntu_entity",     // Literal text
+  line: 1,                    // Source line
+  column: 1,                  // Source column
+  isKeyword: true
 }
 ```
+
+> **Correction (2026-10-08).** This example used to show a `metadata` object with
+> `philosophicalWeight: "high"`. No token has ever carried one; the shape above is what
+> `new PhiloScriptLexer().tokenize('ubuntu_entity A { x: 1; }')[0]` returns.
 
 ### AST Node (ubuntu_entity)
 ```javascript
@@ -240,7 +244,7 @@ Source Code (.philo)
 **Rationale:** Portable, usable in any JavaScript environment
 **Trade-off:** Tied to JavaScript semantics and performance
 
-### 3. Tree-Walking Interpreter
+### 3. ~~Tree-Walking Interpreter~~ No interpreter for the host
 **Decision:** Transpile to JavaScript rather than interpret directly
 **Rationale:** Leverage JavaScript runtime, delegate optimizations to V8/SpiderMonkey
 **Trade-off:** Less control over execution, less introspection possible
@@ -251,9 +255,15 @@ Source Code (.philo)
 **Trade-off:** More code, less automated error recovery
 
 ### 5. Philosophical Metadata in AST
-**Decision:** Embed philosophical meaning in every AST node
+**Decision:** ~~Embed philosophical meaning in every AST node~~ Attach a `philosophical`
+field to the nodes of the named host constructs (`UbuntuEntity`, `WillToTransform` and a
+few others) — not to every node.
 **Rationale:** Preserve philosophical intent through pipeline, enable philosophical analysis
 **Trade-off:** Slightly larger AST, redundant with code structure
+
+> Read with [METHOD.md](./METHOD.md): this field changes nothing about what the program
+> does. It is the clearest case of what the project calls *decoration*, and it is kept as
+> such — the before-picture against which the two enforced sub-languages are measured.
 
 ---
 
@@ -275,7 +285,7 @@ Source Code (.philo)
 - Type mismatches detected by JavaScript
 - Missing methods caught as undefined
 
-**Limitations:** Error messages not user-friendly (will improve in v0.2)
+**Limitations:** Error messages not user-friendly. ~~(will improve in v0.2)~~
 
 ---
 
@@ -344,26 +354,27 @@ contains no benchmark and no timing harness, so there is nothing to report.
 
 ## Future Architecture Improvements
 
-### Phase 2 (v0.2)
-- [ ] Optimization pass (constant folding, dead code)
-- [ ] Better error messages with suggestions
-- [ ] Module system with import/export
-- [ ] Type annotation system
-- [ ] Improved error recovery
+None are planned. This is a research artifact, and the host language is deliberately not
+being developed into a usable one ([METHOD.md](./METHOD.md), "What this method is NOT").
 
-### Phase 3 (v0.3)
-- [ ] CLI tool for compilation
-- [ ] REPL (Read-Eval-Print Loop)
-- [ ] Source map generation
-- [ ] Caching/incremental compilation
-- [ ] VSCode extension
+<details>
+<summary>Withdrawn roadmap (struck 2026-10-08, kept for the record)</summary>
 
-### Phase 4+ (v0.4+)
-- [ ] Full compiler (not just transpiler)
-- [ ] JIT compilation to native code
-- [ ] Philosophical optimization (prefer transcend branches)
-- [ ] Cosmic synchronization runtime
-- [ ] Symbiotic consciousness mode
+An earlier version listed three phases of future work. It is withdrawn because it
+described a product this repository is not, and because two of its items —
+"cosmic synchronization runtime" and "symbiotic consciousness mode" — promised exactly
+the kind of named-but-empty construct the project exists to tell apart from an enforced
+one.
+
+- ~~Phase 2 (v0.2): optimization pass, better error messages, module system, type
+  annotations, improved error recovery~~
+- ~~Phase 3 (v0.3): CLI tool, REPL, source maps, incremental compilation, VSCode
+  extension~~
+- ~~Phase 4+ (v0.4+): full compiler, JIT compilation to native code, philosophical
+  optimization (prefer transcend branches), cosmic synchronization runtime, symbiotic
+  consciousness mode~~
+
+</details>
 
 ---
 
@@ -393,17 +404,16 @@ Pure JavaScript implementation with no external libraries.
 ## Integration Points
 
 ### Input Sources
-- Text editor (manual entry)
-- File system (read .philo files)
-- Web form (interactive demo)
-- Clipboard (paste and transpile)
+- A source string passed from JavaScript (the Node test runner, the browser harnesses)
+- The text field of `poc/playground.html`
+- ~~File system (read .philo files)~~ — there is no file reader
+- ~~Clipboard (paste and transpile)~~ — only in the sense that one can paste into the playground
 
 ### Output Targets
-- JavaScript console output
-- JavaScript execution environment
-- Browser (interactive demo)
-- Node.js (command line)
-- Web pages (embedded)
+- A JavaScript code string (`transpile()`)
+- The browser pages (`poc/playground.html`, `nagarjuna/demo.html`, the test harnesses)
+- ~~Node.js (command line)~~ — there is no CLI; the modules can be `require`d from Node
+- ~~Web pages (embedded)~~ — nothing is packaged for embedding
 
 ---
 
@@ -412,9 +422,15 @@ Pure JavaScript implementation with no external libraries.
 **Embedded in Every Component:**
 
 **Lexer:** Preserves philosophical keywords as first-class tokens
-**Parser:** Injects philosophical metadata into every AST node
+**Parser:** Injects philosophical metadata into ~~every AST node~~ the nodes of the named host constructs
 **Transpiler:** Maps philosophical constructs to JavaScript equivalents
 **Pipeline:** Maintains Ubuntu principle: "Nothing exists in isolation"
+
+> **How to read this section (2026-10-08).** Everything listed here is naming. None of it
+> changes what a program can say or do, and by the project's own criterion
+> ([METHOD.md](./METHOD.md)) that makes it decoration. It is kept on purpose, as the
+> before-picture: the host language is what "philosophy in code" looks like when it is
+> only named, and `flux` and `transform` are what it looks like when it is enforced.
 
 ---
 
@@ -427,4 +443,4 @@ Pure JavaScript implementation with no external libraries.
 
 ---
 
-**Version:** 0.1-test | **Status:** Prototype | **Last Updated:** 2026-09-05
+**Version:** 0.1.0 | **Status:** Research artifact | **Last Updated:** 2026-10-08

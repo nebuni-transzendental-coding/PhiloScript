@@ -1,8 +1,15 @@
 # PhiloScript: Philosophical Foundations
 
-**Connecting ancient wisdom with executable code**
+**The philosophical background of the constructs, and which of them enforce anything**
 
-PhiloScript is not a programming language that *talks about* philosophy—it *implements* philosophy as native code constructs. This document explains the five philosophical traditions that power PhiloScript.
+~~PhiloScript is not a programming language that *talks about* philosophy—it *implements* philosophy as native code constructs.~~ This document explains the five philosophical traditions ~~that power PhiloScript~~ the constructs are named after.
+
+> **Correction (2026-10-08).** "Implements philosophy as native code constructs" was the
+> project's starting claim, and it is wrong for most of what follows: by the table under
+> *Which principle became which construct*, the host constructs only **name** a
+> philosophy. Two sub-languages, `flux` and `transform`, enforce something — that is the
+> whole demonstrated claim (see [METHOD.md](./METHOD.md)). The sections below are kept as
+> they describe each construct, with the level marked.
 
 ---
 
@@ -29,7 +36,7 @@ ubuntu_entity Community {
 - Runtime enforcement of Ubuntu principles (not yet)
 - Collective decision-making (aspirational)
 
-**Implementation:** `ubuntu_entity` data structure with collective consciousness model. See `src/parser.js` lines 70-119.
+**Implementation:** `ubuntu_entity` data structure ~~with collective consciousness model~~ with a `philosophical` metadata field. See `parseUbuntuEntity()` in `src/parser.js`.
 
 ---
 
@@ -50,7 +57,7 @@ will_to_transform(dilemma) {
 }
 ```
 The host construct *describes* a three-way branch but enforces nothing — a program can still
-use binary logic everywhere else. See `src/parser.js` lines 122-205.
+use binary logic everywhere else. See `parseWillToTransform()` in `src/parser.js`.
 
 **Nietzsche enforcement — delivered (in `transform`):** ✅
 Binary deciding (the dichotomy) is now structurally enforced in the **`transform` sub-language**
@@ -107,7 +114,18 @@ interpreter computes dependent origination with absorbing cessation (śūnya). S
 > remains Level 1 by construction — the acknowledged trusted computing base, not a bug.
 
 **Implementation:** Host expressions `depends_on()` and `emerges_from()` remain descriptive
-(Level 1); see `src/parser.js` lines 388-417. Enforced emptiness lives in `nagarjuna/src/`.
+(Level 1); see `parseDependsOnExpression()` in `src/parser.js`. Enforced emptiness lives in `nagarjuna/src/`.
+
+> **What "enforced" covers, philosophically (2026-10-08).** `flux` enforces dependent
+> arising as *arising from conditions*. Nāgārjuna's own first verse
+> (*Mūlamadhyamakakārikā* 1.1) denies that anything arises from itself, from another,
+> from both, or without a cause — so arising-from-others, which `flux` makes mandatory,
+> is itself among the positions he rejects. Read precisely, `flux` models dependent
+> arising at the level of conventional truth (*saṃvṛti*), not ultimate emptiness. And the
+> roots: `given_from world` marks a value whose conditions lie outside the program, but
+> nothing in `flux` says what "world" depends on. Philosophically that is a first cause
+> left unexamined; technically it is the `setRoot()` caveat in METHOD.md. Both limits
+> belong to the claim, not around it.
 
 ---
 
@@ -134,7 +152,13 @@ symbiotic_consciousness human_machine {
 - No execution path
 - No semantic meaning
 
-**Vision:** Licklider's 1960 paper "Man-Computer Symbiosis" predicted what AI would need to enable: genuine partnership, not master-servant relationship.
+~~**Vision:** Licklider's 1960 paper "Man-Computer Symbiosis" predicted what AI would need to enable: genuine partnership, not master-servant relationship.~~
+
+> **Kept as an example, not as a vision (2026-10-08).** `symbiotic_consciousness` is a
+> keyword named after an idea, with nothing behind it. That makes it the plainest case
+> of what [METHOD.md](./METHOD.md) calls decoration, and it stays in the language for
+> exactly that reason. The struck sentence claimed more about Licklider and about AI than
+> this repository can support.
 
 ---
 
@@ -164,7 +188,10 @@ cosmic_sync lunar_ai {
 - No solar activity data connection
 - Just parsing, no semantics
 
-**Vision:** Code that is aware of natural cycles, not just logical flow. Represents a post-industrial approach to computation.
+~~**Vision:** Code that is aware of natural cycles, not just logical flow. Represents a post-industrial approach to computation.~~
+
+> **Kept as an example, not as a vision (2026-10-08).** Same as above: `cosmic_sync`
+> parses and means nothing. It is the before-picture, not a direction.
 
 ---
 
@@ -210,50 +237,45 @@ This is the bridge that makes PhiloScript citable rather than merely evocative.
   be a coincidence; two show the method generalizes. Note the limit stated in
   [METHOD.md](./METHOD.md): `transform` is checked, not executed — there is no interpreter,
   so this dimension is demonstrated at the level of expressibility only.
-- 🌱 **Aspiration, honestly labelled:** Ethics-as-native-construct, cosmic synchronization.
+- ~~🌱 **Aspiration, honestly labelled:** Ethics-as-native-construct, cosmic synchronization.
   These are visions, not implementations — and are marked as such throughout (Licklider and
-  Cosmic Sync remain stubs; see the completion table below).
+  Cosmic Sync remain stubs; see the completion table below).~~
+  *Correction (2026-10-08): not aspirations. The stubs stay as examples of naming without
+  enforcement; nothing is planned for them.*
 
-**Evidence:** `npm test` (59/59) validates what actually runs.
+**Evidence:** `npm test` validates what actually runs (counts in the README status line).
 The hard claim boundary — *Level 3 within `flux`; the JS host stays Level 1 by construction* —
 applies here too: we claim precisely what is enforced, and nothing more.
 
 ---
 
-## Autonomy Safeguards: Anti-Dystopian Design
+## ~~Autonomy Safeguards: Anti-Dystopian Design~~
 
-PhiloScript was designed with explicit protections against dystopian misuse.
+Withdrawn on 2026-10-08. This section described safeguards for a product that this
+repository is not: none of its points is a property the code has or a test checks, and
+one of them — a "community governance model" — does not exist. It is kept struck below,
+as every correction in this repository is, rather than deleted.
 
-### Core Principles
+<details>
+<summary>The withdrawn section</summary>
 
-**1. No Implants, Only Software**
-- Philosophy doesn't require biological modification
-- Purely voluntary adoption
-- Can be completely uninstalled
-- Never embedded in humans
+~~PhiloScript was designed with explicit protections against dystopian misuse.~~
 
-**2. Complete Opt-Out Capability**
-- Ubuntu principle protects individuality through diversity
-- No mandatory participation
-- Can always choose traditional binary logic
-- No lock-in mechanisms
+- ~~**1. No Implants, Only Software** — Philosophy doesn't require biological
+  modification; purely voluntary adoption; can be completely uninstalled; never
+  embedded in humans~~
+- ~~**2. Complete Opt-Out Capability** — Ubuntu principle protects individuality through
+  diversity; no mandatory participation; can always choose traditional binary logic; no
+  lock-in mechanisms~~
+- ~~**3. Decentralized, Open Source** — Philosophy shouldn't be proprietary; code is
+  completely visible; no hidden "optimization" layers; community governance model~~
+- ~~**4. Local Execution Only** — No cloud dependency requirement; code runs on user's
+  machine; no surveillance capabilities; no forced data collection~~
+- ~~**Ubuntu Safeguard (Recursive):** "I am because we are, therefore I refuse to force
+  you to be as I am." The Ubuntu principle itself prevents the imposition of PhiloScript.
+  True Ubuntu means respecting others' autonomy.~~
 
-**3. Decentralized, Open Source**
-- Philosophy shouldn't be proprietary
-- Code is completely visible
-- No hidden "optimization" layers
-- Community governance model
-
-**4. Local Execution Only**
-- No cloud dependency requirement
-- Code runs on user's machine
-- No surveillance capabilities
-- No forced data collection
-
-**Ubuntu Safeguard (Recursive):**
-> "I am because we are, therefore I refuse to force you to be as I am."
-
-The Ubuntu principle itself prevents the imposition of PhiloScript. True Ubuntu means respecting others' autonomy.
+</details>
 
 ---
 
@@ -293,6 +315,8 @@ distinction that counts: enforced vs. described. The method itself is distilled 
 
 **"Philosophy is not a doctrine, but an activity." — Ludwig Wittgenstein**
 
-*PhiloScript makes philosophy active—not contemplative, but executable.*
+~~*PhiloScript makes philosophy active—not contemplative, but executable.*~~
+*Correction (2026-10-08): two narrow theses are made unwritable; one of them is never
+executed (`transform` has no interpreter). "Executable philosophy" says more than that.*
 
-Last Updated: 2026-08-18 | Status: two enforced instances (`flux`, `transform`), both Level 3 within their sub-language
+Last Updated: 2026-10-08 | Status: two enforced instances (`flux`, `transform`), both Level 3 within their sub-language
