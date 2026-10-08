@@ -383,9 +383,11 @@
 
         function showConsole() {
             const consoleOutput = document.getElementById('consoleOutput');
-            const consoleLogs = document.getElementById('consoleLogs');
+            // The element is "consoleEl", not "consoleLogs": a local of that name hid the
+            // log array, and window.consoleLogs is the DOM element with that id, not the array.
+            const consoleEl = document.getElementById('consoleLogs');
 
-            consoleLogs.innerHTML = window.consoleLogs.map(log => {
+            consoleEl.innerHTML = consoleLogs.map(log => {
                 let className = 'console-line';
                 if (log.includes('✅') || log.includes('🔮')) className += ' success';
                 else if (log.includes('Error') || log.includes('❌')) className += ' error';
@@ -407,7 +409,7 @@
             document.getElementById('testGrid').innerHTML = '';
             document.getElementById('summary').style.display = 'none';
             document.getElementById('consoleOutput').style.display = 'none';
-            window.consoleLogs = [];
+            consoleLogs.length = 0;
         }
 
         function escapeHtml(text) {

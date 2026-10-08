@@ -172,7 +172,7 @@
                 '<div class="desc">' + escapeHtml(tc.description) + '</div>' +
                 '<textarea class="code-input" readonly>' + escapeHtml(tc.source) + '</textarea>' +
                 '<div class="row"><span>expected: ' + expected + '</span><span>got: ' + got + '</span></div>' +
-                (res.message ? '<div class="row"><span style="color:#aaa"><b>Nachricht:</b> ' + escapeHtml(res.message) + '</span></div>' : '');
+                (res.message ? '<div class="row"><span style="color:#aaa"><b>Message:</b> ' + escapeHtml(res.message) + '</span></div>' : '');
             return div;
         }
 
