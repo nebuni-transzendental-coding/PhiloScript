@@ -14,7 +14,10 @@ citable artifact — and it closes the gap that PhiloScript's own `PHILOSOPHY.md
 > "outside" enforcer; the grounding caveat, not a bug). The contradiction test is scoped to
 > flux programs: inherent existence cannot be expressed *in flux*.
 
-One philosophy only (Nagarjuna). Ubuntu/Nietzsche/Wu wei = future instances. Does NOT
+One philosophy only (Nagarjuna). ~~Ubuntu/Nietzsche/Wu wei = future instances.~~
+*(2026-10-08: Nietzsche became the second instance, `transform` in
+[`../nietzsche/`](../nietzsche/); Ubuntu and Wu wei are discussed in
+[METHOD.md](../METHOD.md) as candidates, not plans.)* Does NOT
 solve alignment — it demonstrates that structural alignment is *enforceable in the small*.
 
 ## What Level 3 means here
@@ -75,7 +78,7 @@ PhiloScript harnesses — everything is `<script>` globals, no ESM):
 | **E** rejection contract | typed `{ok,code,node,message}` | throw |
 | **F** target of cessation | `withdraw()` **on roots only** (dependent phenomena end through their conditions) | withdraw on arbitrary nodes (would be undone immediately by the fixpoint evaluation — a silent no-op) |
 
-## Status
+## How it was built
 
 - **Phase 1 (Level 3 proof):** ✅ lexer keywords, `flux_parser.js`, `svabhava_checker.js`,
   examples, `svabhava.test.html`, `regression.test.html`.

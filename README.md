@@ -1,8 +1,8 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-09-05)
-*(Counts are stated here only; the rest of this README points back to this line.)*
+**Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-10-08)
+*(Totals here; the per-suite breakdown is under "Testing Results".)*
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
 
@@ -38,6 +38,10 @@ write down. That is why the evidence here is a must-reject suite rather than a
 feature list: a feature shows what the language permits, and only a rejection can
 carry a claim about what is unsayable.
 
+**What came out, in one line:** a philosophical counter-thesis can be made unwritable in a
+grammar — and, tested in hindsight, the mechanisms that do it here are ones an engineer
+already knows ([METHOD.md](./METHOD.md), "The standing test, applied in hindsight").
+
 Three artifacts, one investigation, each at its own level:
 
 | | Where the premise sits |
@@ -48,14 +52,15 @@ Three artifacts, one investigation, each at its own level:
 
 ---
 
-## Status: Prototype (v0.1-test)
+## Status: Research artifact (v0.1.0)
 
 **Tests:** green ✅ (`npm test` — counts in the status line at the top) | **Enforced instances:** 2 (`flux`, `transform`) — two dimensions, now **native** top-level statements | **Method:** [METHOD.md](./METHOD.md)
 
 **What This Means:**
 - ✅ **Tested & CI-verified:** `npm test` is green headless (host + both enforced sub-languages) and runs in GitHub Actions on every push
-- ✅ **Functional:** Complete pipeline works (Source → JS execution), incl. native `flux`/`transform` blocks
-- ✅ **Research-Ready:** Suitable for papers, proof-of-concepts, teaching
+- ✅ **Functional:** ~~Complete~~ The pipeline works (Source → JS execution), incl. native `flux`/`transform` blocks
+- ~~✅ **Research-Ready:** Suitable for papers, proof-of-concepts, teaching~~ *(withdrawn
+  2026-10-08: a readiness claim with nothing measured behind it)*
 - ⚠️ **Not a usable language:** it is a *scoped demonstration*, not a production tool — see [METHOD.md](./METHOD.md) "What this method is NOT"
 
 ---
@@ -63,6 +68,11 @@ Three artifacts, one investigation, each at its own level:
 ## What Actually Works
 
 Based on the headless suite (`npm test`):
+
+> The host constructs in this section are **named, not enforced** (Level 1). They are kept
+> as the before-picture — what "philosophy in code" looks like when it is only named. The
+> enforced part is `flux` and `transform`, under *Quick Start* and *Core Philosophical
+> Constructs*.
 
 ### ✅ Core Language Constructs
 ```philoscript
@@ -88,7 +98,7 @@ wisdom: emerges_from(interaction);
 - Utility class generation (`UbuntuCollective`)
 - Method stubs for philosophical operations
 
-### ❌ What Doesn't Work Yet
+### ❌ What the host does not do (and is not planned to)
 - Complex expressions (arithmetic, logical)
 - Nested constructs
 - Arrays/collections
@@ -142,20 +152,16 @@ ubuntu_entity TestSystem { value: 42; }
 
 ---
 
-## Who Should Use PhiloScript?
+## Who this is for
 
-### ✅ Perfect For
-- Academic research and papers
-- Proof-of-concepts and demonstrations
-- Teaching language design and philosophy
-- Exploring philosophical computing
-- Reading the source of a must-reject suite
+~~### ✅ Perfect For — Academic research and papers · Proof-of-concepts and
+demonstrations · Teaching language design and philosophy · Exploring philosophical
+computing~~ *(withdrawn 2026-10-08: a sales list, not a finding)*
 
-### ❌ Not (Yet) For
-- Production systems
-- Performance-critical applications
-- Security-sensitive contexts
-- Complex programs
+People who want to see, in a small and runnable case, what it takes for a philosophical
+thesis to do something in code rather than sit in its names — and where that stops. In
+practice: the must-reject suites, the embedding falsifier, and the hindsight test in
+METHOD.md. Nobody should build anything on it.
 
 ---
 
@@ -166,10 +172,10 @@ ubuntu_entity TestSystem { value: 42; }
 - Text editor
 - No build or installation needed!
 
-The suite has actually been run on **Node 20** (GitHub Actions) and **Node 24** (locally).
+The suite runs on **Node 22 and 24** in GitHub Actions and on Node 24 locally.
 `package.json` declares `"engines": { "node": ">=14" }` — that is an assumption from the
-language features the sources use, not a measurement. Nothing below Node 20 has been tested
-here.
+language features the sources use, not a measurement. Nothing below Node 22 is tested
+here any more (Node 20 reached end of life in April 2026).
 
 ### Run Tests
 ```bash
@@ -188,7 +194,7 @@ tests/lexer.test.html
 tests/parser.test.html
 tests/transpiler.test.html
 tests/integration.test.html
-tests/native.test.html                  # flux/transform as native top-level statements (Phase 5)
+tests/native.test.html                  # flux/transform as native top-level statements
 nagarjuna/tests/svabhava.test.html      # the flux Level-3 must-reject suite
 nagarjuna/tests/interpreter.test.html
 nietzsche/tests/dichotomy.test.html     # the transform Level-3 must-reject suite
@@ -256,7 +262,7 @@ Source → Lexer → Tokens → Parser → AST → Transpiler → JavaScript →
 
 **Files:**
 - `src/lexer.js`
-- `src/parser.js` — including native `flux`/`transform` dispatch (Phase 5): it slices
+- `src/parser.js` — including native `flux`/`transform` dispatch: it slices
   a sub-block's tokens and delegates them verbatim to the enforcing sub-parser + checker
 - `src/transpiler.js`
 - `nagarjuna/` — the enforced `flux` sub-language (Level 3 within flux, data-graph dimension):
@@ -280,7 +286,7 @@ per-suite breakdown is here:**
 - embedding falsifier (`tests/falsify_dispatch.js`): 9/9 ✅ — 7 attacks on the wiring
   plus 2 negative controls, so that "green" can be distinguished from "cannot go red"
 
-The **Native** group is the Phase-5 proof: a single program with `ubuntu_entity` + a `flux` block
+The **Native** group is the integration proof: a single program with `ubuntu_entity` + a `flux` block
 + a `transform` block runs through one pipeline, and an illegal sub-structure (a dichotomy, a
 svabhāva cycle) is hard-rejected with its typed code — no valid JS is produced. The one source of
 truth for every case is `tests/cases/`; the browser harnesses and the Node runner consume it.
@@ -300,25 +306,47 @@ rather than in what is sayable:
 
 - **[ANANKE](https://github.com/nebuni-transzendental-coding/ANANKE)** — a VM
   ("transcendental substrate") in which no single execution context can constitute a value.
-  Built after PhiloScript as a substrate case study; its must-block suite runs 9/9.
+  Built after PhiloScript as a substrate case study, with a must-block suite.
   [METHOD.md](./METHOD.md) and [REVIEW_embedding.md](./REVIEW_embedding.md) both cite it,
   because there the must-reject suite was green while the load-bearing thesis was false — the
   lesson that produced this repository's own embedding falsifier.
 - **[KARENZ](https://github.com/nebuni-transzendental-coding/KARENZ)** — a substrate in which
   a value matures only through computation steps outside its own dependency cone. It carries a
-  formal proof and a falsifier suite (6/6), plus 2000 random runs without an invariant
-  violation and a negative control caught in 200 of 200 cases.
+  hand proof of its bounding theorem, six falsifiers, and a randomised check whose checker is
+  shown to catch each of its invariants when broken.
 
-The line is: PhiloScript is the method, ANANKE is the substrate case study that put it under
-load, KARENZ generalises it into a checking procedure. Neither is needed to read this
-repository, and nothing here depends on them.
+The line is: PhiloScript states the method and enforces in a grammar; ANANKE moves it into a
+substrate and fails the retelling test; KARENZ writes the test down as three filters
+(F1–F3) and is the one artifact whose mechanism passes the first two. Neither is needed to
+read this repository, and nothing here depends on them.
 
-**References:**
-- Ubuntu philosophy: "I am because we are"
-- Nietzsche: Will-to-power as overcoming binary logic
-- Nagarjuna: Interdependent arising (no inherent essence)
-- Licklider 1960: Human-computer symbiosis vision
-- Buddhist: Emptiness and impermanence
+### Related work
+
+- **Yaron Minsky**, "make illegal states unrepresentable" ("Effective ML", Jane Street) —
+  the maxim this project borrows and stretches.
+- **Esoteric programming languages.** Daniel Temkin, *Forty-Four Esolangs: The Art of
+  Esoteric Code* (MIT Press, 2025), treats languages as conceptual statements. That is the
+  closest company this repository keeps; what it adds is a must-reject suite and a test of
+  whether the concept did any work.
+- **Lawrence Lessig**, *Code and Other Laws of Cyberspace* (1999) — architecture as a
+  regulator: what a system makes impossible rather than forbidden.
+- **Philip E. Agre**, "Toward a Critical Technical Practice" (1997) — critical reflection
+  carried out inside technical work rather than about it.
+- **Yusuke Endoh**, *transcendental programming* — programs written to self-imposed,
+  impractical constraints. A different sense of the word; see *A note on names*.
+
+### Philosophical sources
+
+- **Nāgārjuna**, *Mūlamadhyamakakārikā* — dependent arising and the absence of svabhāva.
+  [PHILOSOPHY.md](./PHILOSOPHY.md) says what `flux` does and does not capture of it.
+- **Nietzsche**, *Beyond Good and Evil* §2 — the critique of the "faith in opposite values".
+  `transform` takes it as a structural analogy for branching; Nietzsche wrote about values,
+  not control flow.
+- **Ubuntu** — "I am, because we are": John S. Mbiti's formulation (*African Religions and
+  Philosophy*, 1969) of a widely shared idea. In this repository it only names a host
+  construct; it does structural work in the sister project ANANKE.
+- ~~Licklider 1960: Human-computer symbiosis vision · Buddhist: Emptiness and
+  impermanence~~ *(not sources for anything enforced here)*
 
 ---
 
@@ -330,9 +358,11 @@ repository, and nothing here depends on them.
 **January 2026 (Week 3-4):** Git setup, i18n, privacy cleanup
 **July 2026:** Two enforced sub-languages — `flux` (Nagarjuna, data graph) and `transform`
 (Nietzsche, control flow); [METHOD.md](./METHOD.md) distilling the pattern; native integration of
-both into the host dispatch (Phase 5); `npm test` green and CI-verified
-**Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics — *not* new
-enforced instances before publishing
+both into the host dispatch; `npm test` green and CI-verified
+**August–October 2026:** reviews of the embedding and of the language, each finding a hole
+the suites had not seen; the English pass; the hindsight test against the sister projects'
+criterion; the corrections that came of all three
+~~**Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics~~
 
 ---
 
@@ -353,13 +383,16 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 | Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green |
 | Method articulated | ✅ | [METHOD.md](./METHOD.md) — 6-step recipe, two-proof table |
 | Test coverage of the claim | ✅ | headless suite green, CI-verified (counts at the top); typed rejection per violation |
-| Native integration | ✅ | `flux`/`transform` are host top-level statements (Phase 5) |
+| Native integration | ✅ | `flux`/`transform` are host top-level statements |
 | Documentation honesty | ✅ | hard claim boundary stated in every artifact |
 | Usable general-purpose language | ❌ by design | no type system, modules, or hardening — out of scope |
+| Passes the retelling test (F1) | ❌ `flux` · weak ✅ `transform` | the mechanisms are familiar ones; see [METHOD.md](./METHOD.md), "The standing test, applied in hindsight" |
 | Illegal state impossible **at runtime** | ❌ | it is unwritable in the source, not impossible: a root still takes any value from `setRoot()`. See [METHOD.md](./METHOD.md), "What this method is NOT" |
 | `transform` executed | ❌ | `nietzsche/` has parser and checker, no interpreter; both sub-languages transpile to frozen records. The control-flow dimension is demonstrated at the level of expressibility only |
 
-**Overall:** the scoped claim is demonstrated and CI-verified; publication is Phase 6.
+**Overall:** the scoped claim — enforceability — is demonstrated and CI-verified. The
+further claim, that the premise produced the mechanism, does not hold for `flux` and holds
+only weakly for `transform`.
 
 ---
 
@@ -373,6 +406,35 @@ the most accurate English word for what the sub-language does.
 
 If you arrived here looking for one of those, this is not it.
 
+Nearby names, also unrelated: *PhiScript*, an experimental scripting language, and
+*Philosophy Script*, an entry on the esolangs wiki. `ubuntu_entity` refers to the Southern
+African philosophy, not to the Ubuntu operating system. And "Transcendental Coding" — the
+name [METHOD.md](./METHOD.md) gives the method — uses *transcendental* by analogy with
+Kant's conditions of possibility; Yusuke Endoh's *transcendental programming*, programs
+written under self-imposed impractical constraints, is a different sense of the word.
+
+---
+
+## How this was made
+
+This repository was built with AI assistance. Most commits, the first among them, carry a
+`Co-Authored-By` line naming the Claude model (Anthropic) that worked on them, and the
+review in [REVIEW_embedding.md](./REVIEW_embedding.md) was written by one. The idea, the
+questions, the criteria and the decisions are Jonas Landeck's — what to build, what to
+test, which claims to withdraw (several are struck in these documents, not deleted), and
+what to publish. Code and prose were drafted together with the models and kept only after
+they had been run and checked; the status line at the top is a measured run, with its
+command and date.
+
+---
+
+## Refute this
+
+If you can write a `flux` program that expresses inherent existence and is accepted, a
+`transform` program that decides two-ways and is accepted, or a host program in which a
+rejected block still produces runnable JavaScript, please open an issue. Each of those has
+happened before in some form; each is now a test case.
+
 ---
 
 ## License
@@ -383,4 +445,4 @@ MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Jonas Landeck.
 
 **"I am because we are." — Ubuntu Principle**
 
-Version 0.1-test | Status: Research prototype (2 enforced instances, CI-verified)
+Version 0.1.0 | Status: Research artifact (2 enforced instances, CI-verified)

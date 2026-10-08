@@ -15,6 +15,9 @@ abstract: >-
   and the proof is a must-reject suite rather than a feature. Deliberately not a
   usable language: it contains no arithmetic, nested constructs, type system or
   module system, and the host interpreter is an admitted Level 1 trusted base.
+  Tested in hindsight against the criterion of its sister projects, the
+  mechanisms that enforce the theses turn out to be familiar ones. Built with AI
+  assistance; see the README, "How this was made".
 keywords:
   - research-artifact
   - programming-language
@@ -22,5 +25,5 @@ keywords:
   - language-design
   - transpiler
 license: MIT
-version: 0.1-test
+version: 0.1.0
 date-released: "2026-08-18"

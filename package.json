@@ -1,6 +1,7 @@
 {
   "name": "philoscript",
   "version": "0.1.0",
+  "private": true,
   "description": "Research artifact: two sub-languages in which a philosophical counter-thesis is structurally unrepresentable",
   "main": "src/transpiler.js",
   "engines": {

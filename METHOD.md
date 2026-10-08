@@ -11,8 +11,9 @@ actually does something — rather than merely sitting in the names?*
 
 ## The one sentence
 
-> **"Make illegal states unrepresentable"** — the established maxim from functional
-> programming and type theory — can carry **metaphysical content**.
+> **"Make illegal states unrepresentable"** — the maxim Yaron Minsky coined for OCaml
+> at Jane Street ("Effective ML"), for an idea older than the phrase — can carry
+> **metaphysical content**.
 
 In FP and type theory the maxim means: construct your types so that an invalid state
 cannot exist as a value in the first place (instead of checking for it at runtime). A
@@ -96,7 +97,7 @@ enforce a new philosophy works through these six steps.
    >
    > For PhiloScript concretely: the flux/transform suites check source texts. They do
    > *not* check whether the host dispatch actually always hands a sub-block to the checker
-   > (Phase 5) — only the `native` group does that, with three cases. That is the thinnest
+   > — only the `native` group does that, with three cases. That is the thinnest
    > point of the proof and it is named honestly here.
    >
    > **Follow-up 2026-08-17 — checked, and two gaps closed.** A standalone additional suite
@@ -178,7 +179,9 @@ The credibility of the approach depends on naming the limits as clearly as the s
   enforced is the structure, not the wisdom.
 - **Not a usable language.** Nobody will program productively in `flux` or `transform`. The
   value lies in the evidence, not in the use — as teaching material, as a citable artifact,
-  as a concrete example for the claim that philosophy can become executable.
+  as a concrete example ~~for the claim that philosophy can become executable~~ of a
+  philosophical thesis made unwritable. *(Correction 2026-10-08: "can become executable"
+  was the starting claim; "Position in the larger argument" below says why it shrank.)*
 - **Not unrepresentable at runtime — unwritable in the source.** This one deserves care,
   because it is where the borrowed maxim does not carry all the way over. In type theory
   "make illegal states unrepresentable" means the *value* cannot exist: there is no way to
@@ -197,6 +200,42 @@ The credibility of the approach depends on naming the limits as clearly as the s
   shape of a decision that no runtime ever takes. That does not weaken the claim actually
   made — the dichotomy is unwritable — but anyone reading "two dimensions" should know
   that one of the two is demonstrated at the level of expressibility only.
+
+---
+
+## The standing test, applied in hindsight (2026-10-08)
+
+The two later artifacts were measured against a test this document never applied to its
+own instances. [ANANKE](https://github.com/nebuni-transzendental-coding/ANANKE) calls it
+the retelling test; [KARENZ](https://github.com/nebuni-transzendental-coding/KARENZ)
+states it as filter F1 (`FILTERS.md` there): *give a competent engineer only the familiar
+category X that the finished artifact looks like — do they build the same thing?* If they
+do, the premise named the mechanism afterwards; it did not produce it. Applied here, after
+the fact:
+
+**`flux`.** X = *an acyclic dependency graph in which every input is declared* — what a
+spreadsheet does when it refuses a circular reference, what Make and Nix do with declared
+inputs. Given only that, an engineer builds nodes computed from declared sources, cycle
+detection, an error that spreads to everything downstream (a spreadsheet's `#REF!`), and
+inputs supplied from outside. That is `flux` almost entirely: `SVABHAVA_CYCLIC` is the
+circular-reference error, absorbing śūnya is error propagation, `given_from world` is a
+declared input. What the category does not produce by itself is the ban on literals outside
+the roots — but "no constants in derived cells" is a rule an engineer can choose for
+reasons of their own. **`flux` does not pass.** The grammar enforces its thesis; the
+mechanism it enforces it with is a familiar one.
+
+**`transform`.** X = *a match over a fixed three-variant enum, one variant requiring an
+annotation*. Given that, an engineer builds exactly this, so the retelling loses nothing.
+But no engineer with a reason of their own removes two-way branching from a language and
+makes a third branch with an attached affirmation mandatory: as engineering it is
+perverse, and it follows only from the premise. **`transform` fails the retelling and
+passes in the weak, generative sense** — the same place ANANKE reaches.
+
+**What this changes.** The claim of this repository was enforceability: a counter-thesis
+can be made unwritable. That stands, and the suites back it. What the hindsight test adds
+is the answer to the next question for these two instances: the premise chose *what* to
+forbid; it did not produce a new *kind* of mechanism to forbid it with. Of the three
+artifacts, KARENZ is the one that gets that far.
 
 ---
 
@@ -243,5 +282,6 @@ Both are outlook. The method stands with two instances; everything further is op
 
 ---
 
-**Version:** 1.0 (after Phase 3a) · **Last updated:** 2026-08-17
-*Two enforced instances, two dimensions. The method is demonstrated.*
+**Version:** 1.1 · **Last updated:** 2026-10-08
+*Two enforced instances, two dimensions. What is demonstrated is enforceability — not,
+for these two, a mechanism the premise alone could have produced.*

@@ -31,6 +31,13 @@
 > and N2 below confirms the `SvabhavaChecker` directly. No finding in this document
 > concerns the language level. What was examined is exclusively **whether the demonstrated
 > thesis survives the path from the checker to the consumer.**
+>
+> **Correction 2026-10-08:** "covered by 55/55" was read, here and elsewhere, as "the
+> grammar is sound". It was not. On 2026-08-18 a further review found that in `flux` a
+> later declaration silently replaced an earlier one: a self-caused node, written out in
+> four lines, was accepted, while the same four lines in another order were rejected as
+> `SVABHAVA_CYCLIC`. Repaired with the typed code `DUPLICATE_NODE`. The suite was green
+> and the language had a hole — it had never declared a node twice.
 
 ## Occasion
 
