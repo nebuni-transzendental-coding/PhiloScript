@@ -14,7 +14,9 @@ PhiloScript is a research artifact exploring whether philosophy can be a *native
 
 > **New here? Read [METHOD.md](./METHOD.md) first.** It explains the one idea that makes this
 > project more than themed naming: *"make illegal states unrepresentable" can carry
-> metaphysical content.* Two sub-languages prove it — in two different dimensions.
+> metaphysical content.* Two sub-languages ~~prove it~~ show it — in two different
+> dimensions; `flux` in full, `transform` for the shape of a decision only *(narrowed
+> 2026-11-05 — and "show", because a suite is evidence, not proof)*.
 
 ---
 
@@ -126,10 +128,27 @@ the method — no server, no build, the actual project code running in your brow
 
 ### Minimal Working Example
 
-**PhiloScript:**
+The claim in three lines of `flux` — paste them into [poc/playground.html](./poc/playground.html).
+Accepted, because every node is grounded in declared conditions:
 ```philoscript
-ubuntu_entity TestSystem { value: 42; }
+flux weather { root sun given_from world; root rain given_from world;
+               growth arises_from { sun, rain } via sum; }
 ```
+Rejected, because a value that simply *is* has no production in the grammar:
+```philoscript
+flux weather { growth: 42; }
+```
+```
+SVABHAVA_INHERENT  'growth' is given an inherent value (':'). In flux nothing possesses
+svabhava (inherent existence): every node arises from declared sources ('arises_from') or
+receives its value at runtime from the world ('given_from world').
+```
+Also rejected, `SVABHAVA_CYCLIC`: `growth arises_from { growth, sun } via sum;` — a node
+that arises from itself would be self-caused.
+
+*(Example replaced 2026-11-05. It used to be `ubuntu_entity TestSystem { value: 42; }` — a
+host construct, which is named and not enforced, so the first code a reader saw was the
+kind of philosophy-in-code this repository argues against.)*
 
 **Try It Yourself:**
 1. Open [poc/playground.html](./poc/playground.html) to try flux/transform yourself and see live accept/reject
@@ -379,6 +398,9 @@ both into the host dispatch; `npm test` green and CI-verified
 **August–October 2026:** reviews of the embedding and of the language, each finding a hole
 the suites had not seen; the English pass; the hindsight test against the sister projects'
 criterion; the corrections that came of all three
+**November 2026:** an outside-in probe of `transform` — a yes/no decision in three arms is
+accepted, so the claim is narrowed from "the dichotomy" to "the two-armed decision", and the
+case is a test; mutation testing named as the older form of the lesson
 ~~**Next:** Publication (Phase 6), then optional deeper `transform` runtime semantics~~
 
 ---
@@ -397,11 +419,11 @@ This is a **research artifact**, so "maturity" means *is the demonstrated claim 
 
 | Aspect | Status | Evidence |
 |--------|--------|----------|
-| Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green |
+| Core claim (two enforced instances, two dimensions) | ✅ | `flux` + `transform`, must-reject suites green — `transform` enforces the two-armed *form* only (correction 2026-11-05) |
 | Method articulated | ✅ | [METHOD.md](./METHOD.md) — 6-step recipe, two-proof table |
 | Test coverage of the claim | ✅ | headless suite green, CI-verified (counts at the top); typed rejection per violation |
 | Native integration | ✅ | `flux`/`transform` are host top-level statements |
-| Documentation honesty | ✅ | hard claim boundary stated in every artifact |
+| Documentation honesty | ~~✅~~ ⚠️ | ~~hard claim boundary stated in every artifact~~ a boundary stated is not a boundary kept: on 2026-11-05 "the dichotomy is inexpressible" turned out larger than the suite, in twelve files. Corrected, struck through, dated |
 | Usable general-purpose language | ❌ by design | no type system, modules, or hardening — out of scope |
 | Passes the retelling test (F1) | ❌ `flux` · weak ✅ `transform` | the mechanisms are familiar ones; see [METHOD.md](./METHOD.md), "The standing test, applied in hindsight" |
 | Illegal state impossible **at runtime** | ❌ | it is unwritable in the source, not impossible: a root still takes any value from `setRoot()`. See [METHOD.md](./METHOD.md), "What this method is NOT" |

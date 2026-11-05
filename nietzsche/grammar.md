@@ -58,8 +58,10 @@ action            = identifier "(" ")"                               (* a named 
 The three branches have **fixed roles and a fixed order** (overcome → remain →
 transcend). That is deliberate: the dichotomy typically tries to disguise itself as
 overcome/remain (do/don't, yes/no). By placing transcend as a third, obligatory role
-*after* both, "only the first two" is grammatically impossible — the dichotomy cannot pass
-itself off as a complete decision.
+*after* both, "only the first two" is grammatically impossible — ~~the dichotomy cannot pass
+itself off as a complete decision.~~ a two-armed decision cannot pass itself off as a
+complete one. *(Correction 2026-11-05: the dichotomy itself can — by giving `transcend` the
+same action as `remain`. See trap 2 and the "Boundary" test case.)*
 
 ## What deliberately does NOT exist
 
