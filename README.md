@@ -1,7 +1,7 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 59/59 language cases + 9/9 embedding predictions green (`npm test`, 2026-10-08)
+**Status:** 60/60 language cases + 9/9 embedding predictions green (`npm test`, 2026-11-05)
 *(Totals here; the per-suite breakdown is under "Testing Results".)*
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
@@ -246,11 +246,19 @@ facing fear against comfort {
 }
 ```
 > The host `will_to_transform` construct is **descriptive only** (Level 1).
-> The **`transform` sub-language** (`nietzsche/`) now **enforces** the third way: binary
-> deciding (the dichotomy) is structurally unrepresentable — no `if/else`, every decision is
+> The **`transform` sub-language** (`nietzsche/`) now **enforces** the third way: ~~binary
+> deciding (the dichotomy) is structurally unrepresentable~~ the two-armed branch is
+> structurally unrepresentable — no `if/else`, every decision is
 > three-way, and `transcend` must carry `affirm_eternal`. A **second enforced instance in a
 > different dimension** (control flow, where flux is the data graph). See
 > [`nietzsche/README.md`](./nietzsche/README.md).
+>
+> *Correction (2026-11-05): what is unwritable is the two-armed **form**, not the dichotomy.
+> `overcome: yes(); remain: no(); transcend: no() affirm_eternal;` — a yes/no decision whose
+> third arm repeats the second — is accepted, and is now a test case ("Boundary"). The
+> design set out to avoid exactly this ("no empty three-way switch"); it does not. And
+> `affirm_eternal` is a keyword the checker requires and nothing interprets, so the burden it
+> places on `transcend` is one word long.*
 
 ---
 
@@ -282,7 +290,8 @@ enforced sub-language and stays Level 1 (the trusted computing base); enforcemen
 per-suite breakdown is here:**
 - Host suite: 25/25 ✅ (Lexer 8 · Parser 5 · Transpiler 6 · Integration 3 · **Native 3**)
 - flux sub-language (`nagarjuna/`): svabhāva must-reject 15/15 ✅ · interpreter 7/7 ✅
-- transform sub-language (`nietzsche/`): dichotomy must-reject 12/12 ✅
+- transform sub-language (`nietzsche/`): dichotomy must-reject 13/13 ✅ (incl. one boundary
+  case that is accepted by design — see the correction under *The Third Way*)
 - embedding falsifier (`tests/falsify_dispatch.js`): 9/9 ✅ — 7 attacks on the wiring
   plus 2 negative controls, so that "green" can be distinguished from "cannot go red"
 
@@ -334,6 +343,14 @@ read this repository, and nothing here depends on them.
   carried out inside technical work rather than about it.
 - **Yusuke Endoh**, *transcendental programming* — programs written to self-imposed,
   impractical constraints. A different sense of the word; see *A note on names*.
+- **Mutation testing** — Richard A. DeMillo, Richard J. Lipton and Frederick G. Sayward,
+  "Hints on Test Data Selection: Help for the Practicing Programmer", *IEEE Computer* 11(4),
+  1978: a suite is judged by whether it catches faults planted on purpose. The negative
+  controls in `tests/falsify_dispatch.js` are that idea, and so is the lesson these
+  documents keep relearning — a green suite backs only what it checks. Edsger W. Dijkstra
+  put it in 1970: "Program testing can be used to show the presence of bugs, but never to
+  show their absence" (*Notes on Structured Programming*). *(Added 2026-11-05; it was
+  missing, and the technique is older than this project by half a century.)*
 
 ### Philosophical sources
 

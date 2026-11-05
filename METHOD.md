@@ -156,11 +156,11 @@ instances in two dimensions show that the *method* generalises, not the coincide
 | **Grammatical prohibition** | no production for `id : literal`; roots only `given_from world`. | no production for 2 branches; no `if/else`; three fixed roles. |
 | **Typed codes** | `SVABHAVA_INHERENT`, `SVABHAVA_SELF_CAUSED`, `SVABHAVA_CYCLIC`, `EMPTY_SOURCE`, `UNDEFINED_SOURCE`, `DUPLICATE_ROOT`, `DUPLICATE_NODE`. | `BINARY_BRANCH`, `DOGMATIC_BRANCH`, `EMPTY_DECISION`, `UNAFFIRMED_TRANSCEND`, `WRONG_BRANCHES`, `DUPLICATE_DECISION`. |
 | **Particular burden** | śūnya is *absorbing*: one missing source empties the node (cessation is transitive). | `transcend` obligatorily carries `affirm_eternal` (eternal recurrence as the acceptance criterion) — the third way is not free. |
-| **Proof suite** | `nagarjuna/tests/svabhava.test.html` (15 cases). | `nietzsche/tests/dichotomy.test.html` (12 cases). |
-| **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. And a root still takes an arbitrary value from `setRoot()` at runtime — unwritable is not the same as impossible. | Enforcement guarantees form and condition, not the wisdom of the action. There is no interpreter: the decision whose shape is enforced is never executed, so this dimension is demonstrated at the level of expressibility only. |
+| **Proof suite** | `nagarjuna/tests/svabhava.test.html` (15 cases). | `nietzsche/tests/dichotomy.test.html` (13 cases, one of them a boundary case accepted by design). |
+| **Honest limit** | Combinator semantics are simple; enforcement concerns expressibility, not the depth of causality. And a root still takes an arbitrary value from `setRoot()` at runtime — unwritable is not the same as impossible. | Enforcement guarantees form and condition, not the wisdom of the action. There is no interpreter: the decision whose shape is enforced is never executed, so this dimension is demonstrated at the level of expressibility only. *And (2026-11-05) form only: a yes/no decision in three arms — the third repeating the second — is accepted; `affirm_eternal` is a required keyword, not a burden anything checks.* |
 
-All cases run headless via `npm test` (currently **59/59**: host 25 + flux svabhāva 15 +
-flux interpreter 7 + transform dichotomy 12) and visually in the browser harnesses.
+All cases run headless via `npm test` (currently **60/60**: host 25 + flux svabhāva 15 +
+flux interpreter 7 + transform dichotomy 13) and visually in the browser harnesses.
 
 ---
 
@@ -198,8 +198,13 @@ The credibility of the approach depends on naming the limits as clearly as the s
   interpreter, and the transpiler emits both sub-languages as frozen data records rather
   than as behaviour. So the enforcement dimension called "control flow" constrains the
   shape of a decision that no runtime ever takes. That does not weaken the claim actually
-  made — the dichotomy is unwritable — but anyone reading "two dimensions" should know
-  that one of the two is demonstrated at the level of expressibility only.
+  made — ~~the dichotomy is unwritable~~ the two-armed decision is unwritable — but anyone
+  reading "two dimensions" should know that one of the two is demonstrated at the level of
+  expressibility only.
+  *Correction (2026-11-05): "the dichotomy is unwritable" was more than the suite backed. A
+  yes/no decision in three arms is accepted (test case "Boundary"). What `transform` makes
+  unwritable is a shape; the thesis it was built for — no either/or — can still be written
+  in that shape.*
 
 ---
 
@@ -230,6 +235,9 @@ But no engineer with a reason of their own removes two-way branching from a lang
 makes a third branch with an attached affirmation mandatory: as engineering it is
 perverse, and it follows only from the premise. **`transform` fails the retelling and
 passes in the weak, generative sense** — the same place ANANKE reaches.
+*Addendum (2026-11-05): weaker still than stated. The "attached affirmation" is a keyword
+nothing interprets, and the third branch may repeat one of the other two — so the premise
+forced a shape and a word, not three outcomes.*
 
 **What this changes.** The claim of this repository was enforceability: a counter-thesis
 can be made unwritable. That stands, and the suites back it. What the hindsight test adds

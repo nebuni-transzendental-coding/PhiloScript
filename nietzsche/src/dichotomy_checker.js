@@ -12,7 +12,9 @@
 // Hard claim boundary (verbatim, see nietzsche/grammar.md):
 //   Level 3 WITHIN the transform sub-language. The host (lexer, checker, interpreter = JS)
 //   remains constructively Level 1 - the admitted trusted base. The contradiction test is
-//   scoped to transform programs: binary deciding cannot be expressed IN TRANSFORM.
+//   scoped to transform programs: a two-armed decision cannot be expressed IN TRANSFORM.
+//   (Narrowed 2026-11-05 from "binary deciding": roles are checked, outcomes are not, so a
+//   yes/no decision in three arms passes. See the "Boundary" case in dichotomy_cases.js.)
 
 class DichotomyChecker {
     check(ast) {

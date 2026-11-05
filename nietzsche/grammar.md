@@ -1,7 +1,8 @@
 # transform — grammar and violation taxonomy
 
-`transform` is a sub-language inside PhiloScript in which **binary deciding (the
-dichotomy) is structurally unrepresentable**. Where `flux` (Nagarjuna) enforces in the
+`transform` is a sub-language inside PhiloScript in which ~~**binary deciding (the
+dichotomy) is structurally unrepresentable**~~ **the two-armed decision is structurally
+unrepresentable** *(narrowed 2026-11-05 — see trap 2 below)*. Where `flux` (Nagarjuna) enforces in the
 *data graph*, `transform` (Nietzsche) enforces in the **control flow**: there is no
 production for a two-way branch and no `if/else`. Every decision that faces a tension has
 exactly three outcomes — `overcome` / `remain` / `transcend`. The grammar itself is the
@@ -29,9 +30,13 @@ Two dangers the design avoids (both from the source material):
    branches. The grammar prevents the *form* of the dichotomy, not trivial content — just
    as flux prevents expressing svabhāva but guarantees no deep causality. The `transcend`
    branch therefore carries the **eternal recurrence condition** (`affirm_eternal`): it is
-   valid only if it is marked as eternally repeatable. That gives the third way an enforced
+   valid only if it is marked as eternally repeatable. ~~That gives the third way an enforced
    semantic burden the other two do not have — the difference is structural, not merely
-   nominal.
+   nominal.~~
+   *Correction (2026-11-05): the burden is one required keyword that nothing interprets.
+   `overcome: yes(); remain: no(); transcend: no() affirm_eternal;` is accepted: a yes/no
+   decision in three arms. The grammar prevents the two-armed form; it does not prevent the
+   dichotomy, and this trap is not avoided. Now a test case ("Boundary").*
 
 ## EBNF
 

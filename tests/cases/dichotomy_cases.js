@@ -2,8 +2,10 @@
 // Consumed both by the browser harness (nietzsche/tests/dichotomy.test.html) and
 // by a Node runner (<script> global in the browser, module.exports in Node).
 // These cases ARE the Level 3 proof of the transform sub-language (must-reject suite):
-// every attempt to express binary deciding (the dichotomy) in transform must be
-// rejected with the exact code; valid three-way programs must be accepted.
+// every attempt to write a two-armed (or one-armed, or role-duplicating) decision in
+// transform must be rejected with the exact code; valid three-way programs must be accepted.
+// Since 2026-11-05 one "Boundary" case is also accepted on purpose: a yes/no decision in
+// three arms. The grammar enforces the form of a decision, not that it has three outcomes.
 //
 // expectOk:true   => valid; the checker must return { ok: true }.
 // expectedCode    => violation; the checker must return { ok:false, code } with EXACTLY this code.
@@ -36,6 +38,21 @@ const DICHOTOMY_CASES = [
     }
 }`,
         description: "Two differently named decisions, three ways each. => ok."
+    },
+    {
+        name: "Boundary: a yes/no decision written in three arms is accepted (form, not content)",
+        expectOk: true,
+        source: `transform either_or {
+    facing x against y {
+        overcome: yes();
+        remain: no();
+        transcend: no() affirm_eternal;
+    }
+}`,
+        description: "Added 2026-11-05. The third arm repeats the second, so the decision has two outcomes. " +
+            "It is accepted, because the checker enforces the three-armed FORM and the presence of " +
+            "'affirm_eternal', not three different outcomes. This case marks where the claim stops: " +
+            "the two-armed branch is unwritable, the dichotomy is not. => ok, by design."
     },
     {
         name: "Violation: binary decision (only two branches)",

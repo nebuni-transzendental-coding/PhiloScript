@@ -289,7 +289,7 @@ Level 1 = *descriptive* (parsed/transpiled, nothing enforced). Level 3 = *enforc
 | Philosophy | Level | What that means |
 |-----------|-------|-----------------|
 | Nagarjuna | **Level 3 — in `flux`** ✅ | Enforced (data-graph dimension): svabhāva is grammatically unrepresentable; typed rejection codes; dependent origination with absorbing cessation. |
-| Nietzsche | **Level 3 — in `transform`** ✅ | Enforced (control-flow dimension): binary deciding is unrepresentable; every decision is three-way; `transcend` carries a mandatory `affirm_eternal`. |
+| Nietzsche | **Level 3 — in `transform`** ✅ | Enforced (control-flow dimension): ~~binary deciding is unrepresentable~~ the two-armed decision is unrepresentable; every decision is three-way; `transcend` carries a mandatory `affirm_eternal`. *(Narrowed 2026-11-05: a yes/no decision in three arms is accepted — the form is enforced, not the content.)* |
 | Ubuntu | Level 1 — descriptive | `ubuntu_entity` parses and transpiles; collective dependencies are *declared*, not runtime-enforced. A candidate future instance. |
 | Licklider | Vision — stub | `symbiotic_consciousness` is a recognized keyword only; no execution path. |
 | Cosmic Sync | Vision — stub | `cosmic_sync` parses; no moon/solar data, no semantics. |

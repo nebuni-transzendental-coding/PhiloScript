@@ -7,7 +7,7 @@
 //   "A contradiction test that only checks the language proves only the language."
 //
 // This file is the corresponding test. It does NOT attack the grammar (that is
-// covered by 59/59), but the wiring: does every sub-block reach the checker, and
+// covered by the language cases in `npm run test:cases`), but the wiring: does every sub-block reach the checker, and
 // does a rejection survive the path all the way to the consumer?
 //
 // Construction taken from KARENZ: for each

@@ -1,9 +1,10 @@
 // TransformParser - recursive-descent parser for the transform sub-language (Nietzsche / Level 3)
 // Built on the tokens of the shared PhiloScript lexer. Produces an AST or rejects on
-// syntax. The rejection is philosophical, not arbitrary: anyone wanting to express
-// binary deciding (the dichotomy) cannot even formulate it in transform - the grammar
-// itself is the constraint. Where flux enforces in the data graph, transform enforces
-// in control flow.
+// syntax. The rejection is philosophical, not arbitrary: a two-armed decision cannot even
+// be formulated in transform - the grammar itself is the constraint. Where flux enforces
+// in the data graph, transform enforces in control flow.
+// Limit (2026-11-05): the form is enforced, not the content. A yes/no decision written in
+// three arms (the third repeating the second) parses - see the "Boundary" case.
 //
 // Contract (shared with dichotomy_checker.js):
 //   Success:   { ok: true,  ast: TransformProgram }
@@ -132,7 +133,7 @@ class TransformParser {
         if (branches.length === 2) {
             return this.reject('BINARY_BRANCH', facingTok,
                 "'" + decisionId + "' has exactly two branches ('" + branches[0].role + "', '" +
-                branches[1].role + "'). The classical dichotomy is not expressible in transform: " +
+                branches[1].role + "'). A two-armed decision is not expressible in transform: " +
                 "every decision needs the third, value-creating way (transcend).");
         }
         if (branches.length > 3) {

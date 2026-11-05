@@ -1,10 +1,16 @@
 # Nietzsche — `transform`, the second Level 3 instance
 
 The second **genuinely Level 3** building block of "Transcendental Coding": a Nietzsche
-sub-language inside PhiloScript in which **binary deciding (the dichotomy) is structurally
-unrepresentable**. There is no `if/else`, no two-way branch — every decision that faces a
-tension has exactly three ways: `overcome` / `remain` / `transcend`. The counter-thesis is
-*rejected* by the system, not merely disapproved of.
+sub-language inside PhiloScript in which ~~**binary deciding (the dichotomy) is structurally
+unrepresentable**~~ **the two-armed decision is structurally unrepresentable**. There is no
+`if/else`, no two-way branch — every decision that faces a tension has exactly three ways:
+`overcome` / `remain` / `transcend`. The counter-thesis is *rejected* by the system, not
+merely disapproved of.
+
+> *Correction (2026-11-05): the form is unrepresentable, the dichotomy is not.
+> `overcome: yes(); remain: no(); transcend: no() affirm_eternal;` is accepted — a yes/no
+> decision whose third arm repeats the second. It is now a test case ("Boundary"). Trap 2
+> below names this risk and claims to avoid it; it is not avoided.*
 
 **Why this matters:** `flux` (Nagarjuna) enforces in the *data graph*. `transform`
 (Nietzsche) enforces in the **control flow** — a *different* enforcement dimension. One
@@ -35,9 +41,12 @@ deliberately avoids:
    **condition** (`affirm_eternal`), not on a derivation mechanism.
 2. **No empty three-way switch** (that would be risk R1: "merely a 3-way switch"). The
    `transcend` branch obligatorily carries the **eternal recurrence affirmation**: it is
-   valid only if marked as something one would repeat eternally. That gives the third way
+   valid only if marked as something one would repeat eternally. ~~That gives the third way
    an enforced semantic burden the other two do not have — the difference is structural,
-   not merely nominal.
+   not merely nominal.~~ *Correction (2026-11-05): the burden is a keyword. The checker
+   requires `affirm_eternal` to be present; nothing interprets it, and nothing stops the
+   `transcend` arm from naming the same action as `remain`. So the difference is enforced,
+   but it is nominal — risk R1 is not avoided, see the "Boundary" test case.*
 
 Eternal recurrence is formalised as an acceptance criterion: "would you want to repeat
 this decision eternally?" — that is exactly the burden `affirm_eternal` carries.
@@ -92,6 +101,8 @@ No build, no dependencies.
 This is **not** a general alignment technique. Syntactic enforcement guarantees the *form*
 of the third way and the *condition* (affirm_eternal), not its *content* — the checker
 checks the structure, not the wisdom of the chosen action. A programmer can write trivial
-actions into all three branches. We claim precisely what is enforced (the dichotomy is
-inexpressible, the third way carries its burden), and nothing beyond it — exactly the
-discipline `flux` established.
+actions into all three branches. We claim precisely what is enforced (~~the dichotomy is
+inexpressible, the third way carries its burden~~ the two-armed decision is inexpressible,
+and the third arm carries a required keyword), and nothing beyond it — exactly the
+discipline `flux` established. *(Narrowed 2026-11-05: a yes/no decision in three arms is
+accepted, so "the dichotomy" was more than the checker backs.)*

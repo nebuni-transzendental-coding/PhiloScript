@@ -136,7 +136,7 @@
             const verdict = document.getElementById('verdict');
             if (failed === 0) {
                 verdict.className = 'verdict attained';
-                verdict.textContent = '✓ LEVEL 3 (in transform) ATTAINED — binary deciding is inexpressible; valid three-way decisions are accepted.';
+                verdict.textContent = '✓ LEVEL 3 (in transform) ATTAINED — a two-armed decision is inexpressible; valid three-way decisions are accepted (and so is a yes/no decision in three arms: the form is enforced, not the content).';
             } else {
                 verdict.className = 'verdict failed';
                 verdict.textContent = '✗ Level 3 NOT reached — ' + failed + ' case(s) red. See details.';

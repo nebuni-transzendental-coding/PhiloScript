@@ -381,7 +381,7 @@ class PhiloScriptParser {
             philosophical: {
                 principle: 'nietzsche',
                 dimension: 'control flow',
-                meaning: 'binary deciding (the dichotomy) is not expressible in this grammar',
+                meaning: 'a two-armed decision is not expressible in this grammar (the form, not the content)',
                 level: 3
             },
             location: { line: startTok.line, column: startTok.column }
