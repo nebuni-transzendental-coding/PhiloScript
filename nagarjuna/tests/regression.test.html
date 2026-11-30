@@ -47,7 +47,7 @@
         <p class="subtitle">
             Guardrail after the additive lexer extension (flux keywords).
             Confirms that the existing 4 suites are still green:
-            Lexer (8) · parser (5) · transpiler (4) · integration (1) — no keyword collision.
+            Lexer (8) · parser (5) · transpiler (6) · integration (1) — no keyword collision.
         </p>
 
         <div class="controls">
@@ -66,7 +66,7 @@
             <div class="grid" id="parserGrid"></div>
         </div>
         <div class="section">
-            <h2>Transpiler <span class="count">(4 tests · JS output + executable)</span></h2>
+            <h2>Transpiler <span class="count">(6 tests · JS output + executable)</span></h2>
             <div class="grid" id="transpilerGrid"></div>
         </div>
         <div class="section">
@@ -86,12 +86,12 @@
     <script src="../../tests/cases/host_cases.js"></script>
 
     <script>
-        // Lexer(8) · parser(5) · transpiler(4) now come from the shared
+        // Lexer(8) · parser(5) · transpiler(6) now come from the shared
         // data file tests/cases/host_cases.js — the same cases as the host harnesses.
         const hostCases = makeHostCases({ PhiloScriptLexer, PhiloScriptParser, PhiloScriptTranspiler });
         const lexerCases = hostCases.lexer;       // 8
         const parserCases = hostCases.parser;     // 5
-        const transpilerCases = hostCases.transpiler; // 4
+        const transpilerCases = hostCases.transpiler; // 6
 
         // ===== INTEGRATION (1 Pipeline-Smoke) =====
         // This guardrail's own smoke test: checks ONLY substring + output length (no

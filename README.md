@@ -1,7 +1,7 @@
 # PhiloScript
 
 **Type:** Language experiment · not a usable language
-**Status:** 60/60 language cases + 9/9 embedding predictions green (`npm test`, 2026-11-05)
+**Status:** 60/60 language cases + 9/9 embedding predictions green (`npm test`, 2026-11-30)
 *(Totals here; the per-suite breakdown is under "Testing Results".)*
 **Runs:** `npm test` — Node.js, no dependencies · Demo: `poc/playground.html`
 **Not included:** arithmetic, nested constructs, type system, module system
@@ -71,6 +71,11 @@ Three artifacts, one investigation, each at its own level:
 
 Based on the headless suite (`npm test`):
 
+> **Levels, as used throughout:** *Level 1* = descriptive — a philosophical term is parsed and
+> transpiled, nothing is enforced. *Level 3* = enforced — the counter-thesis cannot be written;
+> the checker rejects it with a typed code. (Defined in [PHILOSOPHY.md](./PHILOSOPHY.md),
+> "Completion Assessment".)
+>
 > The host constructs in this section are **named, not enforced** (Level 1). They are kept
 > as the before-picture — what "philosophy in code" looks like when it is only named. The
 > enforced part is `flux` and `transform`, under *Quick Start* and *Core Philosophical
@@ -128,7 +133,7 @@ the method — no server, no build, the actual project code running in your brow
 
 ### Minimal Working Example
 
-The claim in three lines of `flux` — paste them into [poc/playground.html](./poc/playground.html).
+The claim in two lines of `flux` — paste them into [poc/playground.html](./poc/playground.html).
 Accepted, because every node is grounded in declared conditions:
 ```philoscript
 flux weather { root sun given_from world; root rain given_from world;
@@ -258,12 +263,16 @@ identity: emerges_from(interaction);
 
 ### The Third Way (Nietzsche)
 ```philoscript
-facing fear against comfort {
-    overcome: push_through();
-    remain: sit_with_it();
-    transcend: create_new_relation() affirm_eternal;
+transform courage {
+    facing fear against comfort {
+        overcome: push_through();
+        remain: sit_with_it();
+        transcend: create_new_relation() affirm_eternal;
+    }
 }
 ```
+*(Same text as [`nietzsche/examples/valid_decision.transform`](./nietzsche/examples/valid_decision.transform),
+which the checker accepts. Without the enclosing `transform … { }` it does not parse.)*
 > The host `will_to_transform` construct is **descriptive only** (Level 1).
 > The **`transform` sub-language** (`nietzsche/`) now **enforces** the third way: ~~binary
 > deciding (the dichotomy) is structurally unrepresentable~~ the two-armed branch is
@@ -308,7 +317,7 @@ enforced sub-language and stays Level 1 (the trusted computing base); enforcemen
 **`npm test` — headless and CI-verified; the totals are in the status line at the top, the
 per-suite breakdown is here:**
 - Host suite: 25/25 ✅ (Lexer 8 · Parser 5 · Transpiler 6 · Integration 3 · **Native 3**)
-- flux sub-language (`nagarjuna/`): svabhāva must-reject 15/15 ✅ · interpreter 7/7 ✅
+- flux sub-language (`nagarjuna/`): svabhāva suite 15/15 ✅ (must-reject plus must-accept cases) · interpreter 7/7 ✅
 - transform sub-language (`nietzsche/`): dichotomy must-reject 13/13 ✅ (incl. one boundary
   case that is accepted by design — see the correction under *The Third Way*)
 - embedding falsifier (`tests/falsify_dispatch.js`): 9/9 ✅ — 7 attacks on the wiring

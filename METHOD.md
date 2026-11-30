@@ -290,6 +290,6 @@ Both are outlook. The method stands with two instances; everything further is op
 
 ---
 
-**Version:** 1.1 · **Last updated:** 2026-10-08
+**Version:** 1.1 · **Last updated:** 2026-11-30
 *Two enforced instances, two dimensions. What is demonstrated is enforceability — not,
 for these two, a mechanism the premise alone could have produced.*

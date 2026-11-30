@@ -1,6 +1,6 @@
-# Nagarjuna — `flux`, the first Level 3 instance
+# Nagarjuna — `flux`, the first of the two Level 3 instances
 
-The first **genuinely Level 3** building block of "Transcendental Coding": a Nagarjuna
+The first of the two **genuinely Level 3** building blocks (the second is `transform`, in `nietzsche/`) of "Transcendental Coding": a Nagarjuna
 sub-language inside PhiloScript in which **inherent existence (svabhāva) is structurally
 unrepresentable**. The counter-thesis is *rejected* by the system, not merely disapproved
 of. This is the worked example that turns "Transcendental Coding" from a name into a

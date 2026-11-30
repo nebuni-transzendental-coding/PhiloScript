@@ -330,12 +330,15 @@ will_to_transform(problem) {
 
 ## Implementation Status
 
-### ✅ Fully Implemented
+### ✅ Implemented and covered by the host suite
+*(Within the limits listed under "What the host does not do" in the README — this host
+is the descriptive Level 1 part, not the enforced sub-languages.)*
 - Lexical analysis (tokenization)
 - Ubuntu entity parsing
 - Will-to-transform branching
 - Philosophical operators (depends_on, emerges_from)
-- Basic expression parsing
+- Simple values only: literals, identifiers, function calls — no arithmetic or logical
+  expressions
 - Comment handling
 - String/number/boolean literals
 - Transpilation to JavaScript

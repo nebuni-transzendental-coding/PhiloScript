@@ -88,7 +88,7 @@ JavaScript, by the test runners and the browser pages.
 
 **Performance:** O(n) where n = input length
 
-**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
+**Status:** ✅ Tested within its scope — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
@@ -129,7 +129,7 @@ JavaScript, by the test runners and the browser pages.
 
 **Performance:** O(m) where m = token count
 
-**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
+**Status:** ✅ Tested within its scope — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
@@ -163,7 +163,7 @@ JavaScript, by the test runners and the browser pages.
 
 **Performance:** O(p) where p = AST node count
 
-**Status:** ✅ Complete and tested — counts in [README.md](./README.md), "Testing Results"
+**Status:** ✅ Tested within its scope — counts in [README.md](./README.md), "Testing Results"
 
 ---
 
